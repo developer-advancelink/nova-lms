@@ -15,14 +15,19 @@ class InboxController extends Controller
         $user = $request->user();
         $courseList = $courses->visibleTo($user, ['students']);
 
-        return view('pages.lecturer.inbox.index', array_merge(
-            $inbox->threadData($user, $request->query('thread')),
-            [
-                'courses' => $courseList,
-                'inboxCourses' => $courseList,
-                // Lecturers message the students enrolled in their own modules.
-                'recipients' => $inbox->recipientsFor($user),
-            ]
-        ));
+        // Opened first, because it marks the conversation read — count the
+        // unread before that and the chat you are looking at keeps its badge.
+        $active = $inbox->openFor($user, $request->query('c'));
+        $conversations = $inbox->conversationsFor($user);
+
+        return view('pages.lecturer.inbox.index', [
+            'conversations' => $conversations,
+            'unreadCounts'  => $inbox->unreadCounts($user, $conversations),
+            'active'        => $active,
+            // Lecturers chat with the students enrolled in their own modules.
+            'recipients'    => $inbox->recipientsFor($user),
+            'inboxCourses'  => $courseList,
+            'courses'       => $courseList,
+        ]);
     }
 }

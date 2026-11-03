@@ -10,6 +10,26 @@
     // rather than offering an input the account endpoint silently ignores.
     $isAdmin = false;
 
+    // Three roles share this screen, but the wording only ever had two
+    // branches, so an admin fell through to the student side and was asked
+    // for a "Student ID" and a "Program". One lookup, used wherever the
+    // wording differs, instead of a second guess at each site.
+    $idLabel = match ($user->role) {
+        'lecturer' => 'Staff ID',
+        'admin'    => 'Staff ID',
+        default    => 'Student ID',
+    };
+    $idPlaceholder = $user->role === 'student' ? 'e.g. 2024-00182' : 'e.g. STAFF-001';
+
+    $departmentLabel = $user->role === 'student' ? 'Program' : 'Department';
+    $departmentPlaceholder = $user->role === 'student'
+        ? 'e.g. BS Information Technology'
+        : 'e.g. Computer Science';
+
+    // An admin is never enrolled in anything and never teaches anything, so
+    // for them this section could only ever report that it was empty.
+    $showCourses = ! $user->isAdmin();
+
     $initials = function (?string $name) {
         $words = array_filter(preg_split('/\s+/', trim($name ?? '')));
         if (count($words) <= 1) {
@@ -24,7 +44,9 @@
     $editable = 'bg-[#E8EEF4] border border-[#C8D3E0] focus:ring-2 focus:ring-[#1B3A5C] focus:bg-white focus:border-[#1B3A5C]';
 @endphp
 
-<div class="rounded-2xl bg-white shadow-sm overflow-hidden max-w-2xl">
+{{-- Centred here rather than in the three role views, which are
+     byte-identical; both cards share the max width so they line up. --}}
+<div class="rounded-2xl bg-white shadow-sm overflow-hidden max-w-2xl mx-auto">
 
     {{-- HEADER --}}
     <div class="px-6 py-4 border-b border-[#C8D3E0] flex justify-between items-center">
@@ -103,7 +125,7 @@
                     <div>
                         <div class="flex items-center justify-between mb-1.5">
                             <label class="text-xs font-medium text-slate-600">
-                                {{ $user->role === 'lecturer' ? 'Staff ID' : 'Student ID' }}
+                                {{ $idLabel }}
                             </label>
                             @if(!$isAdmin)
                                 <span class="text-[10px] font-medium text-slate-400 bg-[#E8EEF4] border border-[#C8D3E0] rounded-full px-2 py-0.5">
@@ -115,7 +137,7 @@
                                name="id_number"
                                value="{{ old('id_number', $user->id_number) }}"
                                {{ !$isAdmin ? 'readonly' : '' }}
-                               placeholder="{{ $user->role === 'lecturer' ? 'e.g. STAFF-001' : 'e.g. 2024-00182' }}"
+                               placeholder="{{ $idPlaceholder }}"
                                class="w-full rounded-lg px-3 py-2.5 text-sm outline-none transition-all {{ !$isAdmin ? $locked : $editable }}">
                     </div>
 
@@ -132,7 +154,7 @@
                     <div>
                         <div class="flex items-center justify-between mb-1.5">
                             <label class="text-xs font-medium text-slate-600">
-                                {{ $user->role === 'lecturer' ? 'Department' : 'Program' }}
+                                {{ $departmentLabel }}
                             </label>
                             @if(!$isAdmin)
                                 <span class="text-[10px] font-medium text-slate-400 bg-[#E8EEF4] border border-[#C8D3E0] rounded-full px-2 py-0.5">
@@ -144,7 +166,7 @@
                                name="department"
                                value="{{ old('department', $user->department) }}"
                                {{ !$isAdmin ? 'readonly' : '' }}
-                               placeholder="{{ $user->role === 'lecturer' ? 'e.g. Computer Science' : 'e.g. BS Information Technology' }}"
+                               placeholder="{{ $departmentPlaceholder }}"
                                class="w-full rounded-lg px-3 py-2.5 text-sm outline-none transition-all {{ !$isAdmin ? $locked : $editable }}">
                     </div>
 
@@ -173,7 +195,7 @@
                         </span>
                     </div>
                     <input type="text"
-                           value="{{ ucfirst($user->role) }}"
+                           value="{{ $user->roleLabel() }}"
                            readonly
                            class="w-full rounded-lg px-3 py-2.5 text-sm outline-none {{ $locked }}">
                 </div>
@@ -181,6 +203,7 @@
             </div>
 
             {{-- COURSES --}}
+            @if($showCourses)
             <div>
                 <p class="text-xs font-medium text-slate-400 uppercase tracking-wide mb-3">
                     {{ $user->role === 'lecturer' ? 'Courses Teaching' : 'Enrolled Courses' }}
@@ -197,6 +220,7 @@
                     @endforelse
                 </div>
             </div>
+            @endif
 
         </div>
 

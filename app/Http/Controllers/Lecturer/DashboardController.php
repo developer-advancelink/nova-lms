@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Lecturer;
 
 use App\Http\Controllers\Controller;
+use App\Models\Announcement;
 use App\Models\Assignment;
 use App\Models\Schedule;
 use App\Models\Submission;
@@ -48,6 +49,16 @@ class DashboardController extends Controller
                 'subtitle' => $a->due_date->format('D, g:i A'),
             ]);
 
+
+        // The department and system-wide notices. Course announcements stay
+        // on the course page, so these are the ones with no course.
+        $notices = Announcement::visibleTo($user)
+            ->whereNull('course_id')
+            ->with('poster')
+            ->latest()
+            ->take(5)
+            ->get();
+
         $recentActivity = Submission::whereHas('assignment', fn ($q) => $q->whereIn('course_id', $courseIds))
             ->with(['user', 'assignment.course'])
             ->latest('submitted_at')
@@ -56,6 +67,7 @@ class DashboardController extends Controller
 
         return view('pages.lecturer.dashboard.index', [
             'courses' => $courseList,
+            'notices' => $notices,
             'pendingSubmissions' => $pendingSubmissions,
             'upcoming' => $schedules->concat($upcomingAssignments)->take(5),
             'recentActivity' => $recentActivity,

@@ -4,73 +4,100 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * One chat message: who sent it, into which conversation, and optionally a file.
+ *
+ * It used to carry receiver_id, subject, parent_id and read_at — the email
+ * model. All four moved: the recipients are the conversation's participants,
+ * the subject was never used as one, replies are just the next message, and
+ * read state is per participant on the conversation_user pivot.
+ */
 class Message extends Model
 {
     protected $fillable = [
+        'conversation_id',
         'sender_id',
-        'receiver_id',
-        'course_id',
-        'parent_id',
-        'subject',
         'body',
-        'read_at',
+        'attachment_path',
+        'attachment_name',
     ];
 
-    protected $casts = [
-        'read_at' => 'datetime',
-    ];
-
-    // The original message in a thread
-    public function parent()
+    public function conversation()
     {
-        return $this->belongsTo(Message::class, 'parent_id');
+        return $this->belongsTo(Conversation::class);
     }
 
-    // All replies to this message
-    public function replies()
-    {
-        return $this->hasMany(Message::class, 'parent_id')->orderBy('created_at');
-    }
-
-    // Sender
     public function sender()
     {
         return $this->belongsTo(User::class, 'sender_id');
     }
 
-    // Receiver
-    public function receiver()
+    public function hasAttachment(): bool
     {
-        return $this->belongsTo(User::class, 'receiver_id');
+        return $this->attachment_path !== null;
     }
 
-    // Course tag
-    public function course()
+    /**
+     * Lowercase extension of the original upload, for the format badge. Taken
+     * from the name the sender's file had, not from the stored path, so it
+     * survives however the file is stored.
+     */
+    public function attachmentExtension(): ?string
     {
-        return $this->belongsTo(Course::class);
+        if (! $this->attachment_name) {
+            return null;
+        }
+
+        $ext = strtolower(pathinfo($this->attachment_name, PATHINFO_EXTENSION));
+
+        return $ext === '' ? null : $ext;
     }
 
-    // Check if message is unread
-    public function isUnread(): bool
+    public function attachmentFormat(): ?string
     {
-        return is_null($this->read_at);
+        $ext = $this->attachmentExtension();
+
+        return $ext === null ? null : strtoupper($ext);
     }
 
-    // Scope — only root messages (not replies)
-    public function scopeThreads($query)
+    /**
+     * True for the formats a browser can show inline, which is what decides
+     * whether a bubble renders a thumbnail or a file row.
+     */
+    public function attachmentIsImage(): bool
     {
-        return $query->whereNull('parent_id');
+        return in_array($this->attachmentExtension(), ['jpg', 'jpeg', 'png', 'gif', 'webp'], true);
     }
 
-    // Scope — messages involving a user (sent or received).
-    // The grouping closure is required: without it the orWhere escapes any
-    // other constraint composed onto the query, which would turn a lookup like
-    // ->where('id', $x)->forUser($id) into "that id OR anything I received".
-    public function scopeForUser($query, int $userId)
+    /**
+     * The one shape a bubble is rendered from.
+     *
+     * The chat renders its messages client-side: the page embeds this for the
+     * open conversation, sending appends it, and polling appends it. Having a
+     * single payload is what keeps those three paths from drifting into three
+     * slightly different bubbles.
+     *
+     * `isOwn` depends on who is looking, which is why this takes the viewer.
+     *
+     * @return array<string, mixed>
+     */
+    public function toChatArray(User $viewer): array
     {
-        return $query->where(function ($q) use ($userId) {
-            $q->where('sender_id', $userId)
-              ->orWhere('receiver_id', $userId);
-        });
+        return [
+            'id'             => $this->id,
+            'body'           => $this->body,
+            'senderId'       => $this->sender_id,
+            'senderName'     => $this->sender?->name ?? 'Unknown',
+            'senderInitials' => mb_strtoupper(mb_substr($this->sender?->name ?? '?', 0, 2)),
+            'isOwn'          => $this->sender_id === $viewer->id,
+            'time'           => $this->created_at?->format('g:i A'),
+            'day'            => $this->created_at?->format('D, d M Y'),
+            'attachment'     => $this->hasAttachment() ? [
+                'url'     => route('chat.attachments.show', $this),
+                'name'    => $this->attachment_name,
+                'format'  => $this->attachmentFormat(),
+                'isImage' => $this->attachmentIsImage(),
+            ] : null,
+        ];
     }
 }

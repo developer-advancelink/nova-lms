@@ -7,6 +7,8 @@ use App\Http\Requests\Lecturer\UpdateCourseRequest;
 use App\Models\Assignment;
 use App\Models\Course;
 use App\Services\CourseDirectory;
+use App\Support\GradeSort;
+use App\Support\ModuleOutline;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -34,11 +36,21 @@ class CourseController extends Controller
 
     public function show(Request $request, Course $course): View
     {
-        $course->load(['lecturer', 'materials', 'assignments.submissions', 'announcements', 'students']);
+        $course->load(['lecturer', 'materials', 'assignments.submissions.user', 'announcements', 'students']);
 
         return view('pages.lecturer.courses.show', [
             'course' => $course,
             'courses' => $this->courses->visibleTo($request->user(), ['students']),
+            // Weeks in teaching order, each split by item type. Materials and
+            // assignments are merged into one outline.
+            'outline' => ModuleOutline::forCourse($course),
+            // The marking tables order themselves by this; it is read per
+            // assignment, since a score order differs between them.
+            'gradeSort' => GradeSort::from(
+                $request->query('sort'),
+                GradeSort::LECTURER_OPTIONS,
+                GradeSort::LECTURER_DEFAULT
+            ),
         ]);
     }
 

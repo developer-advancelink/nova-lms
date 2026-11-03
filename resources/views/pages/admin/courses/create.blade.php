@@ -1,23 +1,44 @@
 @extends('layouts.app')
 
 @section('title', 'New module')
-@section('page-title', 'Modules')
+@section('page-title', 'New module')
 
 @section('content')
 @php
     $label = 'block text-xs font-medium text-slate-600 mb-1.5';
     $input = 'w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[#1B3A5C] focus:bg-white transition-all';
+
+    // The department picker exists so the lecturer list can be narrowed to
+    // the people who may own the module. An admin who runs one department
+    // has nothing to narrow: the list is already right. Leaving the picker
+    // in made them choose their own department from a menu of one before
+    // the rest of the form would turn on at all.
+    $onlyDepartment = count($departments) === 1 ? $departments[0] : null;
 @endphp
 
-<div class="space-y-6 max-w-2xl">
+{{-- Centred as a whole, heading and card together. The listings beside
+     these stay full width. --}}
+<div class="space-y-6 max-w-2xl mx-auto">
 
     @include('pages.admin._flash')
 
-    <div>
-        <h2 class="text-lg font-semibold text-white">Create a module</h2>
-        <p class="text-xs text-slate-300 mt-0.5">
-            Pick the department first — only lecturers from that department can own the module.
-        </p>
+    <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+            <h2 class="text-lg font-semibold text-white">Create a module</h2>
+            <p class="text-xs text-slate-300 mt-0.5">
+                @if($onlyDepartment)
+                    For {{ $onlyDepartment->label() }}. Only lecturers in this department can own it.
+                @else
+                    Pick the department first — only lecturers from that department can own the module.
+                @endif
+            </p>
+        </div>
+        {{-- The way back. Cancel is at the foot of the form, which on a long
+             form is a scroll away from where you realise you want it. --}}
+        <a href="{{ route('admin.courses.index') }}"
+           class="rounded-lg border border-white/30 text-white text-sm font-medium px-4 py-2 hover:bg-white/10 transition-colors flex-shrink-0">
+            Back to modules
+        </a>
     </div>
 
     {{-- The lecturer list is filtered client-side by the chosen department.
@@ -25,7 +46,7 @@
          actual guard. --}}
     <form method="POST" action="{{ route('admin.courses.store') }}"
           x-data="{
-              department: '{{ old('department', '') }}',
+              department: '{{ old('department', $onlyDepartment?->value ?? '') }}',
               lecturers: {{ Js::from($lecturers) }},
               get available() { return this.department ? (this.lecturers[this.department] ?? []) : []; }
           }"
@@ -34,15 +55,23 @@
 
         <div class="p-6 space-y-5">
 
-            <div>
-                <label for="department" class="{{ $label }}">Department</label>
-                <select id="department" name="department" x-model="department" required class="{{ $input }}">
-                    <option value="">Select a department</option>
-                    @foreach($departments as $dept)
-                        <option value="{{ $dept->value }}">{{ $dept->label() }}</option>
-                    @endforeach
-                </select>
-            </div>
+            @if($onlyDepartment)
+                {{-- Settled, and said in the heading above rather than shown
+                     as a control with nothing to decide. The value is still
+                     posted, and the server checks it against the same
+                     allow-list this list came from. --}}
+                <input type="hidden" name="department" value="{{ $onlyDepartment->value }}">
+            @else
+                <div>
+                    <label for="department" class="{{ $label }}">Department</label>
+                    <select id="department" name="department" x-model="department" required class="{{ $input }}">
+                        <option value="">Select a department</option>
+                        @foreach($departments as $dept)
+                            <option value="{{ $dept->value }}">{{ $dept->label() }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            @endif
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
@@ -51,10 +80,20 @@
                 </div>
                 <div>
                     <label for="lecturer_id" class="{{ $label }}">Lecturer</label>
-                    <select id="lecturer_id" name="lecturer_id" required class="{{ $input }}" :disabled="!department">
-                        <option value="">
-                            <span x-text="department ? 'Select a lecturer' : 'Pick a department first'"></span>
-                        </option>
+                    {{-- With the department settled there is no gate left to
+                         describe, so the placeholder is rendered here rather
+                         than switched at runtime. The reactive version is
+                         kept for the admin who does still choose — and it
+                         now sets x-text on the option itself: a <span>
+                         inside an <option> is not valid markup, and what
+                         survived parsing was down to the browser. --}}
+                    <select id="lecturer_id" name="lecturer_id" required class="{{ $input }}"
+                            @if(! $onlyDepartment) :disabled="!department" @endif>
+                        @if($onlyDepartment)
+                            <option value="">Select a lecturer</option>
+                        @else
+                            <option value="" x-text="department ? 'Select a lecturer' : 'Pick a department first'"></option>
+                        @endif
                         <template x-for="lecturer in available" :key="lecturer.id">
                             <option :value="lecturer.id" x-text="lecturer.name"
                                     :selected="lecturer.id == {{ old('lecturer_id', 0) }}"></option>

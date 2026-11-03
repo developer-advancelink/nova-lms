@@ -29,7 +29,10 @@ class DestructiveActionsTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->admin = User::factory()->admin()->create();
+        // Deleting accounts, modules and roster rows is department work,
+        // so the admin doing it here is the department's admin. A super
+        // admin reaches none of these screens.
+        $this->admin = User::factory()->departmentAdmin('SPT')->create();
     }
 
     public function test_no_view_relies_on_a_native_confirm_dialog(): void
@@ -72,10 +75,10 @@ class DestructiveActionsTest extends TestCase
 
     public function test_admin_can_delete_a_module_with_no_enrolled_students(): void
     {
-        $lecturer = User::factory()->lecturer('PE')->create();
+        $lecturer = User::factory()->lecturer('SPT')->create();
 
         $course = Course::create([
-            'code' => 'PE102', 'name' => 'Strategic Assessment', 'department' => 'PE',
+            'code' => 'SPT102', 'name' => 'Strategic Assessment', 'department' => 'SPT',
             'lecturer_id' => $lecturer->id,
             'start_date' => '2026-01-01', 'end_date' => '2026-12-31',
         ]);
@@ -90,11 +93,11 @@ class DestructiveActionsTest extends TestCase
 
     public function test_a_module_with_enrolled_students_cannot_be_deleted(): void
     {
-        $lecturer = User::factory()->lecturer('PE')->create();
-        $student = User::factory()->student('PE')->create();
+        $lecturer = User::factory()->lecturer('SPT')->create();
+        $student = User::factory()->student('SPT')->create();
 
         $course = Course::create([
-            'code' => 'PE101', 'name' => 'PE Module', 'department' => 'PE',
+            'code' => 'SPT101', 'name' => 'SPT Module', 'department' => 'SPT',
             'lecturer_id' => $lecturer->id,
             'start_date' => '2026-01-01', 'end_date' => '2026-12-31',
         ]);
@@ -109,11 +112,11 @@ class DestructiveActionsTest extends TestCase
 
     public function test_admin_can_remove_a_student_from_a_roster(): void
     {
-        $lecturer = User::factory()->lecturer('PE')->create();
-        $student = User::factory()->student('PE')->create();
+        $lecturer = User::factory()->lecturer('SPT')->create();
+        $student = User::factory()->student('SPT')->create();
 
         $course = Course::create([
-            'code' => 'PE101', 'name' => 'PE Module', 'department' => 'PE',
+            'code' => 'SPT101', 'name' => 'SPT Module', 'department' => 'SPT',
             'lecturer_id' => $lecturer->id,
             'start_date' => '2026-01-01', 'end_date' => '2026-12-31',
         ]);

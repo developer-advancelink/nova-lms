@@ -47,6 +47,25 @@ return [
             'report' => false,
         ],
 
+        /*
+         * Chat attachments.
+         *
+         * Deliberately not the 'public' disk and not 'local' either. 'public'
+         * is symlinked into public/ and so readable by anyone holding the URL;
+         * 'local' has serve => true, which registers a /storage/{path} route
+         * that skips a signature check outside production. A private
+         * conversation's files should be reachable only through
+         * Chat\AttachmentController, which checks membership, so they live on
+         * a disk nothing else serves.
+         */
+        'chat' => [
+            'driver' => 'local',
+            'root' => storage_path('app/chat'),
+            'serve' => false,
+            'throw' => false,
+            'report' => false,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),

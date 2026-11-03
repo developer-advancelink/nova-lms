@@ -67,10 +67,8 @@
                 </div>
                 <div class="p-6 space-y-3">
                     @forelse($course->announcements->take(2) as $announcement)
-                        <div class="rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] p-4">
-                            <p class="font-medium text-sm text-slate-900 mb-1">{{ $announcement->title }}</p>
-                            <p class="text-sm text-slate-500">{{ $announcement->body }}</p>
-                        </div>
+                        {{-- The audience badge is redundant inside a module. --}}
+                        @include('partials.announcement-card', ['announcement' => $announcement, 'showAudience' => false])
                     @empty
                         <p class="text-sm text-slate-400">No announcements yet.</p>
                     @endforelse
@@ -83,17 +81,23 @@
                     <h3 class="text-base font-semibold text-slate-900">Assignments</h3>
                     <a href="?section=assignments" class="text-xs font-medium text-[#1B3A5C] hover:underline">View all</a>
                 </div>
+                {{-- Newest first, so what the lecturer just set is what a
+                     student lands on. The assignments tab stays in the
+                     module's own order, which is where the full picture is. --}}
                 <div class="divide-y divide-[#E8EEF4]">
-                    @forelse($course->assignments->take(3) as $assignment)
-                        <div class="px-6 py-3 flex items-center justify-between text-sm hover:bg-[#E8EEF4] transition-colors">
-                            <p class="font-medium text-slate-800">{{ $assignment->title }}</p>
-                            @if($assignment->due_date->isPast())
-                                <span class="text-xs font-medium text-slate-400 bg-[#E8EEF4] border border-[#C8D3E0] rounded-full px-2.5 py-0.5 flex-shrink-0 ml-4">Closed</span>
-                            @elseif($assignment->due_date->isToday())
-                                <span class="text-xs font-medium text-amber-700 bg-amber-50 border border-amber-200 rounded-full px-2.5 py-0.5 flex-shrink-0 ml-4">Due today</span>
-                            @else
-                                <span class="text-xs font-medium text-slate-600 bg-[#E8EEF4] border border-[#C8D3E0] rounded-full px-2.5 py-0.5 flex-shrink-0 ml-4">{{ $assignment->due_date->format('d M') }}</span>
-                            @endif
+                    @forelse($course->assignments->sortByDesc('created_at')->take(3) as $assignment)
+                        <div class="px-6 py-3 flex flex-wrap gap-2 items-center justify-between text-sm hover:bg-[#E8EEF4] transition-colors">
+                            <div class="min-w-0">
+                                <p class="font-medium text-slate-800">{{ $assignment->title }}</p>
+                                <p class="text-xs text-slate-400 mt-0.5">Due {{ $assignment->due_date->format('d M Y') }}</p>
+                            </div>
+
+                            {{-- The badge used to read the clock alone, so work
+                                 already handed in still said "Closed". --}}
+                            @include('partials.assignment-status', [
+                                'assignment' => $assignment,
+                                'submission' => $mySubmissions->get($assignment->id),
+                            ])
                         </div>
                     @empty
                         <div class="px-6 py-8 text-sm text-slate-400 text-center">No assignments yet.</div>
@@ -101,85 +105,186 @@
                 </div>
             </div>
 
-        {{-- MODULES --}}
+        {{-- MODULES — weeks in teaching order, each split by type.
+             Built by App\Support\ModuleOutline, the same structure the
+             lecturer's module tab renders, so a student sees the module laid
+             out the way it was taught rather than as one flat upload list. --}}
         @elseif($section === 'modules')
+
+            @php
+                $totalItems = collect($outline)->flatten(2)->count();
+            @endphp
 
             <div class="rounded-2xl bg-white border border-[#C8D3E0] overflow-hidden">
 
                 <div class="px-6 py-4 border-b border-[#E8EEF4]">
-                    <h3 class="text-base font-semibold text-slate-900">Modules</h3>
-                    <p class="text-xs text-slate-400 mt-0.5">{{ $course->materials->count() }} material{{ $course->materials->count() === 1 ? '' : 's' }} available</p>
+                    <h3 class="text-base font-semibold text-slate-900">Module Outline</h3>
+                    <p class="text-xs text-slate-400 mt-0.5">
+                        {{ count($outline) }} {{ Str::plural('week', count($outline)) }} ·
+                        {{ $totalItems }} {{ Str::plural('item', $totalItems) }}
+                    </p>
                 </div>
 
-                <ul class="divide-y divide-[#E8EEF4]">
-                    @forelse($course->materials as $material)
-                        <li class="px-6 py-4 flex justify-between items-center text-sm hover:bg-[#E8EEF4] transition-colors">
-                            <div class="flex items-center gap-3">
-                                <div class="w-8 h-8 rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] flex items-center justify-center flex-shrink-0">
-                                    <svg class="w-4 h-4 text-[#1B3A5C]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
-                                    </svg>
-                                </div>
-                                <div>
-                                    <span class="font-medium text-slate-800">
-                                        @if($material->week) {{ $material->week }} — @endif{{ $material->title }}
-                                    </span>
-                                    <span class="ml-2 text-xs font-medium text-[#1B3A5C] bg-[#E8EEF4] border border-[#C8D3E0] rounded-full px-2.5 py-0.5 capitalize">
-                                        {{ $material->type }}
-                                    </span>
-                                </div>
+                @forelse($outline as $week => $types)
+                    <div class="border-b border-[#C8D3E0] last:border-b-0">
+
+                        <div class="px-6 py-3 bg-[#1B3A5C] flex items-center justify-between gap-3">
+                            <h4 class="text-xs font-semibold text-white uppercase tracking-widest">{{ $week }}</h4>
+                            <span class="text-[10px] text-[#A8B3C4] flex-shrink-0">
+                                {{ collect($types)->flatten(1)->count() }}
+                                {{ Str::plural('item', collect($types)->flatten(1)->count()) }}
+                            </span>
+                        </div>
+
+                        @foreach($types as $type => $items)
+                            <div class="px-6 py-2 bg-[#E8EEF4] border-y border-[#C8D3E0] flex items-center gap-2">
+                                <span class="w-1.5 h-1.5 rounded-full
+                                    {{ $type === 'assignment' ? 'bg-amber-500' : ($type === 'slides' ? 'bg-sky-500' : ($type === 'tutorial' ? 'bg-violet-500' : 'bg-slate-400')) }}"></span>
+                                <p class="text-[11px] font-semibold text-slate-600 uppercase tracking-widest">
+                                    {{ \App\Support\ModuleOutline::label($type) }}
+                                </p>
+                                <span class="text-[11px] text-slate-400">{{ count($items) }}</span>
                             </div>
-                            @if($material->file_url)
-                                <a href="{{ Storage::url($material->file_url) }}" target="_blank"
-                                   class="text-xs font-medium text-white bg-[#1B3A5C] rounded-lg px-3 py-1.5 hover:bg-[#24507A] transition-colors flex-shrink-0">
-                                    Download
-                                </a>
-                            @endif
-                        </li>
-                    @empty
-                        <li class="px-6 py-10 text-sm text-slate-400 text-center">No modules uploaded yet.</li>
-                    @endforelse
-                </ul>
+
+                            <ul class="divide-y divide-[#E8EEF4]">
+                                @foreach($items as $item)
+                                    @php
+                                        $m = $item->model;
+                                        $submission = $item->kind === 'assignment'
+                                            ? $mySubmissions->get($m->id)
+                                            : null;
+                                    @endphp
+                                    <li class="px-6 py-4 flex flex-wrap gap-3 justify-between items-center text-sm hover:bg-[#E8EEF4] transition-colors">
+
+                                        <div class="flex items-start gap-3 min-w-0">
+                                            <div class="w-8 h-8 rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] flex items-center justify-center flex-shrink-0">
+                                                @if($item->kind === 'assignment')
+                                                    <svg class="w-4 h-4 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                              d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+                                                    </svg>
+                                                @else
+                                                    <svg class="w-4 h-4 text-[#1B3A5C]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                              d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                                                    </svg>
+                                                @endif
+                                            </div>
+
+                                            <div class="min-w-0">
+                                                <p class="font-medium text-slate-800 break-words">{{ $m->title }}</p>
+
+                                                @if($item->kind === 'assignment')
+                                                    <p class="text-xs text-slate-500 mt-0.5">
+                                                        Due {{ $m->due_date?->format('d M Y, g:i A') }}
+                                                        @if($m->total_marks) · {{ $m->total_marks }} marks @endif
+                                                    </p>
+                                                @endif
+                                            </div>
+                                        </div>
+
+                                        <div class="flex items-center gap-2 flex-shrink-0">
+                                            @if($item->kind === 'assignment')
+
+                                                @include('partials.assignment-status', [
+                                                    'assignment' => $m,
+                                                    'submission' => $submission,
+                                                ])
+
+                                                <a href="?section=assignments"
+                                                   class="text-xs font-medium text-slate-600 border border-[#C8D3E0] rounded-lg px-3 py-1.5 hover:bg-white transition-colors">
+                                                    Details
+                                                </a>
+
+                                            @elseif($m->file_url)
+                                                <a href="{{ route('materials.show', $m) }}"
+                                                   download
+                                                   class="text-xs font-medium text-white bg-[#1B3A5C] rounded-lg px-3 py-1.5 hover:bg-[#24507A] transition-colors">
+                                                    Download
+                                                    @if($m->formatLabel())
+                                                        <span class="text-white/60">· {{ $m->formatLabel() }}</span>
+                                                    @endif
+                                                </a>
+                                            @else
+                                                {{-- Listed in the outline but nothing attached yet, so the row
+                                                     says why there is no button rather than going bare. --}}
+                                                <span class="text-xs text-slate-400 italic">No file attached</span>
+                                            @endif
+                                        </div>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        @endforeach
+
+                    </div>
+                @empty
+                    <div class="px-6 py-10 text-sm text-slate-400 text-center">
+                        Nothing has been posted for this module yet.
+                    </div>
+                @endforelse
 
             </div>
-
         {{-- ASSIGNMENTS --}}
         @elseif($section === 'assignments')
 
             <div class="rounded-2xl bg-white border border-[#C8D3E0] overflow-hidden">
 
-                <div class="px-6 py-4 border-b border-[#E8EEF4]">
-                    <h3 class="text-base font-semibold text-slate-900">Assignments</h3>
-                    <p class="text-xs text-slate-400 mt-0.5">{{ $course->assignments->count() }} assignment{{ $course->assignments->count() === 1 ? '' : 's' }}</p>
+                <div class="px-6 py-4 border-b border-[#E8EEF4] flex flex-wrap gap-3 justify-between items-center">
+                    <div>
+                        <h3 class="text-base font-semibold text-slate-900">Assignments</h3>
+                        <p class="text-xs text-slate-400 mt-0.5">{{ $course->assignments->count() }} assignment{{ $course->assignments->count() === 1 ? '' : 's' }}</p>
+                    </div>
+
+                    @include('partials.list-sort', [
+                        'options' => \App\Support\AssignmentSort::OPTIONS,
+                        'current' => $assignmentSort,
+                        'section' => 'assignments',
+                        'name'    => 'order',
+                        'label'   => 'Show',
+                    ])
                 </div>
 
-                <ul class="divide-y divide-[#E8EEF4]">
-                    @forelse($course->assignments as $assignment)
-                        <li class="px-6 py-4 text-sm hover:bg-[#E8EEF4] transition-colors">
-                            <div class="flex justify-between items-start">
-                                <div>
-                                    <p class="font-medium text-slate-900">{{ $assignment->title }}</p>
-                                    @if($assignment->description)
-                                        <p class="text-xs text-slate-500 mt-1">{{ $assignment->description }}</p>
-                                    @endif
+                {{-- Grouped under status headings by default. "Ordered by
+                     status" is only legible if the boundaries are visible; the
+                     flat orders come through as one unlabelled group. --}}
+                @forelse($assignmentGroups as $group)
+
+                    @if($group['status'])
+                        <div class="flex items-center gap-2 px-6 py-2 bg-[#F2F5F9] border-b border-[#E8EEF4]">
+                            <span class="w-1.5 h-4 rounded-full {{ $group['status']->accentClasses() }}"></span>
+                            <p class="text-xs font-semibold text-slate-600">
+                                {{ $group['status']->groupLabel($group['assignments']->count()) }}
+                            </p>
+                        </div>
+                    @endif
+
+                    <ul class="divide-y divide-[#E8EEF4]">
+                        @foreach($group['assignments'] as $assignment)
+                            <li class="px-6 py-4 text-sm hover:bg-[#E8EEF4] transition-colors">
+                                <div class="flex flex-wrap gap-3 justify-between items-start">
+                                    <div class="min-w-0">
+                                        <p class="font-medium text-slate-900">{{ $assignment->title }}</p>
+                                        @if($assignment->description)
+                                            <p class="text-xs text-slate-500 mt-1">{{ $assignment->description }}</p>
+                                        @endif
+                                        <p class="text-xs text-slate-400 mt-1">
+                                            Due {{ $assignment->due_date->format('d M Y, g:i A') }}
+                                            @if($assignment->total_marks) · {{ $assignment->total_marks }} marks @endif
+                                        </p>
+                                    </div>
+
+                                    @include('partials.assignment-status', [
+                                        'assignment' => $assignment,
+                                        'submission' => $mySubmissions->get($assignment->id),
+                                    ])
                                 </div>
-                                <div class="flex-shrink-0 ml-4">
-                                    @if($assignment->due_date->isPast())
-                                        <span class="text-xs font-medium text-slate-400 bg-[#E8EEF4] border border-[#C8D3E0] rounded-full px-2.5 py-0.5">Closed</span>
-                                    @elseif($assignment->due_date->isToday())
-                                        <span class="text-xs font-medium text-amber-700 bg-amber-50 border border-amber-200 rounded-full px-2.5 py-0.5">Due today</span>
-                                    @else
-                                        <span class="text-xs font-medium text-slate-600 bg-[#E8EEF4] border border-[#C8D3E0] rounded-full px-2.5 py-0.5">
-                                            {{ $assignment->due_date->format('d M Y, g:i A') }}
-                                        </span>
-                                    @endif
-                                </div>
-                            </div>
-                        </li>
-                    @empty
-                        <li class="px-6 py-10 text-sm text-slate-400 text-center">No assignments posted yet.</li>
-                    @endforelse
-                </ul>
+                            </li>
+                        @endforeach
+                    </ul>
+
+                @empty
+                    <p class="px-6 py-10 text-sm text-slate-400 text-center">No assignments posted yet.</p>
+                @endforelse
 
             </div>
 
@@ -192,20 +297,13 @@
                     <h3 class="text-base font-semibold text-slate-900">Announcements</h3>
                 </div>
 
-                <ul class="divide-y divide-[#E8EEF4]">
+                <div class="p-6 space-y-3">
                     @forelse($course->announcements as $announcement)
-                        <li class="px-6 py-4 text-sm hover:bg-[#E8EEF4] transition-colors">
-                            <div class="flex justify-between items-start mb-1">
-                                <p class="font-semibold text-slate-900">{{ $announcement->title }}</p>
-                                <span class="text-xs text-slate-400 flex-shrink-0 ml-4">{{ $announcement->created_at->format('d M Y') }}</span>
-                            </div>
-                            <p class="text-slate-500 text-sm">{{ $announcement->body }}</p>
-                            <p class="text-xs text-slate-400 mt-2">— {{ $announcement->poster->name }}</p>
-                        </li>
+                        @include('partials.announcement-card', ['announcement' => $announcement, 'showAudience' => false])
                     @empty
-                        <li class="px-6 py-10 text-sm text-slate-400 text-center">No announcements posted yet.</li>
+                        <p class="py-6 text-sm text-slate-400 text-center">No announcements posted yet.</p>
                     @endforelse
-                </ul>
+                </div>
 
             </div>
 
@@ -214,9 +312,17 @@
 
             <div class="rounded-2xl bg-white border border-[#C8D3E0] overflow-x-auto">
 
-                <div class="px-6 py-4 border-b border-[#E8EEF4]">
-                    <h3 class="text-base font-semibold text-slate-900">Grades</h3>
-                    <p class="text-xs text-slate-400 mt-0.5">{{ $submissions->whereNotNull('grade')->count() }} of {{ $submissions->count() }} graded</p>
+                <div class="px-6 py-4 border-b border-[#E8EEF4] flex flex-wrap gap-3 justify-between items-center">
+                    <div>
+                        <h3 class="text-base font-semibold text-slate-900">Grades</h3>
+                        <p class="text-xs text-slate-400 mt-0.5">{{ $submissions->whereNotNull('grade')->count() }} of {{ $submissions->count() }} graded</p>
+                    </div>
+
+                    @include('partials.list-sort', [
+                        'options' => \App\Support\GradeSort::STUDENT_OPTIONS,
+                        'current' => $gradeSort,
+                        'section' => 'grades',
+                    ])
                 </div>
 
                 <div class="grid grid-cols-12 min-w-[620px] px-6 py-3 text-[10px] font-semibold text-slate-400 uppercase tracking-widest bg-[#E8EEF4] border-b border-[#C8D3E0]">

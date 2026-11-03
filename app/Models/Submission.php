@@ -2,14 +2,25 @@
 
 namespace App\Models;
 
+use App\Support\GradeScale;
 use Illuminate\Database\Eloquent\Model;
 
 class Submission extends Model
 {
-    protected $fillable = ['assignment_id', 'user_id', 'grade', 'feedback', 'submitted_at'];
+    protected $fillable = [
+        'assignment_id',
+        'user_id',
+        'score',
+        'max_score',
+        'grade',
+        'feedback',
+        'submitted_at',
+    ];
 
     protected $casts = [
         'submitted_at' => 'datetime',
+        'score'        => 'decimal:2',
+        'max_score'    => 'decimal:2',
     ];
 
     public function assignment()
@@ -20,5 +31,60 @@ class Submission extends Model
     public function user()
     {
         return $this->belongsTo(User::class);
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Marks
+    |--------------------------------------------------------------------------
+    | `grade` is still stored, because it is what students see and what older
+    | rows have. Where a score exists the letter is DERIVED from it, so the two
+    | can never disagree; `grade` is only read directly for submissions marked
+    | before scores existed.
+    */
+
+    public function hasScore(): bool
+    {
+        return $this->score !== null && $this->max_score !== null && (float) $this->max_score > 0;
+    }
+
+    /**
+     * Score as a percentage, or null when this submission has no marks.
+     */
+    public function percentage(): ?float
+    {
+        if (! $this->hasScore()) {
+            return null;
+        }
+
+        return round(((float) $this->score / (float) $this->max_score) * 100, 1);
+    }
+
+    /**
+     * The letter: derived from the score when there is one, otherwise whatever
+     * was typed before scores were recorded.
+     */
+    public function letterGrade(): ?string
+    {
+        return GradeScale::letterFor($this->percentage()) ?? $this->grade;
+    }
+
+    /**
+     * "38 / 50" — the breakdown a lecturer validates against.
+     */
+    public function scoreLabel(): ?string
+    {
+        if (! $this->hasScore()) {
+            return null;
+        }
+
+        return rtrim(rtrim(number_format((float) $this->score, 2, '.', ''), '0'), '.')
+            .' / '
+            .rtrim(rtrim(number_format((float) $this->max_score, 2, '.', ''), '0'), '.');
+    }
+
+    public function gradePillClasses(): string
+    {
+        return GradeScale::pillClasses($this->letterGrade());
     }
 }

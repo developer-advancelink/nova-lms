@@ -42,7 +42,7 @@
             ['label' => 'Dashboard', 'href' => "{$basePath}/dashboard", 'active' => $isActive('dashboard')],
             ['label' => 'Courses',   'drawer' => 'openCourses',         'active' => $isSection('courses')],
             ['label' => 'Calendar',  'href' => "{$basePath}/calendar",  'active' => $isActive('calendar')],
-            ['label' => 'Inbox',     'href' => "{$basePath}/inbox",     'active' => $isActive('inbox')],
+            ['label' => 'Chats',     'href' => "{$basePath}/inbox",     'active' => $isActive('inbox')],
         ],
         'System' => [
             // Links straight to the profile page, which now carries the
@@ -116,7 +116,7 @@
             </div>
             <div class="min-w-0">
                 <p class="text-sm font-medium text-white truncate">{{ Auth::user()->name }}</p>
-                <p class="text-xs text-[#7C8AA0]">{{ ucfirst(Auth::user()->role) }}</p>
+                <p class="text-xs text-[#7C8AA0]">{{ Auth::user()->roleLabel() }}</p>
             </div>
         </div>
 

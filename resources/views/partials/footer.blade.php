@@ -1,16 +1,22 @@
-{{-- NOVA FOOTER — role-aware
+{{-- NOVA FOOTER — page-aware
 
-     The full three-column footer is marketing material: it belongs on the
-     signed-out pages, not stacked under a student's coursework. Students and
-     admins get the slim copyright bar only; lecturers keep the full version.
+     The full three-column footer is marketing material. It earns its place on
+     a landing screen, not stacked under every page of coursework — so students
+     and lecturers see it on their DASHBOARD only and get the slim copyright bar
+     everywhere else. Admin screens are slim throughout.
+
+     Keyed on route name rather than URL so it holds for every viewport and
+     survives any future path change.
 --}}
 @php
-    $role = Auth::check() ? Auth::user()->role : null;
-    $slimFooter = in_array($role, ['admin', 'student'], true);
+    $onDashboard = request()->routeIs('student.dashboard')
+        || request()->routeIs('lecturer.dashboard');
+
+    $slimFooter = ! $onDashboard;
 @endphp
 
 @if(!$slimFooter)
-{{-- MAIN FOOTER — lecturers --}}
+{{-- MAIN FOOTER — student and lecturer dashboards --}}
 <footer class="bg-[#0F1B2D] mt-auto">
 
     <div class="px-6 sm:px-10 py-8 grid grid-cols-1 md:grid-cols-3 gap-8 border-b border-[#26344A]">

@@ -96,7 +96,7 @@
             </div>
             <div class="leading-tight hidden sm:block">
                 <p class="text-sm font-medium text-slate-900">{{ Auth::user()->name }}</p>
-                <p class="text-xs text-slate-400">{{ ucfirst(Auth::user()->role) }}</p>
+                <p class="text-xs text-slate-400">{{ Auth::user()->roleLabel() }}</p>
             </div>
         </div>
 

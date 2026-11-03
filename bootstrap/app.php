@@ -15,6 +15,11 @@ return Application::configure(basePath: dirname(__DIR__))
             'student' => \App\Http\Middleware\StudentMiddleware::class,
             'lecturer' => \App\Http\Middleware\LecturerMiddleware::class,
             'admin' => \App\Http\Middleware\AdminMiddleware::class,
+            // The admin screens that manage department content — open to the
+            // admins who run a department, closed to the system admin.
+            'manages-modules' => \App\Http\Middleware\ManagesModulesMiddleware::class,
+            // Students and lecturers only — the admin area has no chat screen.
+            'chat' => \App\Http\Middleware\ChatMiddleware::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

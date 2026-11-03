@@ -10,6 +10,7 @@ use App\Models\Enrollment;
 use App\Models\Assignment;
 use App\Models\Submission;
 use App\Models\Schedule;
+use App\Models\Conversation;
 use App\Models\Message;
 use App\Models\CourseMaterial;
 use App\Models\Announcement;
@@ -21,14 +22,53 @@ class DatabaseSeeder extends Seeder
         // -------------------------------------------------------
         // USERS
         // -------------------------------------------------------
-        // Admin oversees both departments and therefore belongs to neither.
+        // Four admins, and the difference between them is `admin_scope`.
+        //
+        // The system admin belongs to no department: they appoint the other
+        // admins and read the totals, and the module and roster screens are
+        // closed to them. The all-departments admin runs both departments in
+        // full. Each department admin runs their own and cannot see the other.
         $admin = User::firstOrCreate(
             ['email' => 'admin@nova.mindef.gov.bn'],
             [
-                'name'       => 'NOVA Administrator',
-                'password'   => Hash::make('password'),
-                'role'       => 'admin',
-                'department' => null,
+                'name'        => 'NOVA Administrator',
+                'password'    => Hash::make('password'),
+                'role'        => 'admin',
+                'admin_scope' => 'system',
+                'department'  => null,
+            ]
+        );
+
+        $groupAdmin = User::firstOrCreate(
+            ['email' => 'oversight@nova.mindef.gov.bn'],
+            [
+                'name'        => 'Pengiran Haji Osman',
+                'password'    => Hash::make('password'),
+                'role'        => 'admin',
+                'admin_scope' => 'all',
+                'department'  => null,
+            ]
+        );
+
+        $sptAdmin = User::firstOrCreate(
+            ['email' => 'spt.admin@nova.mindef.gov.bn'],
+            [
+                'name'        => 'Hajah Mariam',
+                'password'    => Hash::make('password'),
+                'role'        => 'admin',
+                'admin_scope' => 'department',
+                'department'  => 'SPT',
+            ]
+        );
+
+        $peAdmin = User::firstOrCreate(
+            ['email' => 'pe.admin@nova.mindef.gov.bn'],
+            [
+                'name'        => 'Awang Zulkifli',
+                'password'    => Hash::make('password'),
+                'role'        => 'admin',
+                'admin_scope' => 'department',
+                'department'  => 'PE',
             ]
         );
 
@@ -59,9 +99,22 @@ class DatabaseSeeder extends Seeder
         // isolation works" — without this row, passing one looks like passing
         // both.
         $sptOutsider = User::firstOrCreate(
-            ['email' => 'amin@nova.edu'],
+            ['email' => 'amin@university.edu'],
             [
                 'name'       => 'Amin Haziq',
+                'password'   => Hash::make('password'),
+                'role'       => 'student',
+                'department' => 'SPT',
+            ]
+        );
+
+        // Enrolled alongside Zuhairah. Amin above covers "same department,
+        // no enrollment"; this one covers "same module", which is what makes a
+        // student's chat recipient list and group chats non-empty.
+        $classmate = User::firstOrCreate(
+            ['email' => 'siti@university.edu'],
+            [
+                'name'       => 'Siti Khadijah',
                 'password'   => Hash::make('password'),
                 'role'       => 'student',
                 'department' => 'SPT',
@@ -71,7 +124,7 @@ class DatabaseSeeder extends Seeder
         // --- PE (Pusat Evolusi) ---
 
         $peLecturer = User::firstOrCreate(
-            ['email' => 'hanafi@nova.edu'],
+            ['email' => 'hanafi@university.edu'],
             [
                 'name'       => 'Dr. Hanafi',
                 'password'   => Hash::make('password'),
@@ -81,7 +134,7 @@ class DatabaseSeeder extends Seeder
         );
 
         $peStudent = User::firstOrCreate(
-            ['email' => 'nadia@nova.edu'],
+            ['email' => 'nadia@university.edu'],
             [
                 'name'       => 'Nadia Syafiqah',
                 'password'   => Hash::make('password'),
@@ -151,6 +204,9 @@ class DatabaseSeeder extends Seeder
         // "same department, not enrolled" case on the PE side.
         Enrollment::firstOrCreate(['user_id' => $peStudent->id, 'course_id' => $pe101->id]);
 
+        Enrollment::firstOrCreate(['user_id' => $classmate->id, 'course_id' => $cs101->id]);
+        Enrollment::firstOrCreate(['user_id' => $classmate->id, 'course_id' => $mgmt101->id]);
+
         // Note: $sptOutsider (Amin) is deliberately enrolled in nothing.
 
         // -------------------------------------------------------
@@ -160,6 +216,8 @@ class DatabaseSeeder extends Seeder
             ['title' => 'Assignment 1 — Database Design', 'course_id' => $cs101->id],
             [
                 'description' => 'Design an ER diagram for a university system.',
+                'week'        => '2',
+                'total_marks' => 50,
                 'due_date'    => now()->subDays(14),
             ]
         );
@@ -168,6 +226,8 @@ class DatabaseSeeder extends Seeder
             ['title' => 'Assignment 2 — ER Diagram', 'course_id' => $cs101->id],
             [
                 'description' => 'Submit your ER diagram with normalization notes.',
+                'week'        => '4',
+                'total_marks' => 40,
                 'due_date'    => now()->endOfDay(),
             ]
         );
@@ -176,6 +236,8 @@ class DatabaseSeeder extends Seeder
             ['title' => 'Read Chapter 5', 'course_id' => $mgmt101->id],
             [
                 'description' => 'Read Chapter 5 of the course textbook.',
+                'week'        => '3',
+                'total_marks' => 20,
                 'due_date'    => now()->addDays(3),
             ]
         );
@@ -184,6 +246,8 @@ class DatabaseSeeder extends Seeder
             ['title' => 'Quiz 1', 'course_id' => $cs101->id],
             [
                 'description' => 'Quiz covering weeks 1-3.',
+                'week'        => '3',
+                'total_marks' => 25,
                 'due_date'    => now()->subDays(7),
             ]
         );
@@ -194,6 +258,8 @@ class DatabaseSeeder extends Seeder
         Submission::firstOrCreate(
             ['assignment_id' => $assignment1->id, 'user_id' => $student->id],
             [
+                'score'        => 39,
+                'max_score'    => 50,
                 'grade'        => 'A-',
                 'feedback'     => 'Good structure, improve normalization.',
                 'submitted_at' => now()->subDays(13),
@@ -203,6 +269,8 @@ class DatabaseSeeder extends Seeder
         Submission::firstOrCreate(
             ['assignment_id' => $quiz1->id, 'user_id' => $student->id],
             [
+                'score'        => 18,
+                'max_score'    => 25,
                 'grade'        => 'B+',
                 'feedback'     => 'Strong understanding.',
                 'submitted_at' => now()->subDays(6),
@@ -229,70 +297,112 @@ class DatabaseSeeder extends Seeder
         );
 
         // -------------------------------------------------------
-        // MESSAGES
+        // BACKFILL — week, marks and scores
         // -------------------------------------------------------
+        // firstOrCreate only applies attributes when it CREATES, so rows that
+        // predate the week/total_marks/score columns keep nulls. Fill them in,
+        // but only where they are still null — never clobber real marking.
 
-        // Thread 1 — Lecturer sends reminder, student replies
-        $thread1 = Message::firstOrCreate(
-            [
-                'sender_id'   => $lecturer->id,
-                'receiver_id' => $student->id,
-                'subject'     => 'Re: Assignment 2 Submission',
+        $assignmentBackfill = [
+            'Assignment 1 — Database Design' => ['week' => '2', 'total_marks' => 50],
+            'Assignment 2 — ER Diagram'      => ['week' => '4', 'total_marks' => 40],
+            'Read Chapter 5'                 => ['week' => '3', 'total_marks' => 20],
+            'Quiz 1'                         => ['week' => '3', 'total_marks' => 25],
+            'Doctrine Review Paper'          => ['week' => '2', 'total_marks' => 100],
+        ];
+
+        foreach ($assignmentBackfill as $title => $values) {
+            $a = Assignment::where('title', $title)->first();
+            if (! $a) {
+                continue;
+            }
+            $a->week ??= $values['week'];
+            $a->total_marks ??= $values['total_marks'];
+            $a->save();
+        }
+
+        // Scores the existing letter grades were meant to represent.
+        $scoreBackfill = [
+            'Assignment 1 — Database Design' => 39,
+            'Quiz 1'                         => 18,
+            'Doctrine Review Paper'          => 86,
+        ];
+
+        foreach ($scoreBackfill as $title => $score) {
+            $a = Assignment::where('title', $title)->first();
+            if (! $a) {
+                continue;
+            }
+            foreach ($a->submissions as $submission) {
+                if ($submission->score !== null) {
+                    continue;
+                }
+                $submission->score = $score;
+                $submission->max_score = $a->total_marks;
+                // Re-derive so the letter and the marks agree.
+                $submission->grade = \App\Support\GradeScale::letterFor(
+                    round(($score / max(1, (int) $a->total_marks)) * 100, 1)
+                );
+                $submission->save();
+            }
+        }
+
+        // -------------------------------------------------------
+        // CS101 MATERIALS
+        // -------------------------------------------------------
+        // Spread across weeks and types so the module outline has something
+        // to group: each week shows slides, tutorials and notes separately,
+        // with that week's assignments closing it out.
+
+        $cs101Materials = [
+            ['Week 1 — Course Introduction',      'slides',   '1'],
+            ['Week 1 — HTML Basics Worksheet',    'tutorial', '1'],
+            ['Week 2 — Relational Modelling',     'slides',   '2'],
+            ['Week 2 — ER Diagram Exercises',     'tutorial', '2'],
+            ['Week 2 — Reading: Normal Forms',    'notes',    '2'],
+            ['Week 3 — Query Optimisation',      'slides',   '3'],
+            ['Week 4 — Indexing Deep Dive',      'slides',   '4'],
+        ];
+
+        foreach ($cs101Materials as [$title, $type, $week]) {
+            CourseMaterial::firstOrCreate(
+                ['course_id' => $cs101->id, 'title' => $title],
+                ['type' => $type, 'week' => $week, 'file_url' => null]
+            );
+        }
+
+        // -------------------------------------------------------
+        // CHATS
+        // -------------------------------------------------------
+        // One direct chat and one group, because the two shapes exercise
+        // different code: a group has no name derived from its members, and
+        // its unread state has to be per participant.
+
+        $direct = $this->chat(
+            participants: [$lecturer, $student],
+            course: $cs101,
+            messages: [
+                [$lecturer, 'Hi Ampuan Zuhairah, just a reminder that for Assignment 2, please make sure you include the ER diagram alongside your written report. The submission portal closes at 11:59 PM tonight.', now()->subHours(3)],
+                [$student, 'Thank you for the reminder, Dr. Rashid! I have already prepared the ER diagram and will be attaching it with my submission later today.', now()->subHours(2)],
+                [$lecturer, 'Your Quiz 1 results are now available in the gradebook. Reach out if you have any concerns.', now()->subHours(1)],
             ],
-            [
-                'course_id'  => $cs101->id,
-                'parent_id'  => null,
-                'body'       => 'Hi Ampuan Zuhairah, just a reminder that for Assignment 2, please make sure you include the ER diagram alongside your written report. The submission portal closes at 11:59 PM tonight. Let me know if you have any questions.',
-                'read_at'    => null,
-                'created_at' => now()->subHours(3),
-            ]
         );
 
-        Message::firstOrCreate(
-            [
-                'sender_id'   => $student->id,
-                'receiver_id' => $lecturer->id,
-                'parent_id'   => $thread1->id,
-                'subject'     => 'Re: Assignment 2 Submission',
-            ],
-            [
-                'course_id'  => $cs101->id,
-                'body'       => 'Thank you for the reminder, Dr. Rashid! I have already prepared the ER diagram and will be attaching it with my submission later today.',
-                'read_at'    => now()->subHours(2),
-                'created_at' => now()->subHours(2),
-            ]
-        );
+        // Zuhairah has read up to her own reply, so the lecturer's last message
+        // shows as unread — the badge needs something to count.
+        $direct->participants()->updateExistingPivot($student->id, ['last_read_at' => now()->subHours(2)]);
+        $direct->participants()->updateExistingPivot($lecturer->id, ['last_read_at' => now()]);
 
-        // Thread 2 — Lecturer sends midterm reminder
-        Message::firstOrCreate(
-            [
-                'sender_id'   => $lecturer->id,
-                'receiver_id' => $student->id,
-                'subject'     => 'Midterm Exam Schedule Reminder',
+        $this->chat(
+            participants: [$lecturer, $student, $classmate],
+            course: $cs101,
+            name: 'CS101 Study Group',
+            messages: [
+                [$lecturer, 'Welcome to the CS101 study group. Post your questions here and I will answer them in one place.', now()->subDays(2)],
+                [$classmate, 'Thanks Dr. Rashid. Is the ER diagram meant to be logical or physical?', now()->subDays(2)->addMinutes(12)],
+                [$lecturer, 'Logical for Assignment 2. The physical model comes in week 5.', now()->subDays(2)->addMinutes(20)],
+                [$student, 'Noted, thank you!', now()->subDay()],
             ],
-            [
-                'course_id'  => $mgmt101->id,
-                'parent_id'  => null,
-                'body'       => 'Dear students, the midterm exam will be held on the 3rd week of July. Please review chapters 1 through 6. Good luck!',
-                'read_at'    => now()->subDay(),
-                'created_at' => now()->subDay(),
-            ]
-        );
-
-        // Thread 3 — Quiz results
-        Message::firstOrCreate(
-            [
-                'sender_id'   => $lecturer->id,
-                'receiver_id' => $student->id,
-                'subject'     => 'Quiz 1 Results are now available',
-            ],
-            [
-                'course_id'  => $cs101->id,
-                'parent_id'  => null,
-                'body'       => 'Hi, your Quiz 1 results are now available. You may view your results in the gradebook. Please reach out if you have any concerns.',
-                'read_at'    => now()->subDays(3),
-                'created_at' => now()->subDays(5),
-            ]
         );
 
         // -------------------------------------------------------
@@ -307,6 +417,8 @@ class DatabaseSeeder extends Seeder
             ['title' => 'Doctrine Review Paper', 'course_id' => $pe101->id],
             [
                 'description' => 'Critically review one doctrinal shift of the past decade.',
+                'week'        => '2',
+                'total_marks' => 100,
                 'due_date'    => now()->addDays(10),
             ]
         );
@@ -314,6 +426,8 @@ class DatabaseSeeder extends Seeder
         Submission::firstOrCreate(
             ['assignment_id' => $peAssignment->id, 'user_id' => $peStudent->id],
             [
+                'score'        => 86,
+                'max_score'    => 100,
                 'grade'        => 'A',
                 'feedback'     => 'Excellent synthesis of sources.',
                 'submitted_at' => now()->subDays(2),
@@ -345,21 +459,75 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // A PE-only message thread. An SPT user requesting ?thread=<this id>
-        // must not be able to read it.
-        Message::firstOrCreate(
-            [
-                'sender_id'   => $peLecturer->id,
-                'receiver_id' => $peStudent->id,
-                'subject'     => 'PE101 reading list',
+        // A PE-only chat. An SPT user requesting ?c=<this id> must not be
+        // able to read it.
+        $this->chat(
+            participants: [$peLecturer, $peStudent],
+            course: $pe101,
+            messages: [
+                [$peLecturer, 'Nadia, the extended reading list for the doctrine seminar is now in the handbook section.', now()->subHours(5)],
             ],
-            [
-                'course_id'  => $pe101->id,
-                'parent_id'  => null,
-                'body'       => 'Nadia, the extended reading list for the doctrine seminar is now in the handbook section.',
-                'read_at'    => null,
-                'created_at' => now()->subHours(5),
-            ]
         );
+
+        // -------------------------------------------------------
+        // COHORT
+        // -------------------------------------------------------
+        // Everything above is picked case by case, for the situations the
+        // tests need to tell apart. This fills both departments out to a
+        // believable size — five modules and ten students each — without
+        // touching any of it.
+        $this->call(DemoCohortSeeder::class);
+    }
+
+    /**
+     * Seed one conversation and its messages.
+     *
+     * Idempotent on the group name, or on the exact set of participants for a
+     * direct chat, so re-running the seeder tops up an existing database rather
+     * than stacking duplicate chats.
+     *
+     * @param  array<int, User>  $participants
+     * @param  array<int, array{0: User, 1: string, 2: \Illuminate\Support\Carbon}>  $messages
+     */
+    private function chat(array $participants, ?Course $course = null, ?string $name = null, array $messages = []): Conversation
+    {
+        $ids = collect($participants)->pluck('id')->sort()->values();
+
+        $existing = Conversation::query()
+            ->when($name, fn ($q) => $q->where('name', $name))
+            ->when(! $name, fn ($q) => $q->whereNull('name')->where('is_group', false))
+            ->get()
+            ->first(fn ($c) => $c->participants->pluck('id')->sort()->values()->all() === $ids->all());
+
+        if ($existing) {
+            return $existing;
+        }
+
+        $conversation = Conversation::create([
+            'name'       => $name,
+            'is_group'   => $name !== null,
+            'course_id'  => $course?->id,
+            'created_by' => $participants[0]->id,
+        ]);
+
+        $conversation->participants()->attach(
+            $ids->mapWithKeys(fn ($id) => [$id => ['last_read_at' => null]])->all()
+        );
+
+        foreach ($messages as [$sender, $body, $sentAt]) {
+            Message::create([
+                'conversation_id' => $conversation->id,
+                'sender_id'       => $sender->id,
+                'body'            => $body,
+                'created_at'      => $sentAt,
+                'updated_at'      => $sentAt,
+            ]);
+        }
+
+        if ($messages !== []) {
+            $conversation->forceFill(['last_message_at' => end($messages)[2]])->save();
+        }
+
+        return $conversation->load('participants');
     }
 }

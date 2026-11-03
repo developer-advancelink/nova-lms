@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Enums\Department;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreUserRequest;
 use App\Http\Requests\Admin\UpdateUserRequest;
 use App\Models\User;
+use App\Services\AdminDirectory;
 use App\Support\PasswordPolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -14,10 +14,24 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\View\View;
 
+/**
+ * Account management, scoped to whoever is doing it.
+ *
+ * Every query starts from AdminDirectory::users(), so a department admin sees
+ * their department and a super admin sees admin accounts. The route binding
+ * hands over any {user} in the system, so each method that acts on one checks
+ * it against that same scope first — see guard().
+ */
 class UserController extends Controller
 {
+    public function __construct(private AdminDirectory $admins)
+    {
+    }
+
     public function index(Request $request): View
     {
+        $admin = $request->user();
+
         $users = $this->filtered($request)
             // Grouped by role in the view, so the ordering has to put the
             // roles in blocks first and sort by name within each.
@@ -28,7 +42,9 @@ class UserController extends Controller
 
         return view('pages.admin.users.index', [
             'users'       => $users,
-            'departments' => Department::cases(),
+            'departments' => $this->admins->assignableDepartments($admin),
+            'spansDepartments'       => $this->admins->spansDepartments($admin),
+            'showNoDepartmentOption' => $this->admins->filtersByNoDepartment($admin),
             // Counts per role across the whole filtered set, not just this
             // page, so a group heading still reads correctly when a role spans
             // a page boundary.
@@ -40,12 +56,12 @@ class UserController extends Controller
     }
 
     /**
-     * The search and filter clauses, shared by the listing and its counts so
-     * the two cannot drift apart.
+     * The scope plus the search and filter clauses, shared by the listing and
+     * its counts so the two cannot drift apart.
      */
     private function filtered(Request $request): Builder
     {
-        return User::query()
+        return $this->admins->users($request->user())
             ->when($request->filled('department'), function ($q) use ($request) {
                 $request->input('department') === 'none'
                     ? $q->whereNull('department')
@@ -60,9 +76,9 @@ class UserController extends Controller
             });
     }
 
-    public function create(): View
+    public function create(Request $request): View
     {
-        return view('pages.admin.users.create', ['departments' => Department::cases()]);
+        return view('pages.admin.users.create', $this->formOptions($request->user()));
     }
 
     public function store(StoreUserRequest $request): RedirectResponse
@@ -70,12 +86,14 @@ class UserController extends Controller
         $data = $request->validated();
 
         $user = new User([
-            'name'       => $data['name'],
-            'email'      => $data['email'],
-            'role'       => $data['role'],
-            'department' => $data['department'] ?? null,
-            'id_number'  => $data['id_number'] ?? null,
-            'password'   => Hash::make($data['password']),
+            'name'        => $data['name'],
+            'email'       => $data['email'],
+            'role'        => $data['role'],
+            // Null for students and lecturers; the request clears it.
+            'admin_scope' => $data['admin_scope'] ?? null,
+            'department'  => $data['department'] ?? null,
+            'id_number'   => $data['id_number'] ?? null,
+            'password'    => Hash::make($data['password']),
         ]);
 
         // Set directly rather than through the constructor: email_verified_at
@@ -93,25 +111,27 @@ class UserController extends Controller
             ->with('new_account_email', $user->email);
     }
 
-    public function edit(User $user): View
+    public function edit(Request $request, User $user): View
     {
-        return view('pages.admin.users.edit', [
-            'user'        => $user,
-            'departments' => Department::cases(),
-        ]);
+        $this->guard($request, $user);
+
+        return view('pages.admin.users.edit', $this->formOptions($request->user()) + ['user' => $user]);
     }
 
     public function update(UpdateUserRequest $request, User $user): RedirectResponse
     {
+        $this->guard($request, $user);
+
         $data = $request->validated();
 
         $user->update([
-            'name'       => $data['name'],
-            'email'      => $data['email'],
-            'role'       => $data['role'],
-            'department' => $data['department'] ?? null,
-            'id_number'  => $data['id_number'] ?? null,
-            'bio'        => $data['bio'] ?? null,
+            'name'        => $data['name'],
+            'email'       => $data['email'],
+            'role'        => $data['role'],
+            'admin_scope' => $data['admin_scope'] ?? null,
+            'department'  => $data['department'] ?? null,
+            'id_number'   => $data['id_number'] ?? null,
+            'bio'         => $data['bio'] ?? null,
         ]);
 
         return redirect()
@@ -125,6 +145,8 @@ class UserController extends Controller
      */
     public function resetPassword(Request $request, User $user): RedirectResponse
     {
+        $this->guard($request, $user);
+
         $request->validate(
             ['password' => PasswordPolicy::rules($user)],
             PasswordPolicy::messages()
@@ -139,6 +161,8 @@ class UserController extends Controller
 
     public function destroy(Request $request, User $user): RedirectResponse
     {
+        $this->guard($request, $user);
+
         // Deleting yourself would be unrecoverable if you are the last admin.
         if ($user->is($request->user())) {
             return back()->withErrors(['user' => 'You cannot delete your own account.']);
@@ -162,5 +186,30 @@ class UserController extends Controller
         return redirect()
             ->route('admin.users.index')
             ->with('success', "{$name} deleted.");
+    }
+
+    /**
+     * The acting admin's reach, as the create and edit forms need it.
+     *
+     * @return array<string, mixed>
+     */
+    private function formOptions(User $admin): array
+    {
+        return [
+            'departments'    => $this->admins->assignableDepartments($admin),
+            'roles'          => $this->admins->assignableRoles($admin),
+            'scopes'         => $this->admins->assignableScopes($admin),
+            'mayChooseScope' => $this->admins->mayChooseScope($admin),
+        ];
+    }
+
+    /**
+     * {user} is bound from the whole table, so every method acting on one has
+     * to confirm it is in the acting admin's scope. 404 rather than 403, so
+     * probing ids tells a department admin nothing about the other department.
+     */
+    private function guard(Request $request, User $user): void
+    {
+        abort_unless($request->user()->administers($user), 404);
     }
 }

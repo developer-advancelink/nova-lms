@@ -257,7 +257,7 @@
                     </div>
                     <div class="flex justify-between">
                         <span class="text-slate-400">Logged in as</span>
-                        <span class="font-medium text-slate-700">{{ ucfirst(Auth::user()->role) }}</span>
+                        <span class="font-medium text-slate-700">{{ Auth::user()->roleLabel() }}</span>
                     </div>
                 </div>
             </div>

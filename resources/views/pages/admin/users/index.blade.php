@@ -22,9 +22,25 @@
     {{-- HEADER --}}
     <div class="flex flex-wrap items-start justify-between gap-3">
         <div>
-            <h2 class="text-lg font-semibold text-white">All accounts</h2>
+            <h2 class="text-lg font-semibold text-white">
+                {{ Auth::user()->isSuperAdmin() ? 'Administrators' : 'Accounts' }}
+            </h2>
+            @php
+                // The count describes whatever is on screen, so an active
+                // department filter outranks the admin's own scope here.
+                $filtered = \App\Enums\Department::tryFromValue(request('department'));
+            @endphp
             <p class="text-xs text-slate-300 mt-0.5">
-                {{ $users->total() }} account{{ $users->total() === 1 ? '' : 's' }} across both departments
+                {{ $users->total() }} {{ Str::plural('account', $users->total()) }}
+                @if($filtered)
+                    in {{ $filtered->label() }}
+                @elseif(Auth::user()->isSuperAdmin())
+                    — admin accounts only
+                @elseif(Auth::user()->overseesAllDepartments())
+                    across every department
+                @else
+                    in {{ Auth::user()->departmentEnum()?->label() ?? 'your department' }}
+                @endif
             </p>
 
             {{-- Breakdown by role, so the mix is legible before scrolling. --}}
@@ -55,19 +71,25 @@
                    class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[#1B3A5C] focus:bg-white transition-all">
         </div>
 
-        <div class="w-full sm:w-48">
-            <label for="department" class="block text-xs font-medium text-slate-600 mb-1.5">Department</label>
-            <select id="department" name="department"
-                    class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-900 outline-none focus:ring-2 focus:ring-[#1B3A5C] focus:bg-white transition-all">
-                <option value="">All departments</option>
-                @foreach($departments as $department)
-                    <option value="{{ $department->value }}" @selected(request('department') === $department->value)>
-                        {{ $department->label() }}
-                    </option>
-                @endforeach
-                <option value="none" @selected(request('department') === 'none')>No department</option>
-            </select>
-        </div>
+        {{-- Shown only when the list can span more than one department, which
+             rules out a department admin. --}}
+        @if($spansDepartments)
+            <div class="w-full sm:w-48">
+                <label for="department" class="block text-xs font-medium text-slate-600 mb-1.5">Department</label>
+                <select id="department" name="department"
+                        class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-900 outline-none focus:ring-2 focus:ring-[#1B3A5C] focus:bg-white transition-all">
+                    <option value="">All departments</option>
+                    @foreach($departments as $department)
+                        <option value="{{ $department->value }}" @selected(request('department') === $department->value)>
+                            {{ $department->label() }}
+                        </option>
+                    @endforeach
+                    @if($showNoDepartmentOption)
+                        <option value="none" @selected(request('department') === 'none')>Administers the system</option>
+                    @endif
+                </select>
+            </div>
+        @endif
 
         <div class="w-full sm:w-40">
             <label for="role" class="block text-xs font-medium text-slate-600 mb-1.5">Role</label>
@@ -95,11 +117,18 @@
 
     {{-- TABLE --}}
     <div class="rounded-2xl bg-white border border-[#C8D3E0] overflow-x-auto">
+        {{-- Dropped for a department admin, whose every row carries the same
+             department: a column of one repeated word costs the name and the
+             email the width they need. The spans are written out either way
+             so the class names survive the CSS build, which never sees a
+             value this file only computes. --}}
         <div class="grid grid-cols-12 min-w-[620px] px-6 py-3 text-[10px] font-semibold text-slate-400 uppercase tracking-widest bg-[#E8EEF4] border-b border-[#C8D3E0]">
-            <div class="col-span-3">Name</div>
-            <div class="col-span-3">Email</div>
+            <div class="{{ $spansDepartments ? 'col-span-3' : 'col-span-4' }}">Name</div>
+            <div class="{{ $spansDepartments ? 'col-span-3' : 'col-span-4' }}">Email</div>
             <div class="col-span-2">Role</div>
-            <div class="col-span-2">Department</div>
+            @if($spansDepartments)
+                <div class="col-span-2">Department</div>
+            @endif
             <div class="col-span-2 text-right">Actions</div>
         </div>
 
@@ -128,14 +157,14 @@
 
                 <div class="grid grid-cols-12 min-w-[620px] px-6 py-4 items-center text-sm hover:bg-[#E8EEF4] transition-colors">
 
-                    <div class="col-span-3">
+                    <div class="{{ $spansDepartments ? 'col-span-3' : 'col-span-4' }}">
                         <p class="font-medium text-slate-800">{{ $user->name }}</p>
                         @if($user->id_number)
                             <p class="text-xs text-slate-400 mt-0.5">{{ $user->id_number }}</p>
                         @endif
                     </div>
 
-                    <div class="col-span-3 text-slate-500 truncate">{{ $user->email }}</div>
+                    <div class="{{ $spansDepartments ? 'col-span-3' : 'col-span-4' }} text-slate-500 truncate">{{ $user->email }}</div>
 
                     <div class="col-span-2">
                         <span class="text-xs font-medium rounded-full px-2.5 py-0.5 {{ $user->rolePillClasses() }}">
@@ -143,20 +172,24 @@
                         </span>
                     </div>
 
-                    <div class="col-span-2">
-                        @if($dept = $user->departmentEnum())
-                            <span class="text-xs font-medium rounded-full px-2.5 py-0.5 {{ $dept->pillClasses() }}">
-                                {{ $dept->value }}
-                            </span>
-                        @elseif($user->isAdmin())
-                            <span class="text-xs text-slate-400">All departments</span>
-                        @else
-                            {{-- Fail-closed state: this account can see nothing. --}}
-                            <span class="text-xs font-medium rounded-full px-2.5 py-0.5 bg-rose-50 text-rose-700">
-                                No department
-                            </span>
-                        @endif
-                    </div>
+                    @if($spansDepartments)
+                        <div class="col-span-2">
+                            @if($dept = $user->departmentEnum())
+                                <span class="text-xs font-medium rounded-full px-2.5 py-0.5 {{ $dept->pillClasses() }}">
+                                    {{ $dept->value }}
+                                </span>
+                            @elseif($user->isAdmin())
+                                <span class="text-xs font-medium rounded-full px-2.5 py-0.5 {{ $user->adminScope()?->pillClasses() ?? 'bg-[#E8EEF4] text-slate-600' }}">
+                                    {{ $user->adminScope()?->shortLabel() ?? 'System' }}
+                                </span>
+                            @else
+                                {{-- Fail-closed state: this account can see nothing. --}}
+                                <span class="text-xs font-medium rounded-full px-2.5 py-0.5 bg-rose-50 text-rose-700">
+                                    No department
+                                </span>
+                            @endif
+                        </div>
+                    @endif
 
                     <div class="col-span-2 flex justify-end gap-2">
                         <a href="{{ route('admin.users.edit', $user) }}"

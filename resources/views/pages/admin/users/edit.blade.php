@@ -1,16 +1,19 @@
 @extends('layouts.app')
 
 @section('title', 'Edit account')
-@section('page-title', 'Accounts')
+@section('page-title', 'Edit account')
 
 @section('content')
 @php
+    $roleLabels = ['student' => 'Student', 'lecturer' => 'Lecturer', 'admin' => 'Administrator'];
     $label = 'block text-xs font-medium text-slate-600 mb-1.5';
     $input = 'w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[#1B3A5C] focus:bg-white transition-all';
     $isSelf = $user->is(Auth::user());
 @endphp
 
-<div class="space-y-6 max-w-2xl">
+{{-- Centred as a whole, heading and card together. The listings beside
+     these stay full width. --}}
+<div class="space-y-6 max-w-2xl mx-auto">
 
     @include('pages.admin._flash')
 
@@ -27,7 +30,10 @@
 
     {{-- DETAILS --}}
     <form method="POST" action="{{ route('admin.users.update', $user) }}"
-          x-data="{ role: '{{ old('role', $user->role) }}' }"
+          x-data="{
+              role: '{{ old('role', $user->role) }}',
+              scope: '{{ old('admin_scope', $user->admin_scope ?? $scopes[0]->value) }}',
+          }"
           class="rounded-2xl bg-white border border-[#C8D3E0] overflow-hidden">
         @csrf
         @method('PATCH')
@@ -44,15 +50,20 @@
                 <input type="email" id="email" name="email" value="{{ old('email', $user->email) }}" required class="{{ $input }}">
             </div>
 
+            {{-- Role, level and department all come from AdminDirectory, so
+                 this form can only ever produce an account the acting admin is
+                 allowed to produce. --}}
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                     <label for="role" class="{{ $label }}">Role</label>
                     <select id="role" name="role" x-model="role" required
                             @disabled($isSelf)
                             class="{{ $input }} {{ $isSelf ? 'cursor-not-allowed text-slate-500' : '' }}">
-                        <option value="student">Student</option>
-                        <option value="lecturer">Lecturer</option>
-                        <option value="admin">Administrator</option>
+                        @foreach($roles as $value)
+                            <option value="{{ $value }}" @selected(old('role', $user->role) === $value)>
+                                {{ $roleLabels[$value] ?? ucfirst($value) }}
+                            </option>
+                        @endforeach
                     </select>
                     @if($isSelf)
                         {{-- Disabled inputs are not submitted, and the request
@@ -62,18 +73,63 @@
                     @endif
                 </div>
 
-                <div x-show="role !== 'admin'" x-cloak>
+                <div x-show="role === 'admin'" x-cloak>
+                    <label for="admin_scope" class="{{ $label }}">Level of access</label>
+
+                    @if($isSelf || ! $mayChooseScope)
+                        {{-- Narrowing your own reach is the same lockout risk
+                             as demoting yourself; the request rejects it too. --}}
+                        <input type="hidden" name="admin_scope" :value="role === 'admin' ? '{{ $user->admin_scope ?? $scopes[0]->value }}' : ''">
+                        <input type="text" readonly
+                               value="{{ $user->adminScope()?->label() ?? $scopes[0]->label() }}"
+                               class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-500 cursor-not-allowed outline-none">
+                        @if($isSelf)
+                            <p class="text-xs text-slate-400 mt-1.5">You cannot change your own level of access.</p>
+                        @endif
+                    @else
+                        <select id="admin_scope" name="admin_scope" x-model="scope" class="{{ $input }}">
+                            @foreach($scopes as $scope)
+                                <option value="{{ $scope->value }}" @selected(old('admin_scope', $user->admin_scope) === $scope->value)>
+                                    {{ $scope->label() }}
+                                </option>
+                            @endforeach
+                        </select>
+                    @endif
+                </div>
+
+                <div x-show="!(role === 'admin' && (scope === 'system' || scope === 'all'))" x-cloak>
                     <label for="department" class="{{ $label }}">Department</label>
-                    <select id="department" name="department" class="{{ $input }}">
-                        <option value="">Select a department</option>
-                        @foreach($departments as $department)
-                            <option value="{{ $department->value }}" @selected(old('department', $user->department) === $department->value)>
-                                {{ $department->label() }}
-                            </option>
-                        @endforeach
-                    </select>
+
+                    @if($isSelf)
+                        <input type="hidden" name="department" value="{{ $user->department }}">
+                        <input type="text" readonly
+                               value="{{ $user->departmentEnum()?->label() ?? 'None' }}"
+                               class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-500 cursor-not-allowed outline-none">
+                        <p class="text-xs text-slate-400 mt-1.5">You cannot change your own department.</p>
+                    @elseif(count($departments) === 1)
+                        <input type="hidden" name="department" value="{{ $departments[0]->value }}">
+                        <input type="text" value="{{ $departments[0]->label() }}" readonly
+                               class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-500 cursor-not-allowed outline-none">
+                    @else
+                        <select id="department" name="department" class="{{ $input }}">
+                            <option value="">Select a department</option>
+                            @foreach($departments as $department)
+                                <option value="{{ $department->value }}" @selected(old('department', $user->department) === $department->value)>
+                                    {{ $department->label() }}
+                                </option>
+                            @endforeach
+                        </select>
+                    @endif
                 </div>
             </div>
+
+            <template x-if="role === 'admin'">
+                <p class="text-xs text-slate-500">
+                    @foreach($scopes as $scope)
+                        <span x-show="scope === '{{ $scope->value }}'">{{ $scope->description() }}</span>
+                    @endforeach
+                </p>
+            </template>
 
             @if($user->isLecturer() && $user->taughtCourses()->exists())
                 <p class="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">

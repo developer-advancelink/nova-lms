@@ -15,6 +15,8 @@
     ];
 @endphp
 
+@include('partials.notices')
+
 <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
 
     {{-- LEFT SECTION --}}
@@ -94,32 +96,22 @@
 
                 @forelse($pendingAssignments as $assignment)
 
-                    @php
-                        $isOverdue = $assignment->due_date->isPast() && !$assignment->due_date->isToday();
-                        $isToday = $assignment->due_date->isToday();
-                    @endphp
+                    <li class="flex justify-between items-start gap-3 {{ !$loop->last ? 'border-b border-slate-100 pb-3' : '' }}">
 
-                    <li class="flex justify-between items-start {{ !$loop->last ? 'border-b border-slate-100 pb-3' : '' }}">
-
-                        <div>
+                        <div class="min-w-0">
                             <p class="font-medium text-slate-800">{{ $assignment->title }}</p>
-                            <p class="text-xs text-slate-400 mt-0.5">{{ $assignment->course->code }}</p>
+                            <p class="text-xs text-slate-400 mt-0.5">
+                                {{ $assignment->course->code }} · Due {{ $assignment->due_date->format('d M Y') }}
+                            </p>
                         </div>
 
-                        <span class="text-xs font-medium flex-shrink-0 ml-3 rounded-full px-2.5 py-0.5
-                            {{ $isOverdue ? 'text-rose-700 bg-rose-50 ring-1 ring-rose-200' : '' }}
-                            {{ $isToday ? 'text-amber-700 bg-amber-50 ring-1 ring-amber-200' : '' }}
-                            {{ !$isOverdue && !$isToday ? 'text-slate-500 bg-slate-50 ring-1 ring-slate-200' : '' }}">
-                            @if($isToday)
-                                Due today
-                            @elseif($assignment->due_date->isTomorrow())
-                                Tomorrow
-                            @elseif($isOverdue)
-                                Overdue
-                            @else
-                                {{ $assignment->due_date->format('d M') }}
-                            @endif
-                        </span>
+                        {{-- The same badge the module pages show, so "Ongoing"
+                             and "Not submitted" mean one thing across NOVA.
+                             Nothing here is handed in, by the query above. --}}
+                        @include('partials.assignment-status', [
+                            'assignment' => $assignment,
+                            'submission' => null,
+                        ])
 
                     </li>
 

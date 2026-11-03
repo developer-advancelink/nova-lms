@@ -1,29 +1,44 @@
 @extends('layouts.app')
 
 @section('title', 'New account')
-@section('page-title', 'Accounts')
+@section('page-title', 'New account')
 
 @section('content')
 @php
+    $roleLabels = ['student' => 'Student', 'lecturer' => 'Lecturer', 'admin' => 'Administrator'];
+
     $label = 'block text-xs font-medium text-slate-600 mb-1.5';
     $input = 'w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[#1B3A5C] focus:bg-white transition-all';
 @endphp
 
-<div class="space-y-6 max-w-2xl">
+{{-- Centred as a whole, heading and card together. The listings beside
+     these stay full width. --}}
+<div class="space-y-6 max-w-2xl mx-auto">
 
     @include('pages.admin._flash')
 
-    <div>
-        <h2 class="text-lg font-semibold text-white">Create an account</h2>
-        <p class="text-xs text-slate-300 mt-0.5">
-            Set an initial password and pass it to the account holder — NOVA does not send email.
-        </p>
+    <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+            <h2 class="text-lg font-semibold text-white">Create an account</h2>
+            <p class="text-xs text-slate-300 mt-0.5">
+                Set an initial password and pass it to the account holder — NOVA does not send email.
+            </p>
+        </div>
+        {{-- The edit screen has had this; creating one had only the Cancel
+             at the foot of the form, a scroll away from the top. --}}
+        <a href="{{ route('admin.users.index') }}"
+           class="rounded-lg border border-white/30 text-white text-sm font-medium px-4 py-2 hover:bg-white/10 transition-colors flex-shrink-0">
+            Back to accounts
+        </a>
     </div>
 
     {{-- x-data drives one thing only: hiding the department field for admins,
          who belong to no single department. --}}
     <form method="POST" action="{{ route('admin.users.store') }}"
-          x-data="{ role: '{{ old('role', 'student') }}' }"
+          x-data="{
+              role: '{{ old('role', $roles[0]) }}',
+              scope: '{{ old('admin_scope', $scopes[0]->value) }}',
+          }"
           class="rounded-2xl bg-white border border-[#C8D3E0] overflow-hidden">
         @csrf
 
@@ -39,32 +54,73 @@
                 <input type="email" id="email" name="email" value="{{ old('email') }}" required class="{{ $input }}">
             </div>
 
+            {{-- Every list here comes from AdminDirectory, so the form can
+                 only produce an account the acting admin is allowed to
+                 produce. The same allow-lists back the validation, so a
+                 hand-posted value fails rather than slipping through.
+
+                 Alpine drives visibility only: `role` decides whether the
+                 scope picker is relevant, and `scope` decides whether a
+                 department is. Both are re-checked server side. --}}
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                     <label for="role" class="{{ $label }}">Role</label>
                     <select id="role" name="role" x-model="role" required class="{{ $input }}">
-                        <option value="student">Student</option>
-                        <option value="lecturer">Lecturer</option>
-                        <option value="admin">Administrator</option>
-                    </select>
-                </div>
-
-                <div x-show="role !== 'admin'" x-cloak>
-                    <label for="department" class="{{ $label }}">Department</label>
-                    <select id="department" name="department" class="{{ $input }}">
-                        <option value="">Select a department</option>
-                        @foreach($departments as $department)
-                            <option value="{{ $department->value }}" @selected(old('department') === $department->value)>
-                                {{ $department->label() }}
+                        @foreach($roles as $value)
+                            <option value="{{ $value }}" @selected(old('role') === $value)>
+                                {{ $roleLabels[$value] ?? ucfirst($value) }}
                             </option>
                         @endforeach
                     </select>
                 </div>
+
+                {{-- Scope: only shown when there is a choice to make. --}}
+                <div x-show="role === 'admin' && {{ $mayChooseScope ? 'true' : 'false' }}" x-cloak>
+                    <label for="admin_scope" class="{{ $label }}">Level of access</label>
+                    <select id="admin_scope" name="admin_scope" x-model="scope" class="{{ $input }}">
+                        @foreach($scopes as $scope)
+                            <option value="{{ $scope->value }}" @selected(old('admin_scope') === $scope->value)>
+                                {{ $scope->label() }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                @unless($mayChooseScope)
+                    {{-- One option means no choice: an admin created here is a
+                         department admin like the one creating them. --}}
+                    <input type="hidden" name="admin_scope" :value="role === 'admin' ? '{{ $scopes[0]->value }}' : ''">
+                @endunless
+
+                {{-- Department: not asked for when the scope spans none. --}}
+                <div x-show="!(role === 'admin' && (scope === 'system' || scope === 'all'))" x-cloak>
+                    <label for="department" class="{{ $label }}">Department</label>
+
+                    @if(count($departments) === 1)
+                        <input type="hidden" name="department" value="{{ $departments[0]->value }}">
+                        <input type="text" value="{{ $departments[0]->label() }}" readonly
+                               class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-500 cursor-not-allowed outline-none">
+                    @else
+                        <select id="department" name="department" class="{{ $input }}">
+                            <option value="">Select a department</option>
+                            @foreach($departments as $department)
+                                <option value="{{ $department->value }}" @selected(old('department') === $department->value)>
+                                    {{ $department->label() }}
+                                </option>
+                            @endforeach
+                        </select>
+                    @endif
+                </div>
             </div>
 
-            <p x-show="role === 'admin'" x-cloak class="text-xs text-slate-500">
-                Administrators oversee every department, so they are not assigned to one.
-            </p>
+            {{-- What the chosen level actually means, in words. --}}
+            <template x-if="role === 'admin'">
+                <p class="text-xs text-slate-500">
+                    @foreach($scopes as $scope)
+                        <span x-show="scope === '{{ $scope->value }}'">{{ $scope->description() }}</span>
+                    @endforeach
+                </p>
+            </template>
 
             <div>
                 <label for="id_number" class="{{ $label }}">Staff / Student ID <span class="text-slate-400">(optional)</span></label>

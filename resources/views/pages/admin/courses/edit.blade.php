@@ -1,16 +1,24 @@
 @extends('layouts.app')
 
 @section('title', 'Edit module')
-@section('page-title', 'Modules')
+@section('page-title', 'Edit module')
 
 @section('content')
 @php
     $label = 'block text-xs font-medium text-slate-600 mb-1.5';
     $input = 'w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[#1B3A5C] focus:bg-white transition-all';
     $enrolledCount = $course->enrollments()->count();
+
+    // Same reasoning as the create form: with one department there is no
+    // choice to offer, and here there is nowhere to move the module to
+    // either, so the control and its "remove them first" caveat are both
+    // answering a question this admin cannot ask.
+    $onlyDepartment = count($departments) === 1 ? $departments[0] : null;
 @endphp
 
-<div class="space-y-6 max-w-2xl"
+{{-- Centred as a whole, heading and card together. The listings beside
+     these stay full width. --}}
+<div class="space-y-6 max-w-2xl mx-auto"
      x-data="{
          confirmOpen: false, confirmAction: '', confirmTitle: '',
          confirmBody: '', confirmCta: 'Delete',
@@ -48,24 +56,29 @@
 
         <div class="p-6 space-y-5">
 
-            <div>
-                <label for="department" class="{{ $label }}">Department</label>
-                <select id="department" name="department" x-model="department" required
-                        @disabled($enrolledCount > 0)
-                        class="{{ $input }} {{ $enrolledCount > 0 ? 'cursor-not-allowed text-slate-500' : '' }}">
-                    @foreach($departments as $dept)
-                        <option value="{{ $dept->value }}">{{ $dept->label() }}</option>
-                    @endforeach
-                </select>
-                @if($enrolledCount > 0)
-                    {{-- Disabled selects are not submitted. --}}
-                    <input type="hidden" name="department" value="{{ $course->department }}">
-                    <p class="text-xs text-slate-400 mt-1.5">
-                        {{ $enrolledCount }} student{{ $enrolledCount === 1 ? ' is' : 's are' }} enrolled. Remove them
-                        before moving this module to another department.
-                    </p>
-                @endif
-            </div>
+            @if($onlyDepartment)
+                {{-- Named in the heading above instead. --}}
+                <input type="hidden" name="department" value="{{ $course->department }}">
+            @else
+                <div>
+                    <label for="department" class="{{ $label }}">Department</label>
+                    <select id="department" name="department" x-model="department" required
+                            @disabled($enrolledCount > 0)
+                            class="{{ $input }} {{ $enrolledCount > 0 ? 'cursor-not-allowed text-slate-500' : '' }}">
+                        @foreach($departments as $dept)
+                            <option value="{{ $dept->value }}">{{ $dept->label() }}</option>
+                        @endforeach
+                    </select>
+                    @if($enrolledCount > 0)
+                        {{-- Disabled selects are not submitted. --}}
+                        <input type="hidden" name="department" value="{{ $course->department }}">
+                        <p class="text-xs text-slate-400 mt-1.5">
+                            {{ $enrolledCount }} student{{ $enrolledCount === 1 ? ' is' : 's are' }} enrolled. Remove them
+                            before moving this module to another department.
+                        </p>
+                    @endif
+                </div>
+            @endif
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>

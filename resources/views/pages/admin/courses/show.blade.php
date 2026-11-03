@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', $course->code)
-@section('page-title', 'Modules')
+@section('page-title', $course->code)
 
 @section('content')
 @php
@@ -46,10 +46,19 @@
                     {{ $course->start_date?->format('d M Y') }} — {{ $course->end_date?->format('d M Y') }}
                 </p>
             </div>
-            <a href="{{ route('admin.courses.edit', $course) }}"
-               class="rounded-lg border border-[#C8D3E0] text-slate-600 text-sm font-medium px-4 py-2 hover:bg-[#E8EEF4] transition-colors">
-                Edit details
-            </a>
+            <div class="flex items-center gap-2 flex-shrink-0">
+                {{-- Nothing on this screen led back to the list it was
+                     reached from; the sidebar's Modules link was the only
+                     way out. --}}
+                <a href="{{ route('admin.courses.index') }}"
+                   class="rounded-lg border border-[#C8D3E0] text-slate-600 text-sm font-medium px-4 py-2 hover:bg-[#E8EEF4] transition-colors">
+                    All modules
+                </a>
+                <a href="{{ route('admin.courses.edit', $course) }}"
+                   class="rounded-lg bg-[#1B3A5C] text-white text-sm font-medium px-4 py-2 hover:bg-[#24507A] transition-colors">
+                    Edit details
+                </a>
+            </div>
         </div>
         <div class="flex items-center border-t border-[#E8EEF4] divide-x divide-[#E8EEF4]">
             <div class="flex-1 px-6 py-3">
@@ -110,8 +119,14 @@
 
         <div class="grid grid-cols-12 min-w-[620px] px-6 py-3 text-[10px] font-semibold text-slate-400 uppercase tracking-widest bg-[#E8EEF4] border-b border-[#C8D3E0]">
             <div class="col-span-4">Name</div>
-            <div class="col-span-4">Email</div>
-            <div class="col-span-2">Department</div>
+            <div class="col-span-5">Email</div>
+            {{-- No Department heading. The cell below is a check, not a
+                 fact worth a column: every student on a module is in that
+                 module's department, so a correct roster printed the same
+                 word all the way down and a wrong one hid a rose pill in
+                 the middle of it. Now the column is blank until something
+                 is actually wrong, which is when it should be loud. --}}
+            <div class="col-span-1"></div>
             <div class="col-span-2 text-right">Actions</div>
         </div>
 
@@ -119,19 +134,17 @@
             @forelse($course->students as $student)
                 <div class="grid grid-cols-12 min-w-[620px] px-6 py-4 items-center text-sm hover:bg-[#E8EEF4] transition-colors">
                     <div class="col-span-4 font-medium text-slate-800">{{ $student->name }}</div>
-                    <div class="col-span-4 text-slate-500 truncate">{{ $student->email }}</div>
-                    <div class="col-span-2">
-                        @php $studentDept = $student->departmentEnum(); @endphp
-                        @if($studentDept && $student->department === $course->department)
-                            <span class="text-xs font-medium rounded-full px-2.5 py-0.5 {{ $studentDept->pillClasses() }}">
-                                {{ $studentDept->value }}
-                            </span>
-                        @else
-                            {{-- Shouldn't happen: flagged so it can be corrected. --}}
-                            <span class="text-xs font-medium rounded-full px-2.5 py-0.5 bg-rose-50 text-rose-700">
+                    <div class="col-span-5 text-slate-500 truncate">{{ $student->email }}</div>
+                    <div class="col-span-1">
+                        @unless($student->department === $course->department)
+                            {{-- Shouldn't happen: flagged so it can be
+                                 corrected. Silent when it agrees, so the one
+                                 row that does not stands out on its own. --}}
+                            <span class="text-xs font-medium rounded-full px-2.5 py-0.5 bg-rose-50 text-rose-700"
+                                  title="This student is not in {{ $course->department }}.">
                                 {{ $student->department ?? 'None' }}
                             </span>
-                        @endif
+                        @endunless
                     </div>
                     <div class="col-span-2 flex justify-end">
                         <button type="button"

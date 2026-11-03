@@ -1,6 +1,8 @@
 {{-- SHARED PASSWORD PARTIAL --}}
 
-<div class="rounded-2xl bg-white shadow-sm overflow-hidden max-w-2xl">
+{{-- Centred here rather than in the three role views, which are
+     byte-identical; both cards share the max width so they line up. --}}
+<div class="rounded-2xl bg-white shadow-sm overflow-hidden max-w-2xl mx-auto">
 
     {{-- HEADER --}}
     <div class="px-6 py-4 border-b border-[#C8D3E0] flex justify-between items-center">

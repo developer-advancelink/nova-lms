@@ -48,12 +48,38 @@ class UserFactory extends Factory
     }
 
     /**
-     * An administrator — carries no department, by design.
+     * The system admin: manages admin accounts, runs no department.
+     *
+     * Passing a department makes it a department admin instead — the same
+     * role with its reach narrowed — which is what departmentAdmin() below
+     * says more plainly.
      */
-    public function admin(): static
+    public function admin(?string $department = null): static
     {
         return $this->state(fn (array $attributes) => [
             'role' => 'admin',
+            'admin_scope' => $department === null ? 'system' : 'department',
+            'department' => $department,
+        ]);
+    }
+
+    /**
+     * Runs one department. Named for what it is, so a test reads as what it
+     * is testing.
+     */
+    public function departmentAdmin(string $department = 'SPT'): static
+    {
+        return $this->admin($department);
+    }
+
+    /**
+     * Runs every department.
+     */
+    public function allDepartmentsAdmin(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role' => 'admin',
+            'admin_scope' => 'all',
             'department' => null,
         ]);
     }

@@ -18,6 +18,7 @@ class User extends Authenticatable
         'bio',
         'id_number',
         'department',
+        'admin_scope',
     ];
 
     protected $hidden = [
@@ -57,6 +58,85 @@ class User extends Authenticatable
         return $this->role === 'student';
     }
 
+    /*
+    |--------------------------------------------------------------------------
+    | Admin scope
+    |--------------------------------------------------------------------------
+    | Three kinds of admin, told apart by `admin_scope` rather than by three
+    | roles: the system admin, the one who runs every department, and the one
+    | who runs a single department (named by `department`).
+    |
+    | Keeping them one role means every `=== 'admin'` comparison in the
+    | layouts, sidebar and middleware still means what it always did, and
+    | `department` still means "which department do you belong to" for every
+    | role. Only the reach differs, and it is read in exactly one place:
+    | administersDepartment(), which both the queries and the forms build on.
+    */
+
+    public function adminScope(): ?\App\Enums\AdminScope
+    {
+        return $this->isAdmin()
+            ? \App\Enums\AdminScope::tryFromValue($this->admin_scope)
+            : null;
+    }
+
+    public function isSuperAdmin(): bool
+    {
+        return $this->adminScope() === \App\Enums\AdminScope::System;
+    }
+
+    public function overseesAllDepartments(): bool
+    {
+        return $this->adminScope() === \App\Enums\AdminScope::AllDepartments;
+    }
+
+    public function isDepartmentAdmin(): bool
+    {
+        return $this->adminScope() === \App\Enums\AdminScope::OwnDepartment
+            && $this->department !== null;
+    }
+
+    /**
+     * Whether this admin runs the given department.
+     *
+     * False for a system admin whatever is passed: running the system is not
+     * running a department, and the client asked for those to stay separate.
+     */
+    public function administersDepartment(?string $department): bool
+    {
+        if ($department === null) {
+            return false;
+        }
+
+        if ($this->overseesAllDepartments()) {
+            return true;
+        }
+
+        return $this->isDepartmentAdmin() && $department === $this->department;
+    }
+
+    /**
+     * Whether this admin may manage another account.
+     *
+     * A system admin manages admin accounts and nothing else. The other two
+     * manage everyone in the departments they run, admins included — which is
+     * what lets them appoint a colleague — but the department and scope they
+     * may assign are bounded at the form and validation layer, so neither can
+     * mint an admin with more reach than themselves.
+     *
+     * Nobody but the system admin manages an admin who belongs to no
+     * department, which is what keeps the system and all-departments admins
+     * out of each other's accounts.
+     */
+    public function administers(User $other): bool
+    {
+        if ($this->isSuperAdmin()) {
+            return $other->isAdmin();
+        }
+
+        return $this->administersDepartment($other->department);
+    }
+
     /**
      * Where this user lands after signing in, and where a wrong-role redirect
      * sends them. Every role must have an entry here or the middleware loops.
@@ -84,12 +164,64 @@ class User extends Authenticatable
     }
 
     /**
+     * This user's chat screen. The chat endpoints are mounted once and shared,
+     * so they need somewhere role-specific to send the browser back to.
+     * Admins have no chat screen — ChatMiddleware keeps them off the endpoints
+     * that would redirect here.
+     */
+    public function inboxPath(): string
+    {
+        return $this->isLecturer() ? '/lecturer/inbox' : '/inbox';
+    }
+
+    /**
      * The department as an enum case, or null for admins (and for any row that
      * predates the department column).
      */
     public function departmentEnum(): ?\App\Enums\Department
     {
         return \App\Enums\Department::tryFromValue($this->department);
+    }
+
+    /**
+     * What to call this person's role on screen.
+     *
+     * The role alone does not say enough: "Admin" is four different jobs, and
+     * "Lecturer" or "Student" leaves out the department the person actually
+     * belongs to. The part that distinguishes them belongs in the label rather
+     * than beside it, so the chip in the top bar says who is signed in rather
+     * than only what kind of row they are.
+     *
+     * Not used by the accounts listing, which already gives role and
+     * department their own columns, nor by the inbox, where everyone in a
+     * conversation shares a department and the prefix would only repeat
+     * itself. This is for the places that describe one person: the top bar,
+     * the sidebar, their profile and the help page.
+     */
+    public function roleLabel(): string
+    {
+        // "SPT". Read through the enum but falling back to the raw column, so
+        // a department that is not a known case still reads as itself.
+        $department = $this->departmentEnum()?->value ?? $this->department;
+
+        if (! $this->isAdmin()) {
+            $role = ucfirst($this->role);
+
+            // "SPT Lecturer", "PE Student". An account belonging to no
+            // department has nothing to add, so the bare role stands.
+            return $department ? $department.' '.$role : $role;
+        }
+
+        if ($this->isDepartmentAdmin()) {
+            return $department.' Admin';
+        }
+
+        return match ($this->adminScope()) {
+            \App\Enums\AdminScope::System => 'System Admin',
+            \App\Enums\AdminScope::AllDepartments => 'Central Admin',
+            // An admin row with no scope at all: say the least that is true.
+            default => 'Admin',
+        };
     }
 
     /**
@@ -146,5 +278,17 @@ class User extends Authenticatable
     public function submissions()
     {
         return $this->hasMany(Submission::class);
+    }
+
+    /**
+     * The chats this user is in. Membership is the access rule for a
+     * conversation, so this relation is what Conversation::scopeForUser()
+     * filters on.
+     */
+    public function conversations()
+    {
+        return $this->belongsToMany(Conversation::class)
+            ->withPivot('last_read_at')
+            ->withTimestamps();
     }
 }

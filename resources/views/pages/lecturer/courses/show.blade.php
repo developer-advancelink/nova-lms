@@ -14,10 +14,12 @@
     </div>
 @endif
 
-<div class="flex gap-6">
+{{-- Stacks below lg: a 208px nav column beside the content leaves only ~165px
+     for the content on a phone, which pushed the page past the viewport. --}}
+<div class="flex flex-col lg:flex-row gap-6">
 
     {{-- COURSE NAV --}}
-    <div class="w-52 flex-shrink-0 space-y-3">
+    <div class="w-full lg:w-52 flex-shrink-0 space-y-3">
 
         {{-- COURSE IDENTITY CARD --}}
         <div class="rounded-2xl bg-[#1B3A5C] p-4 text-white">
@@ -68,7 +70,9 @@
     </div>
 
     {{-- MAIN CONTENT --}}
-    <div class="flex-1 space-y-6">
+    {{-- min-w-0 lets flex children shrink below their content width, so the
+         tables scroll inside their own cards instead of widening the page. --}}
+    <div class="flex-1 min-w-0 space-y-6">
 
         {{-- HOME --}}
         @if($section === 'home')
@@ -149,16 +153,10 @@
                             </select>
                         </div>
 
-                        <div class="flex items-center gap-3">
-                            <input type="file" name="file" accept=".pdf,.docx,.pptx" required
-                                   class="text-sm flex-1 rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5
-                                          text-slate-600 outline-none focus:ring-2 focus:ring-[#1B3A5C] transition-all">
-                            <button type="submit"
-                                    class="rounded-lg bg-[#1B3A5C] text-white text-sm font-medium px-4 py-2.5
-                                           hover:bg-[#24507A] transition-colors flex-shrink-0">
-                                Upload
-                            </button>
-                        </div>
+                        @include('pages.lecturer.courses._dropzone', [
+                            'inputId' => 'material-file',
+                            'buttonLabel' => 'Upload',
+                        ])
 
                         @error('file')
                             <p class="text-xs text-rose-600">{{ $message }}</p>
@@ -166,38 +164,81 @@
                     </form>
                 </div>
 
-                <ul class="divide-y divide-[#E8EEF4]">
-                    @forelse($course->materials as $material)
-                        <li class="px-6 py-4 flex justify-between items-center text-sm hover:bg-[#E8EEF4] transition-colors">
-                            <div class="flex items-center gap-3">
-                                <span class="font-medium text-slate-800">
-                                    @if($material->week) {{ $material->week }} — @endif{{ $material->title }}
-                                </span>
-                                <span class="text-xs font-medium text-[#1B3A5C] bg-[#E8EEF4] border border-[#C8D3E0] rounded-full px-2.5 py-0.5 capitalize">
-                                    {{ $material->type }}
-                                </span>
+                {{-- OUTLINE — weeks in teaching order, each split by type.
+                     Built by App\Support\ModuleOutline so materials and
+                     assignments share one structure. --}}
+                @forelse($outline as $week => $types)
+                    <div class="border-b border-[#C8D3E0] last:border-b-0">
+
+                        <div class="px-6 py-3 bg-[#1B3A5C] flex items-center justify-between">
+                            <h4 class="text-xs font-semibold text-white uppercase tracking-widest">{{ $week }}</h4>
+                            <span class="text-[10px] text-[#A8B3C4]">
+                                {{ collect($types)->flatten(1)->count() }} item{{ collect($types)->flatten(1)->count() === 1 ? '' : 's' }}
+                            </span>
+                        </div>
+
+                        @foreach($types as $type => $items)
+                            <div class="px-6 py-2 bg-[#E8EEF4] border-y border-[#C8D3E0] flex items-center gap-2">
+                                <span class="w-1.5 h-1.5 rounded-full
+                                    {{ $type === 'assignment' ? 'bg-amber-500' : ($type === 'slides' ? 'bg-sky-500' : ($type === 'tutorial' ? 'bg-violet-500' : 'bg-slate-400')) }}"></span>
+                                <p class="text-[11px] font-semibold text-slate-600 uppercase tracking-widest">
+                                    {{ \App\Support\ModuleOutline::label($type) }}
+                                </p>
+                                <span class="text-[11px] text-slate-400">{{ count($items) }}</span>
                             </div>
-                            <div class="flex items-center gap-2">
-                                @if($material->file_url)
-                                    <a href="{{ Storage::url($material->file_url) }}" target="_blank"
-                                       class="text-xs font-medium text-slate-600 border border-[#C8D3E0] rounded-lg px-3 py-1.5 hover:bg-[#E8EEF4] transition-colors">
-                                        View
-                                    </a>
-                                @endif
-                                <form method="POST" action="/lecturer/courses/{{ $course->id }}/materials/{{ $material->id }}">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit"
-                                            class="text-xs font-medium text-rose-600 border border-rose-200 rounded-lg px-3 py-1.5 hover:bg-rose-50 transition-colors">
-                                        Delete
-                                    </button>
-                                </form>
-                            </div>
-                        </li>
-                    @empty
-                        <li class="px-6 py-10 text-sm text-slate-400 text-center">No modules uploaded yet.</li>
-                    @endforelse
-                </ul>
+
+                            <ul class="divide-y divide-[#E8EEF4]">
+                                @foreach($items as $item)
+                                    @php $m = $item->model; @endphp
+                                    <li class="px-6 py-4 flex flex-wrap gap-3 justify-between items-center text-sm hover:bg-[#E8EEF4] transition-colors">
+
+                                        <div class="min-w-0">
+                                            <p class="font-medium text-slate-800">{{ $m->title }}</p>
+
+                                            @if($item->kind === 'assignment')
+                                                <p class="text-xs text-slate-500 mt-0.5">
+                                                    Due {{ $m->due_date?->format('d M Y, g:i A') }}
+                                                    @if($m->total_marks) · {{ $m->total_marks }} marks @endif
+                                                    · {{ $m->submissions->whereNotNull('score')->count() }}/{{ $course->students->count() }} graded
+                                                </p>
+                                            @endif
+                                        </div>
+
+                                        <div class="flex items-center gap-2 flex-shrink-0">
+                                            @if($item->kind === 'assignment')
+                                                <a href="?section=grades"
+                                                   class="text-xs font-medium text-slate-600 border border-[#C8D3E0] rounded-lg px-3 py-1.5 hover:bg-[#E8EEF4] transition-colors">
+                                                    Grade
+                                                </a>
+                                            @else
+                                                @if($m->file_url)
+                                                    <a href="{{ route('materials.show', $m) }}"
+                                                       download
+                                                       class="text-xs font-medium text-slate-600 border border-[#C8D3E0] rounded-lg px-3 py-1.5 hover:bg-[#E8EEF4] transition-colors">
+                                                        Download
+                                                        @if($m->formatLabel())
+                                                            <span class="text-slate-400">· {{ $m->formatLabel() }}</span>
+                                                        @endif
+                                                    </a>
+                                                @endif
+                                                <form method="POST" action="/lecturer/courses/{{ $course->id }}/materials/{{ $m->id }}">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit"
+                                                            class="text-xs font-medium text-rose-600 border border-rose-200 rounded-lg px-3 py-1.5 hover:bg-rose-50 transition-colors">
+                                                        Delete
+                                                    </button>
+                                                </form>
+                                            @endif
+                                        </div>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        @endforeach
+                    </div>
+                @empty
+                    <p class="px-6 py-10 text-sm text-slate-400 text-center">No modules uploaded yet.</p>
+                @endforelse
 
             </div>
 
@@ -220,20 +261,27 @@
                                   class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-900
                                          placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[#1B3A5C] focus:bg-white transition-all resize-none"></textarea>
 
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
                             <input type="datetime-local" name="due_date" required
                                    class="rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-700
                                           outline-none focus:ring-2 focus:ring-[#1B3A5C] focus:bg-white transition-all">
-                            <input type="file" name="file" accept=".pdf,.docx,.pptx"
-                                   class="rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-600
-                                          outline-none focus:ring-2 focus:ring-[#1B3A5C] transition-all">
+
+                            {{-- Places the assignment in the module outline alongside that week's materials. --}}
+                            <input type="text" name="week" placeholder="Week (e.g. Week 3)"
+                                   class="rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-900
+                                          placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[#1B3A5C] focus:bg-white transition-all">
+
+                            {{-- The denominator every score on this assignment is marked against. --}}
+                            <input type="number" name="total_marks" min="1" max="1000" placeholder="Total marks (e.g. 50)"
+                                   class="rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-900
+                                          placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[#1B3A5C] focus:bg-white transition-all">
                         </div>
 
-                        <button type="submit"
-                                class="rounded-lg bg-[#1B3A5C] text-white text-sm font-medium px-4 py-2.5
-                                       hover:bg-[#24507A] transition-colors">
-                            Create Assignment
-                        </button>
+                        @include('pages.lecturer.courses._dropzone', [
+                            'inputId' => 'assignment-file',
+                            'buttonLabel' => 'Create Assignment',
+                            'required' => false,
+                        ])
                     </form>
                 </div>
 
@@ -297,19 +345,13 @@
                     </form>
                 </div>
 
-                <ul class="divide-y divide-[#E8EEF4]">
+                <div class="p-6 space-y-3">
                     @forelse($course->announcements as $announcement)
-                        <li class="px-6 py-4 text-sm hover:bg-[#E8EEF4] transition-colors">
-                            <div class="flex justify-between items-start mb-1">
-                                <p class="font-semibold text-slate-900">{{ $announcement->title }}</p>
-                                <span class="text-xs text-slate-400 flex-shrink-0 ml-4">{{ $announcement->created_at->format('d M Y') }}</span>
-                            </div>
-                            <p class="text-slate-500">{{ $announcement->body }}</p>
-                        </li>
+                        @include('partials.announcement-card', ['announcement' => $announcement, 'showAudience' => false])
                     @empty
-                        <li class="px-6 py-10 text-sm text-slate-400 text-center">No announcements posted yet.</li>
+                        <p class="py-6 text-sm text-slate-400 text-center">No announcements posted yet.</p>
                     @endforelse
-                </ul>
+                </div>
 
             </div>
 
@@ -317,24 +359,64 @@
         @elseif($section === 'grades')
 
             <div class="space-y-4">
+
+                @if($course->assignments->isNotEmpty())
+                    <div class="rounded-2xl bg-white border border-[#C8D3E0] px-6 py-3 flex flex-wrap gap-3 justify-between items-center">
+                        <p class="text-xs text-slate-500">
+                            {{ $course->students->count() }} {{ Str::plural('student', $course->students->count()) }}
+                            in this module
+                        </p>
+                        @include('partials.list-sort', [
+                            'options' => \App\Support\GradeSort::LECTURER_OPTIONS,
+                            'current' => $gradeSort,
+                            'section' => 'grades',
+                        ])
+                    </div>
+                @endif
+
                 @forelse($course->assignments as $assignment)
 
                     <div class="rounded-2xl bg-white border border-[#C8D3E0] overflow-x-auto">
 
-                        <div class="px-6 py-3 bg-[#E8EEF4] border-b border-[#C8D3E0] flex items-center justify-between">
-                            <p class="text-sm font-semibold text-slate-900">{{ $assignment->title }}</p>
-                            <span class="text-xs text-slate-500">
-                                {{ $assignment->submissions->whereNotNull('grade')->count() }} / {{ $course->students->count() }} graded
-                            </span>
+                        @php
+                            $maxMarks = $assignment->marksTotal();
+                            $graded = $assignment->submissions->filter(fn ($s) => $s->hasScore());
+                            $average = $assignment->averagePercentage();
+                        @endphp
+
+                        <div class="px-6 py-3 bg-[#E8EEF4] border-b border-[#C8D3E0] flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <p class="text-sm font-semibold text-slate-900">{{ $assignment->title }}</p>
+                                <p class="text-xs text-slate-500 mt-0.5">
+                                    Out of {{ $maxMarks }} marks
+                                    @unless($assignment->total_marks)
+                                        <span class="text-amber-700">(no total set — assumed 100)</span>
+                                    @endunless
+                                </p>
+                            </div>
+                            <div class="flex items-center gap-4 text-xs">
+                                <span class="text-slate-500">
+                                    {{ $graded->count() }} / {{ $course->students->count() }} graded
+                                </span>
+                                @if($average !== null)
+                                    {{-- Cohort average: the quickest check that a set of marks looks sane. --}}
+                                    <span class="text-slate-500">
+                                        Average <span class="font-semibold text-slate-800">{{ $average }}%</span>
+                                        <span class="font-medium">({{ \App\Support\GradeScale::letterFor($average) }})</span>
+                                    </span>
+                                @endif
+                            </div>
                         </div>
 
                         <div class="grid grid-cols-12 min-w-[620px] px-6 py-3 text-[10px] font-semibold text-slate-400 uppercase tracking-widest bg-[#E8EEF4] border-b border-[#C8D3E0]">
-                            <div class="col-span-4">Student</div>
-                            <div class="col-span-3">Grade</div>
-                            <div class="col-span-5">Feedback</div>
+                            <div class="col-span-3">Student</div>
+                            <div class="col-span-2">Score</div>
+                            <div class="col-span-2">Breakdown</div>
+                            <div class="col-span-4">Feedback</div>
+                            <div class="col-span-1"></div>
                         </div>
 
-                        @foreach($course->students as $student)
+                        @foreach(\App\Support\GradeSort::students($course->students, $assignment, $gradeSort) as $student)
                             @php $submission = $assignment->submissions->firstWhere('user_id', $student->id); @endphp
 
                             <form method="POST"
@@ -342,13 +424,38 @@
                                   class="grid grid-cols-12 min-w-[620px] px-6 py-3 items-center text-sm border-b border-[#E8EEF4] last:border-0 gap-2 hover:bg-[#E8EEF4] transition-colors">
                                 @csrf
 
-                                <div class="col-span-4 font-medium text-slate-800">{{ $student->name }}</div>
+                                <div class="col-span-3 font-medium text-slate-800 truncate">{{ $student->name }}</div>
 
-                                <div class="col-span-3">
-                                    <input type="text" name="grade" value="{{ $submission->grade ?? '' }}"
+                                {{-- Marks in, letter out — the letter is derived
+                                     server-side so it can never contradict the score. --}}
+                                <div class="col-span-2 flex items-center gap-1">
+                                    <input type="number" name="score" step="0.5" min="0" max="{{ $maxMarks }}"
+                                           value="{{ $submission?->hasScore() ? rtrim(rtrim(number_format((float) $submission->score, 2, '.', ''), '0'), '.') : '' }}"
                                            placeholder="—"
-                                           class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-2.5 py-1.5 text-xs text-slate-900
+                                           class="w-16 rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-2 py-1.5 text-xs text-slate-900
                                                   outline-none focus:ring-2 focus:ring-[#1B3A5C] focus:bg-white transition-all">
+                                    <span class="text-xs text-slate-400">/ {{ $maxMarks }}</span>
+                                </div>
+
+                                <div class="col-span-2">
+                                    @if($submission?->hasScore())
+                                        <div class="flex items-center gap-1.5">
+                                            <span class="text-xs font-medium rounded-full px-2 py-0.5 {{ $submission->gradePillClasses() }}">
+                                                {{ $submission->letterGrade() }}
+                                            </span>
+                                            <span class="text-xs text-slate-500">{{ $submission->percentage() }}%</span>
+                                        </div>
+                                    @elseif($submission?->grade)
+                                        {{-- Marked before scores existed: letter only, flagged as unverifiable. --}}
+                                        <div class="flex items-center gap-1.5">
+                                            <span class="text-xs font-medium rounded-full px-2 py-0.5 {{ $submission->gradePillClasses() }}">
+                                                {{ $submission->grade }}
+                                            </span>
+                                            <span class="text-[10px] text-amber-700">no score</span>
+                                        </div>
+                                    @else
+                                        <span class="text-xs text-slate-400">Not graded</span>
+                                    @endif
                                 </div>
 
                                 <div class="col-span-4">
@@ -367,6 +474,10 @@
 
                             </form>
                         @endforeach
+
+                        <div class="px-6 py-2.5 bg-[#E8EEF4] border-t border-[#C8D3E0]">
+                            <p class="text-[10px] text-slate-500">{{ \App\Support\GradeScale::legend() }}</p>
+                        </div>
 
                     </div>
 

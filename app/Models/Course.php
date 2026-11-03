@@ -14,9 +14,9 @@ use Illuminate\Support\Facades\Auth;
  * Every Course query reachable from an HTTP request must go through
  * scopeVisibleTo(), which enforces both department and ownership. Routes that
  * declare a {course} parameter get this for free via resolveRouteBinding().
- * The ONLY code allowed to query courses unscoped is App\Http\Controllers\Admin,
- * because an admin legitimately sees every department — and visibleTo() already
- * returns everything for an admin, so even those should just call it.
+ * Nothing queries courses unscoped any more, the admin screens included: an
+ * admin is department-scoped like everyone else, so App\Http\Controllers\Admin
+ * goes through visibleTo() too.
  *
  * Seeders, tinker and console code are intentionally unaffected: the scope is
  * opt-in at the query level and route binding only runs inside the router.
@@ -60,8 +60,17 @@ class Course extends Model
             return $query->whereRaw('1 = 0');
         }
 
+        // Admins are scoped too, by how far their authority reaches: every
+        // department, one department, or none at all for a system admin —
+        // whose module screens are closed for the same reason.
         if ($user->isAdmin()) {
-            return $query;
+            if ($user->overseesAllDepartments()) {
+                return $query;
+            }
+
+            return $user->isDepartmentAdmin()
+                ? $query->where($this->qualifyColumn('department'), $user->department)
+                : $query->whereRaw('1 = 0');
         }
 
         // Redundant when the data is consistent, kept deliberately: if an admin

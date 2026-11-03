@@ -4,8 +4,9 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\CourseMaterialController;
 use App\Http\Controllers\HelpController;
-use App\Http\Controllers\MessageController;
+use App\Http\Controllers\Chat;
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\Lecturer;
 use App\Http\Controllers\Student;
@@ -38,6 +39,62 @@ Route::get('/', function () {
 Route::get('/home', fn () => redirect(Auth::user()->homePath()))
     ->middleware('auth')
     ->name('dashboard');
+
+/*
+|--------------------------------------------------------------------------
+| Course materials
+|--------------------------------------------------------------------------
+| Shared by students and lecturers, so it sits outside both role groups. The
+| controller applies Course::visibleTo() itself, which is what keeps a material
+| from another department out of reach.
+*/
+Route::get('/materials/{material}', [CourseMaterialController::class, 'show'])
+    ->middleware('auth')
+    ->name('materials.show');
+
+/*
+|--------------------------------------------------------------------------
+| Chat
+|--------------------------------------------------------------------------
+| Mounted once rather than per role: being a participant in a conversation is
+| what grants access to it, and that is identical for a student and a lecturer.
+| Reading the screen stays per-role below, because the sidebar and the people
+| picker differ. The `chat` middleware is what keeps admins out.
+*/
+Route::middleware('chat')->prefix('chat')->name('chat.')->group(function () {
+
+    Route::post('/conversations', [Chat\ConversationController::class, 'store'])
+        ->name('conversations.store');
+
+    // Pin, archive and delete act on the caller's own copy of the list.
+    Route::post('/conversations/{conversation}/pin', [Chat\ConversationController::class, 'pin'])
+        ->name('conversations.pin');
+
+    Route::post('/conversations/{conversation}/archive', [Chat\ConversationController::class, 'archive'])
+        ->name('conversations.archive');
+
+    Route::delete('/conversations/{conversation}', [Chat\ConversationController::class, 'destroy'])
+        ->name('conversations.destroy');
+
+    // Leaving ends membership outright, unlike the three above.
+    Route::post('/conversations/{conversation}/leave', [Chat\ConversationController::class, 'leave'])
+        ->name('conversations.leave');
+
+    Route::post('/conversations/{conversation}/messages', [Chat\MessageController::class, 'store'])
+        ->name('messages.store');
+
+    Route::get('/conversations/{conversation}/messages', [Chat\MessageController::class, 'poll'])
+        ->name('messages.poll');
+
+    Route::patch('/messages/{message}', [Chat\MessageController::class, 'update'])
+        ->name('messages.update');
+
+    Route::delete('/messages/{message}', [Chat\MessageController::class, 'destroy'])
+        ->name('messages.destroy');
+
+    Route::get('/attachments/{message}', [Chat\AttachmentController::class, 'show'])
+        ->name('attachments.show');
+});
 
 /*
 |--------------------------------------------------------------------------
@@ -130,23 +187,48 @@ Route::middleware(['auth', 'admin'])
 
         Route::get('/dashboard', [Admin\DashboardController::class, 'index'])->name('dashboard');
 
+        /*
+         * Announcements. Open to every kind of admin, unlike the module
+         * screens: the system admin's maintenance notices are exactly what
+         * only they should be able to send. The audience each may pick is
+         * bounded by AdminDirectory, not by the route.
+         */
+        Route::get('announcements', [Admin\AnnouncementController::class, 'index'])
+            ->name('announcements.index');
+
+        Route::post('announcements', [Admin\AnnouncementController::class, 'store'])
+            ->name('announcements.store');
+
+        Route::delete('announcements/{announcement}', [Admin\AnnouncementController::class, 'destroy'])
+            ->name('announcements.destroy');
+
         // Account creation and user management.
         Route::resource('users', Admin\UserController::class)->except(['show']);
 
         Route::post('users/{user}/password', [Admin\UserController::class, 'resetPassword'])
             ->name('users.password');
 
-        // Module management across both departments.
-        Route::resource('courses', Admin\CourseController::class);
+        /*
+         * Module and roster management, for the admins who run a department —
+         * one of them or all of them. The system admin administers the system
+         * and no department, so these are not theirs; see
+         * ManagesModulesMiddleware.
+         *
+         * {course} still resolves through Course::resolveRouteBinding(), so a
+         * module outside the admin's reach 404s before the controller runs.
+         */
+        Route::middleware('manages-modules')->group(function () {
+            Route::resource('courses', Admin\CourseController::class);
 
-        // Roster management. scopeBindings() resolves {student} through
-        // Course::students(), so removing someone who is not enrolled 404s.
-        Route::scopeBindings()->group(function () {
-            Route::post('courses/{course}/students', [Admin\EnrollmentController::class, 'store'])
-                ->name('courses.students.store');
+            // scopeBindings() resolves {student} through Course::students(),
+            // so removing someone who is not enrolled 404s.
+            Route::scopeBindings()->group(function () {
+                Route::post('courses/{course}/students', [Admin\EnrollmentController::class, 'store'])
+                    ->name('courses.students.store');
 
-            Route::delete('courses/{course}/students/{student}', [Admin\EnrollmentController::class, 'destroy'])
-                ->name('courses.students.destroy');
+                Route::delete('courses/{course}/students/{student}', [Admin\EnrollmentController::class, 'destroy'])
+                    ->name('courses.students.destroy');
+            });
         });
     });
 
@@ -160,30 +242,19 @@ Route::middleware(['auth', 'admin'])
 | paths stay distinct because each sits behind its own role middleware.
 */
 foreach ([
-    // hasInbox: admin has no inbox screen, so it gets no message endpoints.
-    ['prefix' => '', 'middleware' => ['auth', 'student'], 'name' => 'student.', 'hasInbox' => true],
-    ['prefix' => 'lecturer', 'middleware' => ['auth', 'lecturer'], 'name' => 'lecturer.', 'hasInbox' => true],
-    ['prefix' => 'admin', 'middleware' => ['auth', 'admin'], 'name' => 'admin.', 'hasInbox' => false],
+    ['prefix' => '', 'middleware' => ['auth', 'student'], 'name' => 'student.'],
+    ['prefix' => 'lecturer', 'middleware' => ['auth', 'lecturer'], 'name' => 'lecturer.'],
+    ['prefix' => 'admin', 'middleware' => ['auth', 'admin'], 'name' => 'admin.'],
 ] as $area) {
     Route::middleware($area['middleware'])
         ->prefix($area['prefix'])
         ->name($area['name'])
-        ->group(function () use ($area) {
+        ->group(function () {
             Route::get('/account', [AccountController::class, 'edit'])->name('account');
             Route::patch('/account', [AccountController::class, 'update']);
 
             Route::get('/account/password', [AccountController::class, 'editPassword'])->name('account.password');
             Route::patch('/account/password', [AccountController::class, 'updatePassword']);
-
-            if (! $area['hasInbox']) {
-                return;
-            }
-
-            // Sending, editing and deleting messages is identical for the two
-            // roles that have an inbox; only reading it differs.
-            Route::post('/inbox/reply', [MessageController::class, 'reply']);
-            Route::patch('/inbox/messages/{id}', [MessageController::class, 'update']);
-            Route::delete('/inbox/messages/{id}', [MessageController::class, 'destroy']);
         });
 }
 

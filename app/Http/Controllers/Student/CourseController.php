@@ -7,6 +7,9 @@ use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\Submission;
 use App\Services\CourseDirectory;
+use App\Support\AssignmentSort;
+use App\Support\GradeSort;
+use App\Support\ModuleOutline;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -52,9 +55,37 @@ class CourseController extends Controller
             ->with('assignment')
             ->get();
 
+        // Keyed by assignment, which is what every row that shows a status
+        // needs: one lookup rather than a query per row.
+        $mySubmissions = AssignmentSort::index($submissions);
+
+        // A separate parameter from the gradebook's `sort`. The two lists are
+        // on different tabs, so neither ever sees the other's value.
+        $assignmentSort = AssignmentSort::from($request->query('order'));
+
+        $gradeSort = GradeSort::from(
+            $request->query('sort'),
+            GradeSort::STUDENT_OPTIONS,
+            GradeSort::STUDENT_DEFAULT
+        );
+
         return view('pages.student.courses.show', [
             'course' => $course,
-            'submissions' => $submissions,
+            'submissions' => GradeSort::submissions($submissions, $gradeSort),
+            'gradeSort' => $gradeSort,
+            'mySubmissions' => $mySubmissions,
+            'assignmentSort' => $assignmentSort,
+            // One shape whichever order was asked for: grouped under status
+            // headings, or a single unlabelled group for the flat orders.
+            'assignmentGroups' => AssignmentSort::groups(
+                $course->assignments,
+                $mySubmissions,
+                $assignmentSort
+            ),
+            // Same structure the lecturer's module tab renders: weeks in
+            // teaching order, each split by type. Materials and assignments
+            // are merged, so a week reads as the week it was taught.
+            'outline' => ModuleOutline::forCourse($course),
             'enrolledCourses' => $this->courses->visibleTo($user),
         ]);
     }

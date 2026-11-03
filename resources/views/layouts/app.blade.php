@@ -5,6 +5,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {{-- Read by the chat's fetch() calls; anything else posting without a
+         form should use this rather than inlining the token into Alpine. --}}
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'NOVA')</title>
     @vite('resources/css/app.css')
 
@@ -118,11 +121,21 @@
             'courses' => collect(),
             'showCoursesDrawer' => false,
             'navGroups' => [
-                'Oversight' => [
+                // Named for the work rather than for one kind of admin:
+                // every admin sees this group, whether they run one
+                // department, both of them, or the system.
+                'Administration' => array_values(array_filter([
                     ['label' => 'Dashboard', 'href' => '/admin/dashboard', 'active' => request()->is('admin/dashboard')],
                     ['label' => 'Accounts',  'href' => '/admin/users',     'active' => request()->is('admin/users*')],
-                    ['label' => 'Modules',   'href' => '/admin/courses',   'active' => request()->is('admin/courses*')],
-                ],
+                    ['label' => 'Announcements', 'href' => '/admin/announcements', 'active' => request()->is('admin/announcements*')],
+                    // Modules belong to a department, so the system admin has
+                    // none to manage; the route refuses them either way. Asked
+                    // of AdminDirectory rather than re-derived here, so the
+                    // link and the route cannot disagree.
+                    app(\App\Services\AdminDirectory::class)->managesModules(Auth::user())
+                        ? ['label' => 'Modules', 'href' => '/admin/courses', 'active' => request()->is('admin/courses*')]
+                        : null,
+                ])),
                 'System' => [
                     ['label' => 'Profile', 'href' => '/admin/account', 'active' => request()->is('admin/account*')],
                 ],
@@ -149,10 +162,15 @@
         @if(Auth::check() && Auth::user()->role === 'admin')
             @include('partials.topbar', [
                 'role' => 'admin',
-                'quickActions' => [
+                // Same gate as the Modules nav item: offering the system
+                // admin a shortcut to a screen that 403s is worse than not
+                // offering it.
+                'quickActions' => array_values(array_filter([
                     ['label' => 'New account', 'href' => '/admin/users/create'],
-                    ['label' => 'New module', 'href' => '/admin/courses/create'],
-                ],
+                    app(\App\Services\AdminDirectory::class)->managesModules(Auth::user())
+                        ? ['label' => 'New module', 'href' => '/admin/courses/create']
+                        : null,
+                ])),
             ])
         @elseif(Auth::check() && Auth::user()->role === 'lecturer')
             @include('partials.topbar', [

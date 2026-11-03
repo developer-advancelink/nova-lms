@@ -1,0 +1,45 @@
+{{-- LIST SORT CONTROL
+
+     Expects:
+       $options   [value => label]
+       $current   the selected value
+       $section   the course tab to stay on (e.g. 'grades')
+       $name      optional query parameter, default 'sort'
+       $label     optional control label, default 'Sort by'
+
+     Two lists on the course page use this and they are on different tabs, so
+     they can hold different parameters without colliding: grades reads `sort`
+     and assignments reads `order`.
+
+     A GET form rather than Alpine state: the gradebook is server-rendered and
+     the lecturer's table is full of per-row forms, so reordering client-side
+     would mean rebuilding those in JS. This way the order is also in the URL,
+     which makes it shareable and survives a refresh after saving a mark.
+--}}
+@php
+    $name = $name ?? 'sort';
+    $label = $label ?? 'Sort by';
+@endphp
+<form method="GET" class="flex items-center gap-2">
+    <input type="hidden" name="section" value="{{ $section }}">
+
+    <label for="{{ $name }}-{{ $section }}" class="text-xs font-medium text-slate-500 flex-shrink-0">{{ $label }}</label>
+
+    <select id="{{ $name }}-{{ $section }}" name="{{ $name }}"
+            {{-- Submitting on change keeps it to one interaction; the button
+                 below is the no-JS fallback. --}}
+            x-on:change="$el.form.requestSubmit()"
+            class="rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-1.5 text-xs text-slate-900
+                   outline-none focus:ring-2 focus:ring-[#1B3A5C] focus:bg-white transition-all">
+        @foreach($options as $value => $label)
+            <option value="{{ $value }}" @selected($current === $value)>{{ $label }}</option>
+        @endforeach
+    </select>
+
+    <noscript>
+        <button type="submit"
+                class="rounded-lg bg-[#1B3A5C] text-white text-xs font-medium px-3 py-1.5 hover:bg-[#24507A] transition-colors">
+            Apply
+        </button>
+    </noscript>
+</form>

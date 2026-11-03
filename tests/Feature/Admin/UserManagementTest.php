@@ -17,7 +17,9 @@ class UserManagementTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->admin = User::factory()->admin()->create();
+        // The SPT department admin: everything below is their department's
+        // work, and the cross-department cases are what they must not do.
+        $this->admin = User::factory()->departmentAdmin('SPT')->create();
     }
 
     public function test_admin_can_create_an_account_the_user_can_then_sign_in_with(): void
@@ -26,7 +28,7 @@ class UserManagementTest extends TestCase
             'name' => 'Nadia Syafiqah',
             'email' => 'nadia@nova.edu',
             'role' => 'student',
-            'department' => 'PE',
+            'department' => 'SPT',
             'password' => 'Str0ng!Passw0rd',
             'password_confirmation' => 'Str0ng!Passw0rd',
         ])->assertRedirect(route('admin.users.index'));
@@ -34,7 +36,7 @@ class UserManagementTest extends TestCase
         $this->assertDatabaseHas('users', [
             'email' => 'nadia@nova.edu',
             'role' => 'student',
-            'department' => 'PE',
+            'department' => 'SPT',
         ]);
 
         // Verified on creation, since NOVA sends no email.
@@ -73,18 +75,70 @@ class UserManagementTest extends TestCase
         ])->assertSessionHasErrors('department');
     }
 
-    public function test_an_admin_account_is_created_without_a_department(): void
+    public function test_a_department_admin_can_appoint_an_admin_in_their_own_department(): void
     {
         $this->actingAs($this->admin)->post('/admin/users', [
-            'name' => 'Second Admin',
+            'name' => 'Second SPT Admin',
             'email' => 'admin2@nova.edu',
             'role' => 'admin',
-            'department' => 'SPT', // should be discarded
+            'admin_scope' => 'department',
+            'department' => 'SPT',
             'password' => 'Str0ng!Passw0rd',
             'password_confirmation' => 'Str0ng!Passw0rd',
         ])->assertRedirect();
 
-        $this->assertDatabaseHas('users', ['email' => 'admin2@nova.edu', 'department' => null]);
+        $this->assertDatabaseHas('users', [
+            'email' => 'admin2@nova.edu',
+            'role' => 'admin',
+            'department' => 'SPT',
+        ]);
+    }
+
+    public function test_a_department_admin_cannot_appoint_a_wider_admin(): void
+    {
+        // The escalation the whole scope model exists to prevent: a department
+        // admin minting an admin that runs the system, or every department,
+        // would hand themselves reach they do not have.
+        foreach (['system', 'all'] as $scope) {
+            $this->actingAs($this->admin)->post('/admin/users', [
+                'name' => 'Sneaky Admin',
+                'email' => "sneaky.{$scope}@nova.edu",
+                'role' => 'admin',
+                'admin_scope' => $scope,
+                'password' => 'Str0ng!Passw0rd',
+                'password_confirmation' => 'Str0ng!Passw0rd',
+            ])->assertSessionHasErrors('admin_scope');
+
+            $this->assertDatabaseMissing('users', ['email' => "sneaky.{$scope}@nova.edu"]);
+        }
+    }
+
+    public function test_an_appointed_admin_must_be_given_a_level_of_access(): void
+    {
+        $this->actingAs($this->admin)->post('/admin/users', [
+            'name' => 'No Level',
+            'email' => 'nolevel@nova.edu',
+            'role' => 'admin',
+            'department' => 'SPT',
+            'password' => 'Str0ng!Passw0rd',
+            'password_confirmation' => 'Str0ng!Passw0rd',
+        ])->assertSessionHasErrors('admin_scope');
+
+        $this->assertDatabaseMissing('users', ['email' => 'nolevel@nova.edu']);
+    }
+
+    public function test_a_department_admin_cannot_create_anyone_in_the_other_department(): void
+    {
+        $this->actingAs($this->admin)->post('/admin/users', [
+            'name' => 'PE Student',
+            'email' => 'pe.student@nova.edu',
+            'role' => 'student',
+            'department' => 'PE',
+            'password' => 'Str0ng!Passw0rd',
+            'password_confirmation' => 'Str0ng!Passw0rd',
+        ])->assertSessionHasErrors('department');
+
+        $this->assertDatabaseMissing('users', ['email' => 'pe.student@nova.edu']);
     }
 
     public function test_the_password_policy_applies_to_admin_created_accounts(): void
@@ -173,7 +227,23 @@ class UserManagementTest extends TestCase
         $this->assertDatabaseMissing('courses', ['code' => 'PE200']);
     }
 
-    public function test_admin_can_create_a_module_for_either_department(): void
+    public function test_a_department_admin_creates_modules_in_their_own_department(): void
+    {
+        $sptLecturer = User::factory()->lecturer('SPT')->create();
+
+        $this->actingAs($this->admin)->post('/admin/courses', [
+            'code' => 'SPT200',
+            'name' => 'Workshop Practice',
+            'department' => 'SPT',
+            'lecturer_id' => $sptLecturer->id,
+            'start_date' => '2026-01-01',
+            'end_date' => '2026-12-31',
+        ])->assertRedirect(route('admin.courses.index'));
+
+        $this->assertDatabaseHas('courses', ['code' => 'SPT200', 'department' => 'SPT']);
+    }
+
+    public function test_a_department_admin_cannot_create_a_module_in_the_other_department(): void
     {
         $peLecturer = User::factory()->lecturer('PE')->create();
 
@@ -184,24 +254,27 @@ class UserManagementTest extends TestCase
             'lecturer_id' => $peLecturer->id,
             'start_date' => '2026-01-01',
             'end_date' => '2026-12-31',
-        ])->assertRedirect(route('admin.courses.index'));
+        ])->assertSessionHasErrors('department');
 
-        $this->assertDatabaseHas('courses', ['code' => 'PE200', 'department' => 'PE']);
+        $this->assertDatabaseMissing('courses', ['code' => 'PE200']);
     }
 
     public function test_a_student_cannot_be_enrolled_in_another_departments_module(): void
     {
-        $peLecturer = User::factory()->lecturer('PE')->create();
-        $sptStudent = User::factory()->student('SPT')->create();
+        $sptLecturer = User::factory()->lecturer('SPT')->create();
+        $peStudent = User::factory()->student('PE')->create();
 
-        $peCourse = Course::create([
-            'code' => 'PE101', 'name' => 'PE Module', 'department' => 'PE',
-            'lecturer_id' => $peLecturer->id,
+        $sptCourse = Course::create([
+            'code' => 'SPT101', 'name' => 'SPT Module', 'department' => 'SPT',
+            'lecturer_id' => $sptLecturer->id,
             'start_date' => '2026-01-01', 'end_date' => '2026-12-31',
         ]);
 
+        // The module is the admin's to manage; the student is not theirs to
+        // enrol, and a cross-department enrolment row is the one thing that
+        // would make the visibility model incoherent.
         $this->actingAs($this->admin)
-            ->post("/admin/courses/{$peCourse->id}/students", ['user_id' => $sptStudent->id])
+            ->post("/admin/courses/{$sptCourse->id}/students", ['user_id' => $peStudent->id])
             ->assertSessionHasErrors('user_id');
 
         $this->assertDatabaseCount('enrollments', 0);
@@ -209,11 +282,11 @@ class UserManagementTest extends TestCase
 
     public function test_admin_can_enrol_and_remove_a_student_in_the_same_department(): void
     {
-        $peLecturer = User::factory()->lecturer('PE')->create();
-        $peStudent = User::factory()->student('PE')->create();
+        $peLecturer = User::factory()->lecturer('SPT')->create();
+        $peStudent = User::factory()->student('SPT')->create();
 
         $peCourse = Course::create([
-            'code' => 'PE101', 'name' => 'PE Module', 'department' => 'PE',
+            'code' => 'SPT101', 'name' => 'SPT Module', 'department' => 'SPT',
             'lecturer_id' => $peLecturer->id,
             'start_date' => '2026-01-01', 'end_date' => '2026-12-31',
         ]);
@@ -234,28 +307,28 @@ class UserManagementTest extends TestCase
         $this->assertDatabaseCount('enrollments', 0);
     }
 
-    public function test_a_module_with_enrolled_students_cannot_change_department(): void
+    public function test_a_department_admin_cannot_touch_another_departments_module(): void
     {
         $peLecturer = User::factory()->lecturer('PE')->create();
         $sptLecturer = User::factory()->lecturer('SPT')->create();
-        $peStudent = User::factory()->student('PE')->create();
 
         $peCourse = Course::create([
             'code' => 'PE101', 'name' => 'PE Module', 'department' => 'PE',
             'lecturer_id' => $peLecturer->id,
             'start_date' => '2026-01-01', 'end_date' => '2026-12-31',
         ]);
-        Enrollment::create(['user_id' => $peStudent->id, 'course_id' => $peCourse->id]);
 
+        // {course} resolves through Course::resolveRouteBinding(), so this
+        // 404s before any validation runs — the module is simply not theirs.
         $this->actingAs($this->admin)->patch("/admin/courses/{$peCourse->id}", [
             'code' => 'PE101',
-            'name' => 'PE Module',
+            'name' => 'Renamed',
             'department' => 'SPT',
             'lecturer_id' => $sptLecturer->id,
             'start_date' => '2026-01-01',
             'end_date' => '2026-12-31',
-        ])->assertSessionHasErrors('department');
+        ])->assertNotFound();
 
-        $this->assertSame('PE', $peCourse->fresh()->department);
+        $this->assertSame('PE Module', $peCourse->fresh()->name);
     }
 }

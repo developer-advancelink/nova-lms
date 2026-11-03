@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Student;
 
 use App\Http\Controllers\Controller;
-use App\Models\Assignment;
 use App\Services\CourseDirectory;
-use Carbon\Carbon;
+use App\Support\CalendarFilter;
+use App\Support\CalendarMonth;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -13,30 +13,20 @@ class CalendarController extends Controller
 {
     public function __invoke(Request $request, CourseDirectory $courses): View
     {
-        $currentMonth = $request->filled('month')
-            ? Carbon::createFromFormat('Y-m', $request->input('month'))->startOfMonth()
-            : Carbon::now()->startOfMonth();
-
         $enrolledCourses = $courses->visibleTo($request->user());
-        $courseIds = $enrolledCourses->pluck('id');
 
-        $events = Assignment::whereIn('course_id', $courseIds)
-            ->whereBetween('due_date', [
-                $currentMonth->copy()->startOfMonth(),
-                $currentMonth->copy()->endOfMonth(),
-            ])
-            ->with('course')
-            ->get();
+        // The filter intersects its ?courses[] against these ids, so it cannot
+        // reach past what this student is enrolled in.
+        $filter = CalendarFilter::fromRequest($request, $enrolledCourses->pluck('id'));
+        $calendar = new CalendarMonth($filter);
 
-        $upcoming = Assignment::whereIn('course_id', $courseIds)
-            ->where('due_date', '>=', now())
-            ->orderBy('due_date')
-            ->with('course')
-            ->take(5)
-            ->get();
-
-        return view('pages.student.calendar.index', compact(
-            'currentMonth', 'events', 'upcoming', 'enrolledCourses'
-        ));
+        return view('pages.student.calendar.index', [
+            'filter'          => $filter,
+            'currentMonth'    => $filter->month,
+            'events'          => $calendar->events(),
+            'upcoming'        => $calendar->agenda(),
+            'filterCourses'   => $enrolledCourses,
+            'enrolledCourses' => $enrolledCourses,
+        ]);
     }
 }

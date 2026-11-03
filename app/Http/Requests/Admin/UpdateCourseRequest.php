@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
-use App\Enums\Department;
+use App\Services\AdminDirectory;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -21,7 +21,9 @@ class UpdateCourseRequest extends FormRequest
             'code'        => ['required', 'string', 'max:20', Rule::unique('courses', 'code')->ignore($course->id)],
             'name'        => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
-            'department'  => ['required', Rule::in(Department::values())],
+            // Bounded by the acting admin's own department, so a module can
+            // never be created in or moved to a department they do not run.
+            'department'  => ['required', Rule::in(app(AdminDirectory::class)->assignableDepartmentValues($this->user()))],
 
             // Same cross-department guard as on create. Changing a module's
             // department therefore also requires moving it to a lecturer in
@@ -43,7 +45,7 @@ class UpdateCourseRequest extends FormRequest
     {
         return [
             'lecturer_id.exists' => 'That lecturer is not in the selected department.',
-            'department.in'      => 'Department must be SPT or PE.',
+            'department.in'      => 'You can only manage modules in your own department.',
         ];
     }
 

@@ -6,8 +6,8 @@ use App\Models\Announcement;
 use App\Models\Assignment;
 use App\Models\Course;
 use App\Models\CourseMaterial;
+use App\Models\Conversation;
 use App\Models\Enrollment;
-use App\Models\Message;
 use App\Models\Submission;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -34,6 +34,8 @@ class DepartmentIsolationTest extends TestCase
     private User $peLecturer;
     private User $peStudent;
     private User $admin;
+    private User $sptAdmin;
+    private User $peAdmin;
 
     private Course $sptCourse;
     private Course $peCourse;
@@ -42,7 +44,10 @@ class DepartmentIsolationTest extends TestCase
     {
         parent::setUp();
 
+        // A super admin: administers the system, no department.
         $this->admin       = User::factory()->admin()->create();
+        $this->sptAdmin    = User::factory()->departmentAdmin('SPT')->create();
+        $this->peAdmin     = User::factory()->departmentAdmin('PE')->create();
         $this->sptLecturer = User::factory()->lecturer('SPT')->create();
         $this->sptStudent  = User::factory()->student('SPT')->create();
         $this->sptOutsider = User::factory()->student('SPT')->create();
@@ -79,8 +84,14 @@ class DepartmentIsolationTest extends TestCase
         // Right department, no enrollment.
         $this->assertSame([], Course::visibleTo($this->sptOutsider)->pluck('code')->all());
 
-        // Admin crosses the boundary; a guest sees nothing.
-        $this->assertCount(2, Course::visibleTo($this->admin)->get());
+        // An admin is department-scoped too: their own department's
+        // modules whoever owns them, and nothing from the other.
+        $this->assertSame(['SPT101'], Course::visibleTo($this->sptAdmin)->pluck('code')->all());
+        $this->assertSame(['PE101'], Course::visibleTo($this->peAdmin)->pluck('code')->all());
+
+        // A super admin administers the system, not a department, so no
+        // module is theirs. A guest sees nothing either.
+        $this->assertSame([], Course::visibleTo($this->admin)->pluck('code')->all());
         $this->assertSame([], Course::visibleTo(null)->pluck('code')->all());
     }
 
@@ -218,18 +229,23 @@ class DepartmentIsolationTest extends TestCase
         $assignment = Assignment::create([
             'course_id' => $this->sptCourse->id,
             'title' => 'SPT paper',
+            'total_marks' => 50,
             'due_date' => '2026-06-01',
         ]);
 
+        // Grading now takes a score; the letter is derived from it rather than
+        // typed, so this posts marks and asserts the derived grade.
         $this->actingAs($this->sptLecturer)
             ->post("/lecturer/courses/{$this->sptCourse->id}/assignments/{$assignment->id}/grade/{$this->sptStudent->id}", [
-                'grade' => 'A-',
+                'score' => 39,
             ])
             ->assertRedirect();
 
         $this->assertDatabaseHas('submissions', [
             'assignment_id' => $assignment->id,
             'user_id' => $this->sptStudent->id,
+            'score' => 39,
+            'max_score' => 50,
             'grade' => 'A-',
         ]);
     }
@@ -238,45 +254,71 @@ class DepartmentIsolationTest extends TestCase
      | Inbox
      * ------------------------------------------------------------------ */
 
-    public function test_student_cannot_read_a_thread_from_another_department(): void
+    public function test_student_cannot_read_a_chat_from_another_department(): void
     {
-        $peThread = Message::create([
+        $peChat = Conversation::create(['course_id' => $this->peCourse->id]);
+        $peChat->participants()->attach([$this->peLecturer->id, $this->peStudent->id]);
+        $peChat->messages()->create([
             'sender_id' => $this->peLecturer->id,
-            'receiver_id' => $this->peStudent->id,
-            'course_id' => $this->peCourse->id,
-            'subject' => 'PE only',
             'body' => 'Confidential to PE.',
         ]);
 
+        // Not in it, so the screen falls back to the empty state rather than
+        // opening it.
         $this->actingAs($this->sptStudent)
-            ->get("/inbox?thread={$peThread->id}")
+            ->get("/inbox?c={$peChat->id}")
             ->assertOk()
             ->assertDontSee('Confidential to PE.');
     }
 
-    public function test_student_cannot_tag_a_reply_with_another_departments_module(): void
+    public function test_student_cannot_post_into_another_departments_chat(): void
     {
+        $peChat = Conversation::create(['course_id' => $this->peCourse->id]);
+        $peChat->participants()->attach([$this->peLecturer->id, $this->peStudent->id]);
+
         $this->actingAs($this->sptStudent)
-            ->post('/inbox/reply', [
-                'receiver_id' => $this->sptLecturer->id,
-                'course_id' => $this->peCourse->id,
-                'body' => 'hello',
-            ])
-            ->assertSessionHasErrors('course_id');
+            ->post("/chat/conversations/{$peChat->id}/messages", ['body' => 'let me in'])
+            ->assertNotFound();
 
         $this->assertDatabaseCount('messages', 0);
     }
 
-    public function test_student_cannot_message_a_lecturer_in_another_department(): void
+    public function test_student_cannot_tag_a_chat_with_another_departments_module(): void
     {
         $this->actingAs($this->sptStudent)
-            ->post('/inbox/reply', [
-                'receiver_id' => $this->peLecturer->id,
-                'body' => 'hello',
+            ->post('/chat/conversations', [
+                'type' => 'direct',
+                'recipient_id' => $this->sptLecturer->id,
+                'course_id' => $this->peCourse->id,
             ])
-            ->assertSessionHasErrors('receiver_id');
+            ->assertSessionHasErrors('course_id');
 
-        $this->assertDatabaseCount('messages', 0);
+        $this->assertDatabaseCount('conversations', 0);
+    }
+
+    public function test_student_cannot_start_a_chat_with_someone_in_another_department(): void
+    {
+        $this->actingAs($this->sptStudent)
+            ->post('/chat/conversations', [
+                'type' => 'direct',
+                'recipient_id' => $this->peLecturer->id,
+            ])
+            ->assertSessionHasErrors('recipient_id');
+
+        $this->assertDatabaseCount('conversations', 0);
+    }
+
+    public function test_a_group_cannot_be_built_across_departments(): void
+    {
+        $this->actingAs($this->sptStudent)
+            ->post('/chat/conversations', [
+                'type' => 'group',
+                'name' => 'Mixed group',
+                'participants' => [$this->sptLecturer->id, $this->peStudent->id],
+            ])
+            ->assertSessionHasErrors('participants.1');
+
+        $this->assertDatabaseCount('conversations', 0);
     }
 
     /* ---------------------------------------------------------------------
@@ -309,13 +351,27 @@ class DepartmentIsolationTest extends TestCase
         }
     }
 
-    public function test_admin_sees_every_departments_modules(): void
+    public function test_a_department_admin_sees_only_their_own_modules(): void
     {
-        $this->actingAs($this->admin)
+        $this->actingAs($this->sptAdmin)
             ->get('/admin/courses')
             ->assertOk()
             ->assertSee('SPT101')
-            ->assertSee('PE101');
+            ->assertDontSee('PE101');
+
+        $this->actingAs($this->peAdmin)
+            ->get('/admin/courses')
+            ->assertOk()
+            ->assertSee('PE101')
+            ->assertDontSee('SPT101');
+    }
+
+    public function test_a_super_admin_has_no_module_screens_at_all(): void
+    {
+        // They administer the system, not a department. An empty list would
+        // be a worse answer than being told the screen is not theirs.
+        $this->actingAs($this->admin)->get('/admin/courses')->assertForbidden();
+        $this->actingAs($this->admin)->get('/admin/courses/create')->assertForbidden();
     }
 
     /* ---------------------------------------------------------------------
