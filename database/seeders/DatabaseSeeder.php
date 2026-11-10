@@ -19,6 +19,15 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        // A different institution entirely, with its own people, modules and
+        // coursework. Returns early: none of the Ministry of Defence
+        // fixtures below should exist in a database used for demonstrations.
+        if (config('tenant.key') === 'demo') {
+            $this->call(DemoInstituteSeeder::class);
+
+            return;
+        }
+
         // First: accounts and modules below store a department code, and the
         // admin forms take their allow-list from this table.
         $this->call(DepartmentSeeder::class);

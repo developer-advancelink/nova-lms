@@ -169,7 +169,7 @@
                     <p class="text-xs text-slate-400 mt-0.5">Can't find what you're looking for?</p>
                 </div>
                 <div class="p-5 space-y-4">
-                    <a href="mailto:nova@mindef.gov.bn"
+                    <a href="mailto:{{ config('tenant.support.email') }}"
                        class="flex items-center gap-3 rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-4 py-3 hover:bg-[#D8E3EF] transition-colors group">
                         <div class="w-8 h-8 rounded-md bg-[#1B3A5C] flex items-center justify-center flex-shrink-0">
                             <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -178,11 +178,11 @@
                         </div>
                         <div>
                             <p class="text-xs font-semibold text-slate-700">Email Support</p>
-                            <p class="text-xs text-slate-400">nova@mindef.gov.bn</p>
+                            <p class="text-xs text-slate-400">{{ config('tenant.support.email') }}</p>
                         </div>
                     </a>
 
-                    <a href="tel:+6732382323"
+                    <a href="tel:{{ config('tenant.support.phone_href') }}"
                        class="flex items-center gap-3 rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-4 py-3 hover:bg-[#D8E3EF] transition-colors group">
                         <div class="w-8 h-8 rounded-md bg-[#1B3A5C] flex items-center justify-center flex-shrink-0">
                             <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -191,7 +191,7 @@
                         </div>
                         <div>
                             <p class="text-xs font-semibold text-slate-700">Phone Support</p>
-                            <p class="text-xs text-slate-400">+673 238 2323</p>
+                            <p class="text-xs text-slate-400">{{ config('tenant.support.phone') }}</p>
                         </div>
                     </a>
 
@@ -204,7 +204,7 @@
                         </div>
                         <div>
                             <p class="text-xs font-semibold text-slate-700">Location</p>
-                            <p class="text-xs text-slate-400">Ministry of Defence, Berakas</p>
+                            <p class="text-xs text-slate-400">{{ config('tenant.support.office') }}</p>
                         </div>
                     </div>
                 </div>
@@ -253,7 +253,7 @@
                     </div>
                     <div class="flex justify-between">
                         <span class="text-slate-400">Client</span>
-                        <span class="font-medium text-slate-700">MINDEF Brunei</span>
+                        <span class="font-medium text-slate-700">{{ config('tenant.name') }}</span>
                     </div>
                     <div class="flex justify-between">
                         <span class="text-slate-400">Logged in as</span>
