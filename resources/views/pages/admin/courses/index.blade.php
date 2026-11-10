@@ -17,7 +17,7 @@
                 // department filter outranks the admin's own scope — the same
                 // order the account list settled on. Reachable now that the
                 // dashboard links straight to a filtered module list.
-                $filtered = \App\Enums\Department::tryFromValue(request('department'));
+                $filtered = \App\Models\Department::tryFromValue(request('department'));
             @endphp
             <p class="text-xs text-slate-300 mt-0.5">
                 {{ $courses->total() }} {{ Str::plural('module', $courses->total()) }}

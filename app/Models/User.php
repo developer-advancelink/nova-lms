@@ -179,9 +179,9 @@ class User extends Authenticatable
      * The department as an enum case, or null for admins (and for any row that
      * predates the department column).
      */
-    public function departmentEnum(): ?\App\Enums\Department
+    public function departmentEnum(): ?\App\Models\Department
     {
-        return \App\Enums\Department::tryFromValue($this->department);
+        return \App\Models\Department::tryFromValue($this->department);
     }
 
     /**

@@ -3,7 +3,7 @@
 namespace App\Models;
 
 use App\Enums\AudienceRole;
-use App\Enums\Department;
+use App\Models\Department;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 

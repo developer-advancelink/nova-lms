@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Enums\Department;
+use App\Models\Department;
 use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\User;

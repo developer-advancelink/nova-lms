@@ -4,7 +4,7 @@ namespace App\Services;
 
 use App\Enums\AdminScope;
 use App\Enums\AudienceRole;
-use App\Enums\Department;
+use App\Models\Department;
 use App\Models\Course;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;

@@ -28,7 +28,7 @@
             @php
                 // The count describes whatever is on screen, so an active
                 // department filter outranks the admin's own scope here.
-                $filtered = \App\Enums\Department::tryFromValue(request('department'));
+                $filtered = \App\Models\Department::tryFromValue(request('department'));
             @endphp
             <p class="text-xs text-slate-300 mt-0.5">
                 {{ $users->total() }} {{ Str::plural('account', $users->total()) }}

@@ -26,7 +26,7 @@
 
     {{-- HEADER --}}
     <div class="rounded-2xl bg-white border border-[#C8D3E0] overflow-hidden">
-        <div class="h-2 {{ $course->department === 'SPT' ? 'bg-sky-200' : 'bg-emerald-200' }}"></div>
+        <div class="h-2 {{ $dept?->stripeClasses() ?? 'bg-slate-200' }}"></div>
         <div class="p-6 flex items-start justify-between">
             <div>
                 <div class="flex items-center gap-2">

@@ -19,6 +19,10 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        // First: accounts and modules below store a department code, and the
+        // admin forms take their allow-list from this table.
+        $this->call(DepartmentSeeder::class);
+
         // -------------------------------------------------------
         // USERS
         // -------------------------------------------------------

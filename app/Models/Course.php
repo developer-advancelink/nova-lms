@@ -102,9 +102,9 @@ class Course extends Model
      * The department as an enum case, for labels and pills in the views.
      * The column itself stays a plain string — see the note on the enum.
      */
-    public function departmentEnum(): ?\App\Enums\Department
+    public function departmentEnum(): ?\App\Models\Department
     {
-        return \App\Enums\Department::tryFromValue($this->department);
+        return \App\Models\Department::tryFromValue($this->department);
     }
 
     public function lecturer()

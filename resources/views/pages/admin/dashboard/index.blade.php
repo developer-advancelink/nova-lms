@@ -72,7 +72,7 @@
                 @foreach($departments as $row)
                     @php $dept = $row['department']; @endphp
                     <div class="rounded-2xl bg-white border border-[#C8D3E0] overflow-hidden">
-                        <div class="h-2 {{ $dept->value === 'SPT' ? 'bg-sky-200' : 'bg-emerald-200' }}"></div>
+                        <div class="h-2 {{ $dept->stripeClasses() }}"></div>
                         <div class="p-5 flex items-start justify-between gap-3">
                             <div class="min-w-0">
                                 <span class="text-xs font-medium rounded-full px-2.5 py-0.5 {{ $dept->pillClasses() }}">
@@ -274,7 +274,7 @@
                 @foreach($departments as $row)
                     @php $dept = $row['department']; @endphp
                     <div class="rounded-2xl bg-white border border-[#C8D3E0] overflow-hidden">
-                        <div class="h-2 {{ $dept->value === 'SPT' ? 'bg-sky-200' : 'bg-emerald-200' }}"></div>
+                        <div class="h-2 {{ $dept->stripeClasses() }}"></div>
                         <div class="p-5">
                             <span class="text-xs font-medium rounded-full px-2.5 py-0.5 {{ $dept->pillClasses() }}">
                                 {{ $dept->value }}
