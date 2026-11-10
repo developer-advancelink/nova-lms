@@ -26,27 +26,15 @@
         ? 'e.g. BS Information Technology'
         : 'e.g. Computer Science';
 
-    // An admin is never enrolled in anything and never teaches anything, so
-    // for them this section could only ever report that it was empty.
-    $showCourses = ! $user->isAdmin();
-
-    $initials = function (?string $name) {
-        $words = array_filter(preg_split('/\s+/', trim($name ?? '')));
-        if (count($words) <= 1) {
-            return strtoupper(substr($name ?? '', 0, 2));
-        }
-        return strtoupper(substr(reset($words), 0, 1) . substr(end($words), 0, 1));
-    };
-
     // Fields only admins can edit
     // These render as locked inputs for regular users
     $locked = 'bg-[#E8EEF4] border border-[#C8D3E0] text-slate-500 cursor-not-allowed';
     $editable = 'bg-[#E8EEF4] border border-[#C8D3E0] focus:ring-2 focus:ring-[#1B3A5C] focus:bg-white focus:border-[#1B3A5C]';
 @endphp
 
-{{-- Centred here rather than in the three role views, which are
-     byte-identical; both cards share the max width so they line up. --}}
-<div class="rounded-2xl bg-white shadow-sm overflow-hidden max-w-2xl mx-auto">
+{{-- No max width and no centring any more: pages/shared/account.blade.php
+     sets both cards side by side and decides how wide each one gets. --}}
+<div class="rounded-2xl bg-white shadow-sm overflow-hidden">
 
     {{-- HEADER --}}
     <div class="px-6 py-4 border-b border-[#C8D3E0] flex justify-between items-center">
@@ -57,28 +45,6 @@
         </button>
     </div>
 
-    {{-- SUCCESS MESSAGE --}}
-    @if(session('success'))
-        <div class="px-6 pt-4">
-            <div class="rounded-lg bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm text-emerald-700">
-                {{ session('success') }}
-            </div>
-        </div>
-    @endif
-
-    {{-- ERROR MESSAGES --}}
-    @if($errors->any())
-        <div class="px-6 pt-4">
-            <div class="rounded-lg bg-rose-50 border border-rose-200 px-4 py-3 text-sm text-rose-700">
-                <ul class="space-y-1">
-                    @foreach($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        </div>
-    @endif
-
     <form id="profile-form"
           method="POST"
           action="{{ $user->accountPath() }}">
@@ -87,26 +53,8 @@
 
         <div class="p-6 space-y-8">
 
-            {{-- PROFILE PHOTO --}}
-            <div class="flex items-center gap-5 pb-6 border-b border-[#C8D3E0]">
-
-                <div class="w-16 h-16 rounded-xl bg-[#C9A227] text-[#0F1B2D] flex items-center justify-center text-2xl font-semibold flex-shrink-0">
-                    {{ $initials($user->name) }}
-                </div>
-
-                <div>
-                    <p class="text-sm font-medium text-slate-900 mb-0.5">Profile Photo</p>
-                    <p class="text-xs text-slate-400 mb-3">JPG or PNG, max 2MB</p>
-                    <button type="button"
-                            class="text-xs font-medium text-slate-600 border border-[#C8D3E0] rounded-lg px-3 py-1.5 hover:bg-[#E8EEF4] transition-colors">
-                        Upload Photo
-                    </button>
-                </div>
-
-            </div>
-
             {{-- PERSONAL DETAILS --}}
-            <div class="pb-6 border-b border-[#C8D3E0]">
+            <div>
 
                 <p class="text-xs font-medium text-slate-400 uppercase tracking-wide mb-4">Personal Details</p>
 
@@ -181,46 +129,6 @@
                 </div>
 
             </div>
-
-            {{-- ROLE — always locked --}}
-            <div class="pb-6 border-b border-[#C8D3E0]">
-
-                <p class="text-xs font-medium text-slate-400 uppercase tracking-wide mb-4">Account</p>
-
-                <div>
-                    <div class="flex items-center justify-between mb-1.5">
-                        <label class="text-xs font-medium text-slate-600">Role</label>
-                        <span class="text-[10px] font-medium text-slate-400 bg-[#E8EEF4] border border-[#C8D3E0] rounded-full px-2 py-0.5">
-                            Admin only
-                        </span>
-                    </div>
-                    <input type="text"
-                           value="{{ $user->roleLabel() }}"
-                           readonly
-                           class="w-full rounded-lg px-3 py-2.5 text-sm outline-none {{ $locked }}">
-                </div>
-
-            </div>
-
-            {{-- COURSES --}}
-            @if($showCourses)
-            <div>
-                <p class="text-xs font-medium text-slate-400 uppercase tracking-wide mb-3">
-                    {{ $user->role === 'lecturer' ? 'Courses Teaching' : 'Enrolled Courses' }}
-                </p>
-                <div class="flex flex-wrap gap-2">
-                    @forelse($courses as $course)
-                        <span class="text-xs font-medium text-[#1B3A5C] bg-[#E8EEF4] border border-[#C8D3E0] rounded-full px-3 py-1">
-                            {{ $course->code }} — {{ $course->name }}
-                        </span>
-                    @empty
-                        <span class="text-xs text-slate-400">
-                            {{ $user->role === 'lecturer' ? 'No courses assigned yet.' : 'Not enrolled in any courses yet.' }}
-                        </span>
-                    @endforelse
-                </div>
-            </div>
-            @endif
 
         </div>
 

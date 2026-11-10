@@ -5,13 +5,6 @@
 @php
     $quickActions = $quickActions ?? [];
 
-    $initials = function (?string $name) {
-        $words = array_filter(preg_split('/\s+/', trim($name ?? '')));
-        if (count($words) <= 1) {
-            return strtoupper(substr($name ?? '', 0, 2));
-        }
-        return strtoupper(substr(reset($words), 0, 1) . substr(end($words), 0, 1));
-    };
 @endphp
 
 <header class="relative z-30 h-16 bg-white border-b border-slate-200 shadow-[0_1px_2px_rgba(15,27,45,0.04),0_6px_16px_-8px_rgba(15,27,45,0.12)] flex items-center justify-between gap-2 px-4 sm:px-6 lg:px-8 flex-shrink-0">
@@ -91,9 +84,7 @@
         {{-- USER — the name and role drop away on phones; the sidebar's user
              card still carries both. --}}
         <div class="flex items-center gap-2.5">
-            <div class="w-8 h-8 rounded-lg bg-[#C9A227] text-[#0F1B2D] flex items-center justify-center text-xs font-semibold flex-shrink-0">
-                {{ $initials(Auth::user()->name) }}
-            </div>
+            @include('partials.avatar', ['user' => Auth::user(), 'class' => 'w-8 h-8 rounded-lg'])
             <div class="leading-tight hidden sm:block">
                 <p class="text-sm font-medium text-slate-900">{{ Auth::user()->name }}</p>
                 <p class="text-xs text-slate-400">{{ Auth::user()->roleLabel() }}</p>

@@ -20,6 +20,26 @@ export default {
             fontFamily: {
                 sans: ['Figtree', ...defaultTheme.fontFamily.sans],
             },
+
+            // The app shell: the sidebar, the footer, and the scrim behind
+            // the mobile nav. Named rather than written inline like the rest
+            // of this app's colours, because "what colour is the shell" is
+            // one decision that was spelled out in about forty places — so
+            // changing it meant finding every one of them and missing any
+            // meant a rail that half changed.
+            //
+            // The page canvas between the rails is a separate decision and
+            // lives in resources/css/app.css (.nova-canvas).
+            colors: {
+                shell: {
+                    DEFAULT: '#111827', // bg-shell          the rails themselves
+                    hover:   '#1F2937', // hover:bg-shell-hover
+                    active:  '#374151', // bg-shell-active   the current nav row
+                    line:    '#1F2937', // border-shell-line dividers
+                    fg:      '#9CA3AF', // text-shell-fg     anything meant to be read (7:1)
+                    dim:     '#6B7280', // text-shell-dim    icons, separators, section labels
+                },
+            },
         },
     },
 

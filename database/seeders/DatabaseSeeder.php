@@ -477,6 +477,10 @@ class DatabaseSeeder extends Seeder
         // believable size — five modules and ten students each — without
         // touching any of it.
         $this->call(DemoCohortSeeder::class);
+
+        // Last, because it keys off email and so needs every account above to
+        // exist first — the fixtures here and the cohort the line above adds.
+        $this->call(UserGenderSeeder::class);
     }
 
     /**

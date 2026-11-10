@@ -5,6 +5,47 @@
 [x-cloak] { display: none !important; }
 
 /* ------------------------------------------------------------------
+   NOVA sign-in background — cream paper
+   A warm off-white with three things layered over it: two soft sweeps
+   of light, a very faint gold wash through the middle, and a fine
+   diagonal weave on a 3px repeat. The weave is what stops a large
+   empty area reading as flat grey on a cheap panel; it is deliberately
+   near-invisible up close.
+   Separate from .nova-canvas below because only the sign-in screens use
+   it — inside the app the dark canvas stays.
+------------------------------------------------------------------- */
+.nova-paper {
+    background-color: #F3EFE4;
+    background-image:
+        /* Sweeps of light first, so the weave below reads through them. */
+        radial-gradient(ellipse 70% 50% at 12% 8%,  rgba(255, 255, 255, 0.80), transparent 60%),
+        radial-gradient(ellipse 65% 55% at 88% 88%, rgba(255, 255, 255, 0.65), transparent 60%),
+        radial-gradient(ellipse 95% 60% at 60% 45%, rgba(201, 162, 39, 0.10),  transparent 66%),
+
+        /* Two crossing sets of threads rather than one, which is what makes
+           this read as woven cloth instead of as ruled lines. The pitches
+           differ (4px against 5px) on purpose: matched pitches interfere and
+           throw a moire pattern across the screen as the page scrolls.
+           The thread colour is a warm brown-grey, not the navy used on the
+           dark canvas — navy on cream goes cold and reads as dirt. */
+        repeating-linear-gradient(
+            135deg,
+            rgba(93, 78, 55, 0.075) 0,
+            rgba(93, 78, 55, 0.075) 1px,
+            transparent 1px,
+            transparent 4px
+        ),
+        repeating-linear-gradient(
+            45deg,
+            rgba(93, 78, 55, 0.055) 0,
+            rgba(93, 78, 55, 0.055) 1px,
+            transparent 1px,
+            transparent 5px
+        );
+    background-attachment: fixed;
+}
+
+/* ------------------------------------------------------------------
    NOVA page background — navy fabric
    Royal navy with fine, evenly spaced horizontal ridges (4px repeat:
    a light edge and a soft shadow line), plus a gentle lift at the top.

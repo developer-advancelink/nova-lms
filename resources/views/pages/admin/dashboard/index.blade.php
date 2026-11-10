@@ -27,6 +27,15 @@
             $waiting = $unassigned->count() + $emptyModules->count() + $idleAccounts->count();
         @endphp
 
+        {{-- One grid for the whole screen, rather than three full-width
+             bands stacked up. Uncapped, four stat cards across the page
+             came out 430px each to hold one number and one word; in a
+             two-thirds column they are the size they were drawn for, and
+             the shortcuts become a rail beside the work instead of a
+             fourth band under it. --}}
+        <div class="grid grid-cols-1 xl:grid-cols-3 2xl:grid-cols-4 gap-4 xl:gap-6 items-start">
+
+            <div class="xl:col-span-2 2xl:col-span-3 space-y-6">
         {{-- WHO YOU ARE, AND THE TWO THINGS YOU MAKE MOST --}}
         <div class="rounded-2xl bg-white border border-[#C8D3E0] p-6 flex flex-wrap items-start justify-between gap-4">
             <div class="flex-1 min-w-[18rem]">
@@ -100,10 +109,9 @@
             </div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
 
             {{-- ANYTHING WAITING ON YOU, IN EITHER DEPARTMENT --}}
-            <div class="lg:col-span-2 space-y-4">
+            <div class="space-y-4">
 
                 <div class="flex items-center gap-2">
                     <p class="text-xs font-semibold text-slate-200 uppercase tracking-widest">Needs your attention</p>
@@ -236,6 +244,8 @@
 
             </div>
 
+            </div>
+
             @include('partials.admin-shortcuts')
 
         </div>
@@ -364,6 +374,15 @@
             $waiting = $emptyModules->count() + $idleAccounts->count();
         @endphp
 
+        {{-- One grid for the whole screen, rather than three full-width
+             bands stacked up. Uncapped, four stat cards across the page
+             came out 430px each to hold one number and one word; in a
+             two-thirds column they are the size they were drawn for, and
+             the shortcuts become a rail beside the work instead of a
+             fourth band under it. --}}
+        <div class="grid grid-cols-1 xl:grid-cols-3 2xl:grid-cols-4 gap-4 xl:gap-6 items-start">
+
+            <div class="xl:col-span-2 2xl:col-span-3 space-y-6">
         {{-- WHO YOU ARE, AND THE TWO THINGS YOU MAKE MOST --}}
         <div class="rounded-2xl bg-white border border-[#C8D3E0] p-6 flex flex-wrap items-start justify-between gap-4">
             {{-- flex-1 rather than auto width, or the sentence below claims
@@ -403,7 +422,7 @@
         </div>
 
         {{-- THE COUNTS, EACH ONE A WAY IN --}}
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="grid grid-cols-2 2xl:grid-cols-4 gap-4">
             @foreach([
                 ['label' => 'Students',  'value' => $stats['students'],  'icon' => 'students',  'href' => route('admin.users.index', ['role' => 'student'])],
                 ['label' => 'Lecturers', 'value' => $stats['lecturers'], 'icon' => 'lecturers', 'href' => route('admin.users.index', ['role' => 'lecturer'])],
@@ -432,10 +451,9 @@
             @endforeach
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
 
             {{-- ANYTHING WAITING ON YOU --}}
-            <div class="lg:col-span-2 space-y-4">
+            <div class="space-y-4">
 
                 <div class="flex items-center gap-2">
                     <p class="text-xs font-semibold text-slate-200 uppercase tracking-widest">Needs your attention</p>
@@ -513,6 +531,8 @@
                         </div>
                     </div>
                 @endif
+
+            </div>
 
             </div>
 

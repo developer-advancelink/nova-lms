@@ -109,7 +109,7 @@
          x-transition:leave-start="opacity-100"
          x-transition:leave-end="opacity-0"
          @click="navOpen = false"
-         class="fixed inset-0 bg-[#0F1B2D] bg-opacity-60 z-40 lg:hidden"
+         class="fixed inset-0 bg-shell bg-opacity-60 z-40 lg:hidden"
          style="display:none;"></div>
 
     {{-- SIDEBAR --}}
@@ -124,20 +124,23 @@
                 // Named for the work rather than for one kind of admin:
                 // every admin sees this group, whether they run one
                 // department, both of them, or the system.
+                // The icon travels with the item rather than being looked up
+                // from the label, so renaming one of these cannot silently
+                // leave it without a glyph.
                 'Administration' => array_values(array_filter([
-                    ['label' => 'Dashboard', 'href' => '/admin/dashboard', 'active' => request()->is('admin/dashboard')],
-                    ['label' => 'Accounts',  'href' => '/admin/users',     'active' => request()->is('admin/users*')],
-                    ['label' => 'Announcements', 'href' => '/admin/announcements', 'active' => request()->is('admin/announcements*')],
+                    ['label' => 'Dashboard', 'icon' => 'dashboard', 'href' => '/admin/dashboard', 'active' => request()->is('admin/dashboard')],
+                    ['label' => 'Accounts',  'icon' => 'students',  'href' => '/admin/users',     'active' => request()->is('admin/users*')],
+                    ['label' => 'Announcements', 'icon' => 'announcements', 'href' => '/admin/announcements', 'active' => request()->is('admin/announcements*')],
                     // Modules belong to a department, so the system admin has
                     // none to manage; the route refuses them either way. Asked
                     // of AdminDirectory rather than re-derived here, so the
                     // link and the route cannot disagree.
                     app(\App\Services\AdminDirectory::class)->managesModules(Auth::user())
-                        ? ['label' => 'Modules', 'href' => '/admin/courses', 'active' => request()->is('admin/courses*')]
+                        ? ['label' => 'Modules', 'icon' => 'modules', 'href' => '/admin/courses', 'active' => request()->is('admin/courses*')]
                         : null,
                 ])),
                 'System' => [
-                    ['label' => 'Profile', 'href' => '/admin/account', 'active' => request()->is('admin/account*')],
+                    ['label' => 'Profile', 'icon' => 'profile', 'href' => '/admin/account', 'active' => request()->is('admin/account*')],
                 ],
             ],
         ])
@@ -186,7 +189,13 @@
         @endif
 
         {{-- MAIN CONTENT --}}
-        <div class="flex-1 px-4 sm:px-6 lg:px-8 py-6">
+        {{-- Full width by preference. This briefly carried a 1600px cap,
+             back when the dashboard was full-width bands and four stat cards
+             spread to 430px each to hold one number and one word. Those
+             cards now sit in a column with a rail beside them, so the width
+             they get is already bounded by the grid rather than by the
+             viewport, and the cap had nothing left to do. --}}
+        <div class="flex-1 w-full px-4 sm:px-6 lg:px-8 py-6">
             @include('partials.main')
         </div>
 

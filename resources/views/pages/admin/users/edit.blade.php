@@ -138,9 +138,30 @@
                 </p>
             @endif
 
-            <div>
-                <label for="id_number" class="{{ $label }}">Staff / Student ID</label>
-                <input type="text" id="id_number" name="id_number" value="{{ old('id_number', $user->id_number) }}" class="{{ $input }}">
+            {{-- Side by side: both are optional details about the person
+                 rather than about their access, unlike the role and
+                 department pair above. --}}
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label for="id_number" class="{{ $label }}">Staff / Student ID</label>
+                    <input type="text" id="id_number" name="id_number" value="{{ old('id_number', $user->id_number) }}" class="{{ $input }}">
+                </div>
+
+                <div>
+                    {{-- Sets which of the two portraits the account shows,
+                         and nothing else — no screen reads it for anything
+                         but the picture. Left unset, the profile falls back
+                         to a drawn placeholder. --}}
+                    <label for="gender" class="{{ $label }}">Portrait</label>
+                    <select id="gender" name="gender" class="{{ $input }}">
+                        <option value="">Not set</option>
+                        @foreach(\App\Enums\Gender::cases() as $option)
+                            <option value="{{ $option->value }}" @selected(old('gender', $user->gender) === $option->value)>
+                                {{ $option->label() }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
             </div>
 
             <div>

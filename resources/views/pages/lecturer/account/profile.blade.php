@@ -4,12 +4,8 @@
 @section('page-title', 'Profile')
 
 @section('content')
-    {{-- Profile details and password live on one page: both are short, both
-         are "my account", and splitting them meant two navigations to change
-         two things. The two forms post to separate endpoints and have
-         separate ids, so they stay independent. --}}
-    <div class="space-y-6">
-        @include('pages.shared.profile')
-        @include('pages.shared.password')
-    </div>
+    {{-- The whole page lives in pages/shared/account.blade.php. The three
+         role views were byte-identical copies of each other, so the layout
+         had to be changed in three places or in none. --}}
+    @include('pages.shared.account')
 @endsection

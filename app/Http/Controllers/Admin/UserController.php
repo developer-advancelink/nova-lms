@@ -93,6 +93,10 @@ class UserController extends Controller
             'admin_scope' => $data['admin_scope'] ?? null,
             'department'  => $data['department'] ?? null,
             'id_number'   => $data['id_number'] ?? null,
+            // Empty string from the "Not set" option means no portrait, not
+            // an empty one: the column is nullable and the views branch on
+            // null, so it has to arrive as null rather than ''.
+            'gender'      => $data['gender'] ?? null,
             'password'    => Hash::make($data['password']),
         ]);
 
@@ -131,6 +135,7 @@ class UserController extends Controller
             'admin_scope' => $data['admin_scope'] ?? null,
             'department'  => $data['department'] ?? null,
             'id_number'   => $data['id_number'] ?? null,
+            'gender'      => $data['gender'] ?? null,
             'bio'         => $data['bio'] ?? null,
         ]);
 

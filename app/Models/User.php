@@ -18,6 +18,7 @@ class User extends Authenticatable
         'bio',
         'id_number',
         'department',
+        'gender',
         'admin_scope',
     ];
 
@@ -181,6 +182,18 @@ class User extends Authenticatable
     public function departmentEnum(): ?\App\Enums\Department
     {
         return \App\Enums\Department::tryFromValue($this->department);
+    }
+
+    /**
+     * The portrait for this account, or null when nobody has said which.
+     *
+     * Null is an ordinary state — most of the app's accounts will be created
+     * without one — so partials/avatar.blade.php draws a placeholder rather
+     * than treating this as missing data.
+     */
+    public function genderEnum(): ?\App\Enums\Gender
+    {
+        return \App\Enums\Gender::tryFromValue($this->gender);
     }
 
     /**

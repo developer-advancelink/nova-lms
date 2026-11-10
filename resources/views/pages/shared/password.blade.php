@@ -1,8 +1,8 @@
 {{-- SHARED PASSWORD PARTIAL --}}
 
-{{-- Centred here rather than in the three role views, which are
-     byte-identical; both cards share the max width so they line up. --}}
-<div class="rounded-2xl bg-white shadow-sm overflow-hidden max-w-2xl mx-auto">
+{{-- Width is decided by pages/shared/account.blade.php, which sets this
+     card beside the profile one. --}}
+<div class="rounded-2xl bg-white shadow-sm overflow-hidden">
 
     {{-- HEADER --}}
     <div class="px-6 py-4 border-b border-[#C8D3E0] flex justify-between items-center">
@@ -12,28 +12,6 @@
             Update Password
         </button>
     </div>
-
-    {{-- SUCCESS MESSAGE --}}
-    @if(session('success'))
-        <div class="px-6 pt-4">
-            <div class="rounded-lg bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm text-emerald-700">
-                {{ session('success') }}
-            </div>
-        </div>
-    @endif
-
-    {{-- ERROR MESSAGES --}}
-    @if($errors->any())
-        <div class="px-6 pt-4">
-            <div class="rounded-lg bg-rose-50 border border-rose-200 px-4 py-3 text-sm text-rose-700">
-                <ul class="space-y-1">
-                    @foreach($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        </div>
-    @endif
 
     <form id="password-form"
           method="POST"

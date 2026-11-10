@@ -45,7 +45,7 @@
         </div>
 
         <p class="text-[10px] text-[#7C8AA0] text-center order-2 sm:order-3 w-full sm:w-auto">
-            &copy; {{ date('Y') }} AdvancelinkCompany. All Rights Reserved.
+            Copyright &copy; {{ date('Y') }} Advancelink Company. All Rights Reserved.
         </p>
 
     </div>
