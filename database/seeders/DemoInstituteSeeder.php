@@ -344,7 +344,7 @@ class DemoInstituteSeeder extends Seeder
         );
     }
 
-    /** "Alina Petrova" becomes alina.petrova@meridian.edu. */
+    /** "Aqilah Mansur" becomes aqilah.mansur@institution.edu. */
     private function email(string $name): string
     {
         return Str::slug($name, '.').'@'.config('tenant.email_domain');

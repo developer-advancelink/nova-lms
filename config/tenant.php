@@ -54,15 +54,15 @@ $profiles = [
         'tagline' => 'A digital learning platform for Meridian Polytechnic.',
 
         'support' => [
-            'email' => 'support@meridian.edu',
-            'admin_email' => 'registry@meridian.edu',
+            'email' => 'support@institution.edu',
+            'admin_email' => 'registry@institution.edu',
             'phone' => '+1 555 0142',
             'phone_href' => '+15550142',
             'office' => 'Meridian Polytechnic, Central Campus',
             'office_short' => 'Central Campus, Meridian',
         ],
 
-        'email_domain' => 'meridian.edu',
+        'email_domain' => 'institution.edu',
 
         // Four, deliberately. Two could be mistaken for a limit; four shows
         // an institution that the set of departments is its own to define.
