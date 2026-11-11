@@ -46,31 +46,31 @@ class DemoInstituteSeeder extends Seeder
 
     /** @var array<string, array<int, array{0: string, 1: string}>> */
     private const STAFF = [
-        'ENG' => [['Priya Raghunathan', 'female'], ['Tomas Lindqvist', 'male']],
-        'BUS' => [['Grace Abimbola', 'female']],
-        'HSC' => [['Daniel Okonkwo', 'male']],
-        'COM' => [['Yuki Tanaka', 'female'], ['Marcus Bell', 'male']],
+        'ENG' => [['Haslinda Karim', 'female'], ['Fauzi Mansor', 'male']],
+        'BUS' => [['Zarina Othman', 'female']],
+        'HSC' => [['Hafiz Jamaludin', 'male']],
+        'COM' => [['Suraya Baharudin', 'female'], ['Rizal Hashim', 'male']],
     ];
 
     /** @var array<string, array<int, array{0: string, 1: string}>> */
     private const STUDENTS = [
         'ENG' => [
-            ['Alina Petrova', 'female'], ['Ben Carter', 'male'], ['Chidi Eze', 'male'],
-            ['Dara O\'Neill', 'female'], ['Ewan Fraser', 'male'], ['Farah Haddad', 'female'],
-            ['Gustavo Reyes', 'male'], ['Hana Suzuki', 'female'],
+            ['Aqilah Mansur', 'female'], ['Aiman Zulhilmi', 'male'], ['Hidayah Roslan', 'female'],
+            ['Irfan Shahrin', 'male'], ['Nabil Harith', 'male'], ['Qistina Azmi', 'female'],
+            ['Syahmi Ridzuan', 'male'], ['Wan Nurliyana', 'female'],
         ],
         'BUS' => [
-            ['Imran Qureshi', 'male'], ['Jade Whitfield', 'female'], ['Kofi Mensah', 'male'],
-            ['Lucia Moretti', 'female'], ['Mateo Silva', 'male'], ['Nadia Brennan', 'female'],
+            ['Amirul Fahmi', 'male'], ['Farhana Mokhtar', 'female'], ['Hariz Nazmi', 'male'],
+            ['Maisarah Johari', 'female'], ['Luqman Hadi', 'male'], ['Sabrina Kamarul', 'female'],
         ],
         'HSC' => [
-            ['Omar Farouk', 'male'], ['Petra Novak', 'female'], ['Quentin Laurent', 'male'],
-            ['Rosa Delgado', 'female'], ['Samuel Adeyemi', 'male'],
+            ['Aliya Syazwani', 'female'], ['Rayyan Sulaiman', 'male'], ['Natasha Adlina', 'female'],
+            ['Zikri Hamdan', 'male'], ['Yasmin Nadhirah', 'female'],
         ],
         'COM' => [
-            ['Tara Vincent', 'female'], ['Umar Siddiqui', 'male'], ['Vera Kowalski', 'female'],
-            ['Wesley Park', 'male'], ['Xenia Dimitriou', 'female'], ['Yusuf Rahman', 'male'],
-            ['Zoe Ashcroft', 'female'],
+            ['Adam Haikal', 'male'], ['Balqis Zahirah', 'female'], ['Hazim Daniyal', 'male'],
+            ['Insyirah Nasuha', 'female'], ['Mikail Zharfan', 'male'], ['Sofea Alisya', 'female'],
+            ['Zaquan Ikhwan', 'male'],
         ],
     ];
 
@@ -131,13 +131,13 @@ class DemoInstituteSeeder extends Seeder
         $domain = config('tenant.email_domain');
 
         return [
-            'system' => $this->account('Alex Mercer', "it@{$domain}", 'admin', null, 'male', ['admin_scope' => 'system']),
-            'central' => $this->account('Helen Whitlock', "registry@{$domain}", 'admin', null, 'female', ['admin_scope' => 'all']),
+            'system' => $this->account('Shahrul Nizam', "it@{$domain}", 'admin', null, 'male', ['admin_scope' => 'system']),
+            'central' => $this->account('Noraini Jaafar', "registry@{$domain}", 'admin', null, 'female', ['admin_scope' => 'all']),
             // One department admin, so the demo can show both the wide view
             // and the single-department view without inventing four people
             // who all do the same job.
-            'eng' => $this->account('Raymond Osei', "eng.admin@{$domain}", 'admin', 'ENG', 'male', ['admin_scope' => 'department']),
-            'com' => $this->account('Sofia Almeida', "com.admin@{$domain}", 'admin', 'COM', 'female', ['admin_scope' => 'department']),
+            'eng' => $this->account('Azman Mustafa', "eng.admin@{$domain}", 'admin', 'ENG', 'male', ['admin_scope' => 'department']),
+            'com' => $this->account('Marlina Kadir', "com.admin@{$domain}", 'admin', 'COM', 'female', ['admin_scope' => 'department']),
         ];
     }
 
