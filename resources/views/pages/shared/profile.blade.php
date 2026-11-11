@@ -29,7 +29,7 @@
     // Fields only admins can edit
     // These render as locked inputs for regular users
     $locked = 'bg-[#E8EEF4] border border-[#C8D3E0] text-slate-500 cursor-not-allowed';
-    $editable = 'bg-[#E8EEF4] border border-[#C8D3E0] focus:ring-2 focus:ring-[#1B3A5C] focus:bg-white focus:border-[#1B3A5C]';
+    $editable = 'bg-[#E8EEF4] border border-[#C8D3E0] focus:ring-2 focus:ring-[var(--brand)] focus:bg-white focus:border-[var(--brand)]';
 @endphp
 
 {{-- No max width and no centring any more: pages/shared/account.blade.php
@@ -40,7 +40,7 @@
     <div class="px-6 py-4 border-b border-[#C8D3E0] flex justify-between items-center">
         <h2 class="text-base font-semibold text-slate-900">Profile</h2>
         <button form="profile-form" type="submit"
-                class="rounded-lg bg-[#1B3A5C] text-white text-sm font-medium px-4 py-2 hover:bg-[#24507A] transition-colors">
+                class="rounded-lg bg-[var(--brand)] text-white text-sm font-medium px-4 py-2 hover:bg-[var(--brand-hover)] transition-colors">
             Save Changes
         </button>
     </div>

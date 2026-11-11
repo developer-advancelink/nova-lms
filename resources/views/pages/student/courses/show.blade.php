@@ -13,7 +13,7 @@
     <div class="w-52 flex-shrink-0 space-y-3">
 
         {{-- COURSE IDENTITY CARD --}}
-        <div class="rounded-2xl bg-[#1B3A5C] p-4 text-white">
+        <div class="rounded-2xl bg-[var(--brand)] p-4 text-white">
             <p class="text-[10px] font-semibold uppercase tracking-widest text-[#7C9EC0] mb-1">{{ $course->code }}</p>
             <p class="text-sm font-semibold leading-snug">{{ $course->name }}</p>
             <div class="mt-3 pt-3 border-t border-[#26527A]">
@@ -40,9 +40,9 @@
                    class="flex items-center gap-3 px-4 py-3 text-sm transition-colors
                    {{ !$loop->last ? 'border-b border-[#E8EEF4]' : '' }}
                    {{ $section === $key
-                       ? 'bg-[#E8EEF4] text-[#1B3A5C] font-semibold'
+                       ? 'bg-[#E8EEF4] text-[var(--brand)] font-semibold'
                        : 'text-slate-600 hover:bg-[#E8EEF4] hover:text-slate-900' }}">
-                    <svg class="w-4 h-4 flex-shrink-0 {{ $section === $key ? 'text-[#1B3A5C]' : 'text-slate-400' }}"
+                    <svg class="w-4 h-4 flex-shrink-0 {{ $section === $key ? 'text-[var(--brand)]' : 'text-slate-400' }}"
                          fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         {!! $nav['icon'] !!}
                     </svg>
@@ -63,7 +63,7 @@
             <div class="rounded-2xl bg-white border border-[#C8D3E0] overflow-hidden">
                 <div class="px-6 py-4 border-b border-[#E8EEF4] flex items-center justify-between">
                     <h3 class="text-base font-semibold text-slate-900">Announcements</h3>
-                    <a href="?section=announcements" class="text-xs font-medium text-[#1B3A5C] hover:underline">View all</a>
+                    <a href="?section=announcements" class="text-xs font-medium text-[var(--brand)] hover:underline">View all</a>
                 </div>
                 <div class="p-6 space-y-3">
                     @forelse($course->announcements->take(2) as $announcement)
@@ -79,7 +79,7 @@
             <div class="rounded-2xl bg-white border border-[#C8D3E0] overflow-hidden">
                 <div class="px-6 py-4 border-b border-[#E8EEF4] flex items-center justify-between">
                     <h3 class="text-base font-semibold text-slate-900">Assignments</h3>
-                    <a href="?section=assignments" class="text-xs font-medium text-[#1B3A5C] hover:underline">View all</a>
+                    <a href="?section=assignments" class="text-xs font-medium text-[var(--brand)] hover:underline">View all</a>
                 </div>
                 {{-- Newest first, so what the lecturer just set is what a
                      student lands on. The assignments tab stays in the
@@ -128,7 +128,7 @@
                 @forelse($outline as $week => $types)
                     <div class="border-b border-[#C8D3E0] last:border-b-0">
 
-                        <div class="px-6 py-3 bg-[#1B3A5C] flex items-center justify-between gap-3">
+                        <div class="px-6 py-3 bg-[var(--brand)] flex items-center justify-between gap-3">
                             <h4 class="text-xs font-semibold text-white uppercase tracking-widest">{{ $week }}</h4>
                             <span class="text-[10px] text-[#A8B3C4] flex-shrink-0">
                                 {{ collect($types)->flatten(1)->count() }}
@@ -164,7 +164,7 @@
                                                               d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
                                                     </svg>
                                                 @else
-                                                    <svg class="w-4 h-4 text-[#1B3A5C]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <svg class="w-4 h-4 text-[var(--brand)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                                               d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
                                                     </svg>
@@ -199,7 +199,7 @@
                                             @elseif($m->file_url)
                                                 <a href="{{ route('materials.show', $m) }}"
                                                    download
-                                                   class="text-xs font-medium text-white bg-[#1B3A5C] rounded-lg px-3 py-1.5 hover:bg-[#24507A] transition-colors">
+                                                   class="text-xs font-medium text-white bg-[var(--brand)] rounded-lg px-3 py-1.5 hover:bg-[var(--brand-hover)] transition-colors">
                                                     Download
                                                     @if($m->formatLabel())
                                                         <span class="text-white/60">· {{ $m->formatLabel() }}</span>
@@ -366,7 +366,7 @@
                 <div class="px-6 py-4 border-b border-[#E8EEF4]">
                     <p class="text-[10px] font-semibold uppercase tracking-widest text-slate-400 mb-3">Lecturer</p>
                     <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-lg bg-[#1B3A5C] text-white flex items-center justify-center text-sm font-semibold flex-shrink-0">
+                        <div class="w-10 h-10 rounded-lg bg-[var(--brand)] text-white flex items-center justify-center text-sm font-semibold flex-shrink-0">
                             {{ strtoupper(substr($course->lecturer->name, 0, 1)) }}{{ strtoupper(substr(strrchr($course->lecturer->name, ' '), 1, 1)) }}
                         </div>
                         <div>
@@ -385,7 +385,7 @@
                         @foreach($course->students as $classmate)
                             <li class="px-4 py-3 flex justify-between items-center text-sm hover:bg-[#E8EEF4] transition-colors">
                                 <div class="flex items-center gap-3">
-                                    <div class="w-7 h-7 rounded-md bg-[#E8EEF4] border border-[#C8D3E0] text-[#1B3A5C] flex items-center justify-center text-[10px] font-semibold flex-shrink-0">
+                                    <div class="w-7 h-7 rounded-md bg-[#E8EEF4] border border-[#C8D3E0] text-[var(--brand)] flex items-center justify-center text-[10px] font-semibold flex-shrink-0">
                                         {{ strtoupper(substr($classmate->name, 0, 1)) }}
                                     </div>
                                     <span class="font-medium text-slate-800">{{ $classmate->name }}</span>

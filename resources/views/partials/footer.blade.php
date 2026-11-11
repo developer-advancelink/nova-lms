@@ -33,21 +33,21 @@
                 {{ config('tenant.tagline') }}
             </p>
             <div class="rounded-lg border border-shell-line p-4 space-y-2">
-                <p class="text-[10px] font-semibold uppercase tracking-widest text-[#C9A227] mb-3">Contact Info</p>
+                <p class="text-[10px] font-semibold uppercase tracking-widest text-[var(--accent)] mb-3">Contact Info</p>
                 <div class="flex items-center gap-3 text-xs text-shell-fg">
-                    <svg class="w-3.5 h-3.5 text-[#C9A227] flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg class="w-3.5 h-3.5 text-[var(--accent)] flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                     </svg>
                     <span>{{ config('tenant.support.email') }}</span>
                 </div>
                 <div class="flex items-center gap-3 text-xs text-shell-fg">
-                    <svg class="w-3.5 h-3.5 text-[#C9A227] flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg class="w-3.5 h-3.5 text-[var(--accent)] flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
                     </svg>
                     <span>{{ config('tenant.support.phone') }}</span>
                 </div>
                 <div class="flex items-start gap-3 text-xs text-shell-fg">
-                    <svg class="w-3.5 h-3.5 text-[#C9A227] flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg class="w-3.5 h-3.5 text-[var(--accent)] flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                     </svg>
@@ -58,7 +58,7 @@
 
         {{-- MIDDLE — PLATFORM FEATURES --}}
         <div>
-            <p class="text-[10px] font-semibold uppercase tracking-widest text-[#C9A227] mb-5">Platform Features</p>
+            <p class="text-[10px] font-semibold uppercase tracking-widest text-[var(--accent)] mb-5">Platform Features</p>
             <ul class="space-y-4">
                 @foreach([
                     ['Course & Module Management', '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />'],
@@ -69,7 +69,7 @@
                 ] as [$label, $path])
                     <li class="flex items-center gap-3 text-sm text-shell-fg">
                         <span class="flex-shrink-0 w-7 h-7 rounded-md bg-shell-hover border border-shell-line flex items-center justify-center">
-                            <svg class="w-3.5 h-3.5 text-[#C9A227]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <svg class="w-3.5 h-3.5 text-[var(--accent)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 {!! $path !!}
                             </svg>
                         </span>
@@ -81,7 +81,7 @@
 
         {{-- RIGHT — OPERATIONS --}}
         <div>
-            <p class="text-[10px] font-semibold uppercase tracking-widest text-[#C9A227] mb-5">Operations</p>
+            <p class="text-[10px] font-semibold uppercase tracking-widest text-[var(--accent)] mb-5">Operations</p>
             <ul class="space-y-4">
                 @foreach([
                     ['Role-based Access Control', '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />'],
@@ -92,7 +92,7 @@
                 ] as [$label, $path])
                     <li class="flex items-center gap-3 text-sm text-shell-fg">
                         <span class="flex-shrink-0 w-7 h-7 rounded-md bg-shell-hover border border-shell-line flex items-center justify-center">
-                            <svg class="w-3.5 h-3.5 text-[#C9A227]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <svg class="w-3.5 h-3.5 text-[var(--accent)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 {!! $path !!}
                             </svg>
                         </span>

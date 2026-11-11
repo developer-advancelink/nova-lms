@@ -6,7 +6,7 @@
 @section('content')
 @php
     $label = 'block text-xs font-medium text-slate-600 mb-1.5';
-    $input = 'w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[#1B3A5C] focus:bg-white transition-all';
+    $input = 'w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all';
 
     // One audience means no choice to offer; the form states it instead.
     $fixedAudience = count($audiences) === 1 ? $audiences[0] : null;
@@ -94,7 +94,7 @@
 
         <div class="border-t border-[#C8D3E0] px-6 py-3 flex justify-end bg-[#F2F5F9]">
             <button type="submit"
-                    class="rounded-lg bg-[#1B3A5C] text-white text-sm font-medium px-4 py-2 hover:bg-[#24507A] transition-colors">
+                    class="rounded-lg bg-[var(--brand)] text-white text-sm font-medium px-4 py-2 hover:bg-[var(--brand-hover)] transition-colors">
                 Post announcement
             </button>
         </div>
@@ -119,7 +119,7 @@
                             <div class="flex flex-wrap items-center gap-2">
                                 <p class="font-medium text-slate-900">{{ $announcement->title }}</p>
                                 <span class="text-[10px] font-medium rounded-full px-2 py-0.5
-                                    {{ $announcement->isSystemWide() ? 'bg-amber-50 text-amber-700' : 'bg-[#E8EEF4] text-[#1B3A5C]' }}">
+                                    {{ $announcement->isSystemWide() ? 'bg-amber-50 text-amber-700' : 'bg-[#E8EEF4] text-[var(--brand)]' }}">
                                     {{ $announcement->audienceLabel() }}
                                 </span>
                             </div>

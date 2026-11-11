@@ -55,11 +55,11 @@
 
             <div class="flex flex-wrap gap-2 flex-shrink-0">
                 <a href="{{ route('admin.users.create') }}"
-                   class="rounded-lg bg-[#C9A227] text-[#0F1B2D] text-sm font-semibold px-4 py-2 hover:bg-[#D9B437] transition-colors">
+                   class="rounded-lg bg-[var(--accent)] text-[var(--ink)] text-sm font-semibold px-4 py-2 hover:bg-[var(--accent-hover)] transition-colors">
                     New account
                 </a>
                 <a href="{{ route('admin.courses.create') }}"
-                   class="rounded-lg border border-[#C8D3E0] text-[#1B3A5C] text-sm font-medium px-4 py-2 hover:bg-[#E8EEF4] transition-colors">
+                   class="rounded-lg border border-[#C8D3E0] text-[var(--brand)] text-sm font-medium px-4 py-2 hover:bg-[#E8EEF4] transition-colors">
                     New module
                 </a>
             </div>
@@ -116,7 +116,7 @@
                 <div class="flex items-center gap-2">
                     <p class="text-xs font-semibold text-slate-200 uppercase tracking-widest">Needs your attention</p>
                     @if($waiting > 0)
-                        <span class="text-[11px] font-semibold rounded-full px-2 py-0.5 bg-[#C9A227] text-[#0F1B2D]">
+                        <span class="text-[11px] font-semibold rounded-full px-2 py-0.5 bg-[var(--accent)] text-[var(--ink)]">
                             {{ $waiting }}
                         </span>
                     @endif
@@ -159,7 +159,7 @@
                                             {{ ucfirst($person->role) }}
                                         </span>
                                         <a href="{{ route('admin.users.edit', $person) }}"
-                                           class="text-xs font-medium text-white bg-[#1B3A5C] rounded-lg px-3 py-1.5 hover:bg-[#24507A] transition-colors">
+                                           class="text-xs font-medium text-white bg-[var(--brand)] rounded-lg px-3 py-1.5 hover:bg-[var(--brand-hover)] transition-colors">
                                             Assign
                                         </a>
                                     </div>
@@ -196,7 +196,7 @@
                                             </span>
                                         @endif
                                         <a href="{{ route('admin.courses.show', $course) }}"
-                                           class="text-xs font-medium text-white bg-[#1B3A5C] rounded-lg px-3 py-1.5 hover:bg-[#24507A] transition-colors">
+                                           class="text-xs font-medium text-white bg-[var(--brand)] rounded-lg px-3 py-1.5 hover:bg-[var(--brand-hover)] transition-colors">
                                             Enrol students
                                         </a>
                                     </div>
@@ -319,7 +319,7 @@
                     <p class="text-xs text-slate-500 mt-0.5">Who runs what. The only accounts you manage.</p>
                 </div>
                 <a href="{{ route('admin.users.create') }}"
-                   class="rounded-lg bg-[#1B3A5C] text-white text-xs font-medium px-3 py-1.5 hover:bg-[#24507A] transition-colors flex-shrink-0">
+                   class="rounded-lg bg-[var(--brand)] text-white text-xs font-medium px-3 py-1.5 hover:bg-[var(--brand-hover)] transition-colors flex-shrink-0">
                     + Appoint an admin
                 </a>
             </div>
@@ -411,11 +411,11 @@
                  moved further down the screen the more work there was. --}}
             <div class="flex flex-wrap gap-2 flex-shrink-0">
                 <a href="{{ route('admin.users.create') }}"
-                   class="rounded-lg bg-[#C9A227] text-[#0F1B2D] text-sm font-semibold px-4 py-2 hover:bg-[#D9B437] transition-colors">
+                   class="rounded-lg bg-[var(--accent)] text-[var(--ink)] text-sm font-semibold px-4 py-2 hover:bg-[var(--accent-hover)] transition-colors">
                     New account
                 </a>
                 <a href="{{ route('admin.courses.create') }}"
-                   class="rounded-lg border border-[#C8D3E0] text-[#1B3A5C] text-sm font-medium px-4 py-2 hover:bg-[#E8EEF4] transition-colors">
+                   class="rounded-lg border border-[#C8D3E0] text-[var(--brand)] text-sm font-medium px-4 py-2 hover:bg-[#E8EEF4] transition-colors">
                     New module
                 </a>
             </div>
@@ -439,12 +439,12 @@
                 <a href="{{ $stat['href'] }}"
                    aria-label="{{ $stat['value'] }} {{ Str::lower(Str::plural(Str::singular($stat['label']), $stat['value'])) }}"
                    class="group rounded-2xl bg-white border border-[#C8D3E0] p-5 flex items-start justify-between gap-3
-                          hover:border-[#1B3A5C] hover:shadow-[0_6px_16px_-8px_rgba(15,27,45,0.25)] transition-all">
+                          hover:border-[var(--brand)] hover:shadow-[0_6px_16px_-8px_rgba(15,27,45,0.25)] transition-all">
                     <div class="min-w-0">
                         <p class="text-2xl font-semibold text-slate-900">{{ $stat['value'] }}</p>
                         <p class="text-[10px] uppercase tracking-widest text-slate-400 mt-1">{{ $stat['label'] }}</p>
                     </div>
-                    <span class="rounded-lg bg-[#E8EEF4] p-2 text-[#1B3A5C] flex-shrink-0 group-hover:bg-[#1B3A5C] group-hover:text-white transition-colors">
+                    <span class="rounded-lg bg-[#E8EEF4] p-2 text-[var(--brand)] flex-shrink-0 group-hover:bg-[var(--brand)] group-hover:text-white transition-colors">
                         @include('partials.icon', ['name' => $stat['icon']])
                     </span>
                 </a>
@@ -458,7 +458,7 @@
                 <div class="flex items-center gap-2">
                     <p class="text-xs font-semibold text-slate-200 uppercase tracking-widest">Needs your attention</p>
                     @if($waiting > 0)
-                        <span class="text-[11px] font-semibold rounded-full px-2 py-0.5 bg-[#C9A227] text-[#0F1B2D]">
+                        <span class="text-[11px] font-semibold rounded-full px-2 py-0.5 bg-[var(--accent)] text-[var(--ink)]">
                             {{ $waiting }}
                         </span>
                     @endif
@@ -498,7 +498,7 @@
                                         <p class="text-xs text-slate-500 mt-0.5">{{ $course->name }}</p>
                                     </div>
                                     <a href="{{ route('admin.courses.show', $course) }}"
-                                       class="text-xs font-medium text-white bg-[#1B3A5C] rounded-lg px-3 py-1.5 hover:bg-[#24507A] transition-colors flex-shrink-0">
+                                       class="text-xs font-medium text-white bg-[var(--brand)] rounded-lg px-3 py-1.5 hover:bg-[var(--brand-hover)] transition-colors flex-shrink-0">
                                         Enrol students
                                     </a>
                                 </div>

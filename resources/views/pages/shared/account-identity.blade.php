@@ -52,7 +52,7 @@
             </p>
             <div class="flex flex-wrap gap-2">
                 @forelse($courses as $course)
-                    <span class="text-xs font-medium text-[#1B3A5C] bg-[#E8EEF4] border border-[#C8D3E0] rounded-full px-3 py-1">
+                    <span class="text-xs font-medium text-[var(--brand)] bg-[#E8EEF4] border border-[#C8D3E0] rounded-full px-3 py-1">
                         {{ $course->code }} — {{ $course->name }}
                     </span>
                 @empty

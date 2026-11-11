@@ -14,5 +14,5 @@
 --}}
 @if($on ?? false)
     <span aria-hidden="true"
-          class="absolute -left-3 top-1/2 -translate-y-1/2 h-5 w-1 rounded-r-full bg-[#C9A227]"></span>
+          class="absolute -left-3 top-1/2 -translate-y-1/2 h-5 w-1 rounded-r-full bg-[var(--accent)]"></span>
 @endif

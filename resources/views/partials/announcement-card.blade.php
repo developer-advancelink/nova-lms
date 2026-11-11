@@ -35,10 +35,10 @@
         ],
         'department' => [
             'wrap'   => 'bg-white border-[#C8D3E0] ring-1 ring-[#C8D3E0]',
-            'accent' => 'bg-[#1B3A5C]',
-            'icon'   => 'text-[#1B3A5C]',
+            'accent' => 'bg-[var(--brand)]',
+            'icon'   => 'text-[var(--brand)]',
             'title'  => 'text-slate-900 font-semibold',
-            'badge'  => 'bg-[#E8EEF4] text-[#1B3A5C]',
+            'badge'  => 'bg-[#E8EEF4] text-[var(--brand)]',
             'body'   => 'text-slate-600',
             'meta'   => 'text-slate-400',
         ],

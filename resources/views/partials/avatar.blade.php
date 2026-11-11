@@ -37,7 +37,7 @@
     @php
         $seed = crc32(\Illuminate\Support\Str::lower($user->email ?: $user->name));
 
-        $backgrounds = ['#1B3A5C', '#24507A', '#44607C', '#2D6A5A', '#7C3A4A', '#5B4A7C'];
+        $backgrounds = ['var(--brand)', 'var(--brand-hover)', '#44607C', '#2D6A5A', '#7C3A4A', '#5B4A7C'];
         $skins       = ['#F2C9A0', '#DFA877', '#C08552', '#9C6644'];
         $hairs       = ['#2B2118', '#4A3728', '#6B4423', '#141414', '#8B6F47'];
         $tops        = ['#E8EEF4', '#C8D3E0', '#F5F3EE'];

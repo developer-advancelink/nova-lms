@@ -48,10 +48,10 @@
          @keydown.enter.prevent="$refs.input.click()"
          @keydown.space.prevent="$refs.input.click()"
          :class="dragging
-            ? 'border-[#1B3A5C] bg-[#E8EEF4]'
-            : 'border-[#C8D3E0] bg-[#E8EEF4]/50 hover:border-[#1B3A5C] hover:bg-[#E8EEF4]'"
+            ? 'border-[var(--brand)] bg-[#E8EEF4]'
+            : 'border-[#C8D3E0] bg-[#E8EEF4]/50 hover:border-[var(--brand)] hover:bg-[#E8EEF4]'"
          class="rounded-lg border-2 border-dashed px-4 py-6 text-center cursor-pointer transition-colors
-                focus:outline-none focus:ring-2 focus:ring-[#1B3A5C]">
+                focus:outline-none focus:ring-2 focus:ring-[var(--brand)]">
 
         <template x-if="! fileName">
             <div class="space-y-1">
@@ -60,7 +60,7 @@
                           d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
                 </svg>
                 <p class="text-sm text-slate-600">
-                    <span class="font-medium text-[#1B3A5C]">Drop a file here</span>
+                    <span class="font-medium text-[var(--brand)]">Drop a file here</span>
                     <span x-text="dragging ? '' : ' or click to browse'"></span>
                 </p>
                 <p class="text-xs text-slate-400">PDF, DOCX or PPTX · up to 10 MB</p>
@@ -94,8 +94,8 @@
 
     <div class="flex justify-end">
         <button type="submit"
-                class="rounded-lg bg-[#1B3A5C] text-white text-sm font-medium px-4 py-2.5
-                       hover:bg-[#24507A] transition-colors">
+                class="rounded-lg bg-[var(--brand)] text-white text-sm font-medium px-4 py-2.5
+                       hover:bg-[var(--brand-hover)] transition-colors">
             {{ $buttonLabel }}
         </button>
     </div>

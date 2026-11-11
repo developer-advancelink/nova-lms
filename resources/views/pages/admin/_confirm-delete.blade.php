@@ -42,7 +42,7 @@
      x-transition:leave-start="opacity-100"
      x-transition:leave-end="opacity-0"
      @click="closeConfirm()"
-     class="fixed inset-0 bg-[#0F1B2D] bg-opacity-60 z-40"
+     class="fixed inset-0 bg-black/60 z-40"
      style="display:none;"></div>
 
 {{-- PANEL --}}

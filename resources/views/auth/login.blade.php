@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login — NOVA</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+
+    @include('partials.theme')
 </head>
 
 {{--
@@ -35,7 +37,7 @@
                      turns from a vertical rule into a horizontal one when the
                      panels stack, without any extra markup. --}}
                 <div class="md:col-span-2 bg-shell p-8 sm:p-10 flex flex-col gap-8
-                            border-b-4 md:border-b-0 md:border-r-4 border-[#C9A227]">
+                            border-b-4 md:border-b-0 md:border-r-4 border-[var(--accent)]">
 
                     {{-- flex-1 + justify-center, so the name sits on the panel's
                          midline on a wide screen instead of clinging to the top
@@ -43,7 +45,7 @@
                          contents, so this costs nothing there. --}}
                     <div class="flex-1 flex flex-col justify-center gap-6">
                         <div class="flex items-center gap-3">
-                            <span class="w-1 h-10 rounded-full bg-[#C9A227] flex-shrink-0"></span>
+                            <span class="w-1 h-10 rounded-full bg-[var(--accent)] flex-shrink-0"></span>
                             <div class="min-w-0">
                                 <p class="text-2xl font-semibold tracking-[0.15em] text-white leading-none">NOVA</p>
                                 <p class="text-[9px] tracking-[0.18em] uppercase text-shell-fg mt-1.5 leading-tight">
@@ -62,7 +64,7 @@
                     <button type="button"
                             @click="activeModal = 'register'"
                             class="group flex items-center gap-3 text-left text-sm text-shell-fg hover:text-white transition-colors">
-                        <span class="rounded-lg bg-shell-hover p-2 text-[#C9A227] flex-shrink-0 group-hover:bg-shell-active transition-colors">
+                        <span class="rounded-lg bg-shell-hover p-2 text-[var(--accent)] flex-shrink-0 group-hover:bg-shell-active transition-colors">
                             @include('partials.icon', ['name' => 'help', 'class' => 'w-4 h-4'])
                         </span>
                         <span>Need an account, or can't get in?</span>
@@ -73,7 +75,7 @@
                 {{-- ============ FORM PANEL ============ --}}
                 <div class="md:col-span-3 bg-white p-8 sm:p-10">
 
-                    <h1 class="text-3xl font-semibold text-[#1B3A5C]">Welcome back</h1>
+                    <h1 class="text-3xl font-semibold text-[var(--brand)]">Welcome back</h1>
                     <p class="text-sm text-slate-500 mt-1.5">Log in to continue to NOVA.</p>
 
                     {{-- SESSION STATUS --}}
@@ -99,7 +101,7 @@
 
                         @php
                             $field = 'w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] pl-10 pr-3 py-3 text-sm text-slate-900
-                                      placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[#1B3A5C] focus:bg-white transition-all';
+                                      placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all';
                             $leading = 'absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none';
                         @endphp
 
@@ -156,20 +158,20 @@
                                 <input type="checkbox"
                                        name="remember"
                                        id="remember"
-                                       class="rounded border-slate-400 text-[#1B3A5C] focus:ring-[#1B3A5C]">
+                                       class="rounded border-slate-400 text-[var(--brand)] focus:ring-[var(--brand)]">
                                 Remember me
                             </label>
 
                             <button type="button"
                                     @click="activeModal = 'forgot'"
-                                    class="text-sm font-medium text-[#1B3A5C] hover:text-[#24507A] hover:underline underline-offset-2 transition-colors">
+                                    class="text-sm font-medium text-[var(--brand)] hover:text-[var(--brand-hover)] hover:underline underline-offset-2 transition-colors">
                                 Forgot password?
                             </button>
                         </div>
 
                         <button type="submit"
-                                class="w-full rounded-lg bg-[#1B3A5C] py-3 text-sm font-semibold text-white
-                                       hover:bg-[#24507A] focus:outline-none focus:ring-2 focus:ring-[#1B3A5C] focus:ring-offset-2
+                                class="w-full rounded-lg bg-[var(--brand)] py-3 text-sm font-semibold text-white
+                                       hover:bg-[var(--brand-hover)] focus:outline-none focus:ring-2 focus:ring-[var(--brand)] focus:ring-offset-2
                                        transition-colors">
                             Log in
                         </button>
@@ -221,8 +223,8 @@
             </button>
 
             <div class="flex justify-center mb-5">
-                <div class="w-12 h-12 rounded-full bg-[#0F1B2D] flex items-center justify-center">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-[#C9A227]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                <div class="w-12 h-12 rounded-full bg-[var(--ink)] flex items-center justify-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-[var(--accent)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                     </svg>
                 </div>
@@ -242,7 +244,7 @@
             <button type="button"
                     @click="activeModal = null"
                     class="block w-full text-center rounded-lg py-2.5 text-sm font-semibold tracking-wide uppercase text-white transition-colors
-                           bg-[#0F1B2D] hover:bg-[#1B2D47]">
+                           bg-[var(--ink)] hover:bg-[#1B2D47]">
                 Close
             </button>
         </div>
@@ -262,8 +264,8 @@
             </button>
 
             <div class="flex justify-center mb-5">
-                <div class="w-12 h-12 rounded-full bg-[#0F1B2D] flex items-center justify-center">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-[#C9A227]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                <div class="w-12 h-12 rounded-full bg-[var(--ink)] flex items-center justify-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-[var(--accent)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 5.25a3 3 0 013 3m3 0a6 6 0 01-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1121.75 8.25z" />
                     </svg>
                 </div>
@@ -283,7 +285,7 @@
             <button type="button"
                     @click="activeModal = null"
                     class="block w-full text-center rounded-lg py-2.5 text-sm font-semibold tracking-wide uppercase text-white transition-colors
-                           bg-[#0F1B2D] hover:bg-[#1B2D47]">
+                           bg-[var(--ink)] hover:bg-[#1B2D47]">
                 Close
             </button>
         </div>

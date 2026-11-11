@@ -56,7 +56,7 @@
             </div>
         </div>
         <a href="{{ route('admin.users.create') }}"
-           class="rounded-lg bg-[#C9A227] text-[#0F1B2D] text-sm font-semibold px-4 py-2 hover:bg-[#D9B437] transition-colors">
+           class="rounded-lg bg-[var(--accent)] text-[var(--ink)] text-sm font-semibold px-4 py-2 hover:bg-[var(--accent-hover)] transition-colors">
             New account
         </a>
     </div>
@@ -68,7 +68,7 @@
         <div class="flex-1 min-w-full sm:min-w-48">
             <label for="q" class="block text-xs font-medium text-slate-600 mb-1.5">Search</label>
             <input type="text" id="q" name="q" value="{{ request('q') }}" placeholder="Name or email"
-                   class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[#1B3A5C] focus:bg-white transition-all">
+                   class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all">
         </div>
 
         {{-- Shown only when the list can span more than one department, which
@@ -77,7 +77,7 @@
             <div class="w-full sm:w-48">
                 <label for="department" class="block text-xs font-medium text-slate-600 mb-1.5">Department</label>
                 <select id="department" name="department"
-                        class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-900 outline-none focus:ring-2 focus:ring-[#1B3A5C] focus:bg-white transition-all">
+                        class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-900 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all">
                     <option value="">All departments</option>
                     @foreach($departments as $department)
                         <option value="{{ $department->value }}" @selected(request('department') === $department->value)>
@@ -94,7 +94,7 @@
         <div class="w-full sm:w-40">
             <label for="role" class="block text-xs font-medium text-slate-600 mb-1.5">Role</label>
             <select id="role" name="role"
-                    class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-900 outline-none focus:ring-2 focus:ring-[#1B3A5C] focus:bg-white transition-all">
+                    class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-900 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all">
                 <option value="">All roles</option>
                 @foreach(['student', 'lecturer', 'admin'] as $role)
                     <option value="{{ $role }}" @selected(request('role') === $role)>{{ ucfirst($role) }}</option>
@@ -103,7 +103,7 @@
         </div>
 
         <button type="submit"
-                class="rounded-lg bg-[#1B3A5C] text-white text-sm font-medium px-4 py-2.5 hover:bg-[#24507A] transition-colors">
+                class="rounded-lg bg-[var(--brand)] text-white text-sm font-medium px-4 py-2.5 hover:bg-[var(--brand-hover)] transition-colors">
             Filter
         </button>
 
@@ -193,7 +193,7 @@
 
                     <div class="col-span-2 flex justify-end gap-2">
                         <a href="{{ route('admin.users.edit', $user) }}"
-                           class="text-xs font-medium text-white bg-[#1B3A5C] rounded-lg px-3 py-1.5 hover:bg-[#24507A] transition-colors">
+                           class="text-xs font-medium text-white bg-[var(--brand)] rounded-lg px-3 py-1.5 hover:bg-[var(--brand-hover)] transition-colors">
                             Edit
                         </a>
                         @unless($user->is(Auth::user()))

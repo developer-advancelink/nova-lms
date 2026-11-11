@@ -58,7 +58,7 @@
         <div class="flex flex-wrap items-center gap-3 px-4 sm:px-6 py-4 border-b border-[#C8D3E0]">
 
             <div class="flex items-center gap-2">
-                <svg class="w-4 h-4 text-[#1B3A5C]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg class="w-4 h-4 text-[var(--brand)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                           d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
                 </svg>
@@ -82,11 +82,11 @@
                     <input type="search" name="q" value="{{ $filter->search }}"
                            placeholder="Search by title..."
                            class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] pl-9 pr-3 py-1.5 text-xs text-slate-900
-                                  placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[#1B3A5C] focus:bg-white transition-all">
+                                  placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all">
                 </div>
 
                 <button type="submit"
-                        class="rounded-lg bg-[#1B3A5C] text-white text-xs font-medium px-3 py-1.5 hover:bg-[#24507A] transition-colors flex-shrink-0">
+                        class="rounded-lg bg-[var(--brand)] text-white text-xs font-medium px-3 py-1.5 hover:bg-[var(--brand-hover)] transition-colors flex-shrink-0">
                     Search
                 </button>
             </form>
@@ -109,7 +109,7 @@
                 <a href="{{ $filter->url(['courses' => []]) }}"
                    class="text-xs rounded-full border px-3 py-1 transition-colors
                           {{ $filter->courseIds === []
-                              ? 'bg-[#1B3A5C] text-white border-[#1B3A5C] font-medium'
+                              ? 'bg-[var(--brand)] text-white border-[var(--brand)] font-medium'
                               : 'bg-white text-slate-600 border-[#C8D3E0] hover:bg-[#E8EEF4]' }}">
                     All modules
                 </a>
@@ -120,7 +120,7 @@
                        title="{{ $c->name }}"
                        class="inline-flex items-center gap-1.5 text-xs rounded-full border px-3 py-1 transition-colors
                               {{ $filter->hasCourse($c->id)
-                                  ? 'bg-[#1B3A5C] text-white border-[#1B3A5C] font-medium'
+                                  ? 'bg-[var(--brand)] text-white border-[var(--brand)] font-medium'
                                   : 'bg-white text-slate-600 border-[#C8D3E0] hover:bg-[#E8EEF4]' }}">
                         <span class="w-1.5 h-1.5 rounded-full flex-shrink-0 {{ $filter->hasCourse($c->id) ? 'bg-white' : $colour['dot'] }}"></span>
                         {{ $c->code }}
@@ -139,7 +139,7 @@
                 <a href="{{ $filter->url(['types' => []]) }}"
                    class="text-xs rounded-full border px-3 py-1 transition-colors
                           {{ $filter->types === []
-                              ? 'bg-[#1B3A5C] text-white border-[#1B3A5C] font-medium'
+                              ? 'bg-[var(--brand)] text-white border-[var(--brand)] font-medium'
                               : 'bg-white text-slate-600 border-[#C8D3E0] hover:bg-[#E8EEF4]' }}">
                     Everything
                 </a>
@@ -148,7 +148,7 @@
                     <a href="{{ $filter->toggleTypeUrl($key) }}"
                        class="inline-flex items-center gap-1.5 text-xs rounded-full border px-3 py-1 transition-colors
                               {{ $filter->isTypeSelected($key)
-                                  ? 'bg-[#1B3A5C] text-white border-[#1B3A5C] font-medium'
+                                  ? 'bg-[var(--brand)] text-white border-[var(--brand)] font-medium'
                                   : 'bg-white text-slate-600 border-[#C8D3E0] hover:bg-[#E8EEF4]' }}">
                         <svg class="w-3 h-3 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             {!! $typeIcon[$key] !!}
@@ -178,7 +178,7 @@
                     <p class="text-xs text-slate-400 mt-0.5">
                         {{ $events->count() }} {{ Str::plural('event', $events->count()) }}
                         @if($filter->isActive())
-                            <span class="text-[#1B3A5C] font-medium">· filtered</span>
+                            <span class="text-[var(--brand)] font-medium">· filtered</span>
                         @endif
                     </p>
                 </div>
@@ -189,7 +189,7 @@
                         &larr; Prev
                     </a>
                     <a href="{{ $filter->monthUrl(Carbon::today()) }}"
-                       class="rounded-lg bg-[#1B3A5C] text-white px-3 py-1.5 font-medium hover:bg-[#24507A] transition-colors">
+                       class="rounded-lg bg-[var(--brand)] text-white px-3 py-1.5 font-medium hover:bg-[var(--brand-hover)] transition-colors">
                         Today
                     </a>
                     <a href="{{ $filter->monthUrl($month->copy()->addMonth()) }}"
@@ -232,7 +232,7 @@
 
                         <div class="mb-1">
                             @if($isToday)
-                                <span class="inline-flex items-center justify-center w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-[#1B3A5C] text-white text-[10px] sm:text-xs font-semibold">
+                                <span class="inline-flex items-center justify-center w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-[var(--brand)] text-white text-[10px] sm:text-xs font-semibold">
                                     {{ $day }}
                                 </span>
                             @else
@@ -268,7 +268,7 @@
             @if($events->isEmpty() && $filter->isActive())
                 <p class="mt-4 text-xs text-slate-400">
                     Nothing matches these filters in {{ $month->format('F Y') }}.
-                    <a href="{{ $filter->clearUrl() }}" class="text-[#1B3A5C] font-medium hover:underline">Clear them</a>
+                    <a href="{{ $filter->clearUrl() }}" class="text-[var(--brand)] font-medium hover:underline">Clear them</a>
                     or try another month.
                 </p>
             @endif

@@ -22,7 +22,7 @@
     <div class="xl:col-span-2 space-y-6">
 
         {{-- WELCOME --}}
-        <div class="rounded-2xl bg-[#1B3A5C] p-6">
+        <div class="rounded-2xl bg-[var(--brand)] p-6">
             <h2 class="text-2xl font-semibold text-white mb-1">
                 Welcome back, {{ Auth::user()->name }}
             </h2>
@@ -94,8 +94,8 @@
                         <div class="col-span-2 text-xs text-slate-400">{{ $submission->assignment->course->code }}</div>
                         <div class="col-span-2 text-right">
                             <a href="/lecturer/courses/{{ $submission->assignment->course_id }}?section=grades"
-                               class="inline-block text-xs font-medium text-white bg-[#1B3A5C] rounded-lg px-3 py-1.5
-                                      hover:bg-[#24507A] transition-colors">
+                               class="inline-block text-xs font-medium text-white bg-[var(--brand)] rounded-lg px-3 py-1.5
+                                      hover:bg-[var(--brand-hover)] transition-colors">
                                 Grade
                             </a>
                         </div>
@@ -120,8 +120,8 @@
             <h3 class="text-base font-semibold text-slate-900 mb-4">Quick actions</h3>
             <div class="space-y-2">
                 <a href="/lecturer/courses"
-                   class="flex items-center justify-center rounded-xl bg-[#1B3A5C] text-white py-2.5 text-sm font-medium
-                          hover:bg-[#24507A] transition-colors">
+                   class="flex items-center justify-center rounded-xl bg-[var(--brand)] text-white py-2.5 text-sm font-medium
+                          hover:bg-[var(--brand-hover)] transition-colors">
                     New assignment
                 </a>
                 <a href="/lecturer/courses"

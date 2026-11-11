@@ -5,9 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Register — NOVA</title>
     @vite('resources/css/app.css')
+
+    @include('partials.theme')
 </head>
 
-<body class="min-h-screen flex flex-col overflow-y-auto bg-[#0F1B2D]">
+<body class="min-h-screen flex flex-col overflow-y-auto bg-[var(--ink)]">
 
     {{-- REGISTER CONTENT --}}
     <div class="flex-1 flex items-center justify-center px-4 py-10">
@@ -26,8 +28,8 @@
 
                 {{-- ICON --}}
                 <div class="flex justify-center mb-5">
-                    <div class="w-12 h-12 rounded-full bg-[#0F1B2D] flex items-center justify-center">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-[#C9A227]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                    <div class="w-12 h-12 rounded-full bg-[var(--ink)] flex items-center justify-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-[var(--accent)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                         </svg>
                     </div>
@@ -50,7 +52,7 @@
                 {{-- BACK TO LOGIN --}}
                 <a href="{{ route('login') }}"
                    class="block w-full text-center rounded-sm py-2.5 text-sm font-semibold tracking-wide uppercase text-white transition-colors
-                          bg-[#0F1B2D] hover:bg-[#1B2D47]">
+                          bg-[var(--ink)] hover:bg-[#1B2D47]">
                     Back to sign in
                 </a>
 

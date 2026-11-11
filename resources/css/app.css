@@ -20,7 +20,7 @@
         /* Sweeps of light first, so the weave below reads through them. */
         radial-gradient(ellipse 70% 50% at 12% 8%,  rgba(255, 255, 255, 0.80), transparent 60%),
         radial-gradient(ellipse 65% 55% at 88% 88%, rgba(255, 255, 255, 0.65), transparent 60%),
-        radial-gradient(ellipse 95% 60% at 60% 45%, rgba(201, 162, 39, 0.10),  transparent 66%),
+        radial-gradient(ellipse 95% 60% at 60% 45%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 66%),
 
         /* Two crossing sets of threads rather than one, which is what makes
            this read as woven cloth instead of as ruled lines. The pitches
@@ -46,13 +46,15 @@
 }
 
 /* ------------------------------------------------------------------
-   NOVA page background — navy fabric
-   Royal navy with fine, evenly spaced horizontal ridges (4px repeat:
-   a light edge and a soft shadow line), plus a gentle lift at the top.
-   Adjust colours / line strength here — no page templates need changing.
+   NOVA page background — fabric, in the institution's canvas colour
+   The institution's canvas colour with fine, evenly spaced horizontal
+   ridges (4px repeat: a light edge and a soft shadow line), plus a
+   gentle lift at the top. The colour comes from the tenant profile; the
+   ridges are neutral white and near-black at low alpha, so they read as
+   texture under any canvas rather than tinting it.
 ------------------------------------------------------------------- */
 .nova-canvas {
-    background-color: #1E2F66;
+    background-color: var(--canvas);
     background-image:
         linear-gradient(
             to bottom,
@@ -65,7 +67,7 @@
             transparent 3px
         ),
         radial-gradient(ellipse 80% 60% at 50% 0%, rgba(255, 255, 255, 0.05), transparent 70%),
-        linear-gradient(to bottom, #213471, #1A2A5C);
+        linear-gradient(to bottom, var(--canvas-from), var(--canvas-to));
     background-size: 100% 4px, 100% 100%, 100% 100%;
     background-repeat: repeat, no-repeat, no-repeat;
     background-attachment: fixed;

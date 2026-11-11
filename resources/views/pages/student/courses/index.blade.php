@@ -61,7 +61,7 @@
             <input type="text"
                    placeholder="Search courses..."
                    class="rounded-lg bg-white border border-[#C8D3E0] pl-9 pr-3 py-2 text-sm text-slate-700
-                          placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[#1B3A5C] focus:bg-white transition-all w-52">
+                          placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all w-52">
         </div>
     </div>
 
@@ -78,17 +78,17 @@
                                   :class="[e.accent.text, e.accent.bg, e.accent.border]"
                                   x-text="e.code"></span>
                             <button @click="toggleStar(e)"
-                                    class="text-xl leading-none transition-all hover:scale-110 text-[#C9A227]"
+                                    class="text-xl leading-none transition-all hover:scale-110 text-[var(--accent)]"
                                     title="Remove from starred">
                                 ★
                             </button>
                         </div>
-                        <h3 class="text-base font-semibold text-slate-900 mb-1 group-hover:text-[#1B3A5C] transition-colors"
+                        <h3 class="text-base font-semibold text-slate-900 mb-1 group-hover:text-[var(--brand)] transition-colors"
                             x-text="e.name"></h3>
                         <p class="text-xs text-slate-400 mb-4" x-text="e.lecturer"></p>
                         <div class="pt-3 border-t border-[#E8EEF4]">
                             <a :href="e.url"
-                               class="block text-center text-xs font-medium text-white bg-[#1B3A5C] rounded-lg py-2 hover:bg-[#24507A] transition-colors">
+                               class="block text-center text-xs font-medium text-white bg-[var(--brand)] rounded-lg py-2 hover:bg-[var(--brand-hover)] transition-colors">
                                 Open Course
                             </a>
                         </div>
@@ -124,7 +124,7 @@
                             <div class="col-span-1">
                                 <button @click="toggleStar(e)"
                                         class="text-xl leading-none transition-all hover:scale-110"
-                                        :class="e.starred ? 'text-[#C9A227]' : 'text-slate-300 hover:text-[#C9A227]'"
+                                        :class="e.starred ? 'text-[var(--accent)]' : 'text-slate-300 hover:text-[var(--accent)]'"
                                         :title="e.starred ? 'Remove from starred' : 'Add to starred'">
                                     <span x-text="e.starred ? '★' : '☆'"></span>
                                 </button>
@@ -133,13 +133,13 @@
                             {{-- COURSE NAME --}}
                             <div class="col-span-4">
                                 <a :href="e.url"
-                                   class="font-medium text-slate-900 hover:text-[#1B3A5C] transition-colors"
+                                   class="font-medium text-slate-900 hover:text-[var(--brand)] transition-colors"
                                    x-text="e.name"></a>
                             </div>
 
                             {{-- CODE --}}
                             <div class="col-span-2">
-                                <span class="text-xs font-medium text-[#1B3A5C] bg-[#E8EEF4] border border-[#C8D3E0] rounded-full px-2.5 py-0.5"
+                                <span class="text-xs font-medium text-[var(--brand)] bg-[#E8EEF4] border border-[#C8D3E0] rounded-full px-2.5 py-0.5"
                                       x-text="e.code"></span>
                             </div>
 

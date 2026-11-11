@@ -74,7 +74,7 @@
          x-transition:leave-start="opacity-100"
          x-transition:leave-end="opacity-0"
          @click="closeEdit()"
-         class="fixed inset-0 bg-[#0F1B2D] bg-opacity-60 z-40">
+         class="fixed inset-0 bg-black/60 z-40">
     </div>
 
     <div x-show="editOpen" x-cloak style="display:none"
@@ -114,7 +114,7 @@
                     <label class="block text-xs font-medium text-slate-600 mb-1.5">Course Name</label>
                     <input type="text" name="name" x-model="editCourseName" required
                            class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-900
-                                  outline-none focus:ring-2 focus:ring-[#1B3A5C] focus:bg-white transition-all">
+                                  outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all">
                 </div>
 
                 <div>
@@ -122,7 +122,7 @@
                     <textarea name="description" x-model="editCourseDescription" rows="3"
                               placeholder="Brief description of this course..."
                               class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-900
-                                     placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[#1B3A5C] focus:bg-white transition-all resize-none"></textarea>
+                                     placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all resize-none"></textarea>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -130,13 +130,13 @@
                         <label class="block text-xs font-medium text-slate-600 mb-1.5">Start Date</label>
                         <input type="date" name="start_date" x-model="editCourseStart" required
                                class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-700
-                                      outline-none focus:ring-2 focus:ring-[#1B3A5C] focus:bg-white transition-all">
+                                      outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all">
                     </div>
                     <div>
                         <label class="block text-xs font-medium text-slate-600 mb-1.5">End Date</label>
                         <input type="date" name="end_date" x-model="editCourseEnd" required
                                class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-700
-                                      outline-none focus:ring-2 focus:ring-[#1B3A5C] focus:bg-white transition-all">
+                                      outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all">
                     </div>
                 </div>
 
@@ -147,8 +147,8 @@
                         Cancel
                     </button>
                     <button type="submit"
-                            class="flex-1 rounded-lg bg-[#1B3A5C] text-white text-sm font-medium py-2.5
-                                   hover:bg-[#24507A] transition-colors">
+                            class="flex-1 rounded-lg bg-[var(--brand)] text-white text-sm font-medium py-2.5
+                                   hover:bg-[var(--brand-hover)] transition-colors">
                         Save Changes
                     </button>
                 </div>
@@ -169,7 +169,7 @@
          x-transition:leave-start="opacity-100"
          x-transition:leave-end="opacity-0"
          @click="closeAssign()"
-         class="fixed inset-0 bg-[#0F1B2D] bg-opacity-60 z-40">
+         class="fixed inset-0 bg-black/60 z-40">
     </div>
 
     <div x-show="assignOpen" x-cloak style="display:none"
@@ -204,10 +204,10 @@
             <div class="px-6 pt-4 flex items-center gap-2">
                 <div class="flex items-center gap-2 flex-1">
                     <div class="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold flex-shrink-0"
-                         :class="assignStep >= 1 ? 'bg-[#1B3A5C] text-white' : 'bg-[#E8EEF4] text-slate-400'">1</div>
-                    <div class="flex-1 h-px" :class="assignStep >= 2 ? 'bg-[#1B3A5C]' : 'bg-[#E8EEF4]'"></div>
+                         :class="assignStep >= 1 ? 'bg-[var(--brand)] text-white' : 'bg-[#E8EEF4] text-slate-400'">1</div>
+                    <div class="flex-1 h-px" :class="assignStep >= 2 ? 'bg-[var(--brand)]' : 'bg-[#E8EEF4]'"></div>
                     <div class="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold flex-shrink-0"
-                         :class="assignStep >= 2 ? 'bg-[#1B3A5C] text-white' : 'bg-[#E8EEF4] text-slate-400'">2</div>
+                         :class="assignStep >= 2 ? 'bg-[var(--brand)] text-white' : 'bg-[#E8EEF4] text-slate-400'">2</div>
                 </div>
             </div>
 
@@ -217,17 +217,17 @@
                 <template x-for="course in courses" :key="course.id">
                     <button @click="selectCourse(course)"
                             class="w-full flex items-center gap-4 rounded-xl border border-[#C8D3E0] px-4 py-3.5
-                                   hover:border-[#1B3A5C] hover:bg-[#E8EEF4] transition-all text-left group">
+                                   hover:border-[var(--brand)] hover:bg-[#E8EEF4] transition-all text-left group">
                         <div class="w-9 h-9 rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] flex items-center justify-center flex-shrink-0
-                                    group-hover:bg-[#1B3A5C] group-hover:border-[#1B3A5C] transition-colors">
-                            <span class="text-xs font-bold text-[#1B3A5C] group-hover:text-white transition-colors"
+                                    group-hover:bg-[var(--brand)] group-hover:border-[var(--brand)] transition-colors">
+                            <span class="text-xs font-bold text-[var(--brand)] group-hover:text-white transition-colors"
                                   x-text="course.code.substring(0, 2)"></span>
                         </div>
                         <div>
                             <p class="text-sm font-medium text-slate-900" x-text="course.name"></p>
                             <p class="text-xs text-slate-400 mt-0.5" x-text="course.code"></p>
                         </div>
-                        <svg class="w-4 h-4 text-slate-300 group-hover:text-[#1B3A5C] transition-colors ml-auto flex-shrink-0"
+                        <svg class="w-4 h-4 text-slate-300 group-hover:text-[var(--brand)] transition-colors ml-auto flex-shrink-0"
                              fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                         </svg>
@@ -246,28 +246,28 @@
                         <label class="block text-xs font-medium text-slate-600 mb-1.5">Assignment Title</label>
                         <input type="text" name="title" required placeholder="e.g. Lab Report 1"
                                class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-900
-                                      placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[#1B3A5C] focus:bg-white transition-all">
+                                      placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all">
                     </div>
 
                     <div>
                         <label class="block text-xs font-medium text-slate-600 mb-1.5">Description <span class="text-slate-400 font-normal">(optional)</span></label>
                         <textarea name="description" rows="3" placeholder="Describe what students need to do..."
                                   class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-900
-                                         placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[#1B3A5C] focus:bg-white transition-all resize-none"></textarea>
+                                         placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all resize-none"></textarea>
                     </div>
 
                     <div>
                         <label class="block text-xs font-medium text-slate-600 mb-1.5">Due Date & Time</label>
                         <input type="datetime-local" name="due_date" required
                                class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-700
-                                      outline-none focus:ring-2 focus:ring-[#1B3A5C] focus:bg-white transition-all">
+                                      outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all">
                     </div>
 
                     <div>
                         <label class="block text-xs font-medium text-slate-600 mb-1.5">Attachment <span class="text-slate-400 font-normal">(optional — PDF, DOCX, PPTX)</span></label>
                         <input type="file" name="file" accept=".pdf,.docx,.pptx"
                                class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-600
-                                      outline-none focus:ring-2 focus:ring-[#1B3A5C] transition-all">
+                                      outline-none focus:ring-2 focus:ring-[var(--brand)] transition-all">
                     </div>
 
                     <div class="flex gap-3 pt-2">
@@ -277,8 +277,8 @@
                             ← Back
                         </button>
                         <button type="submit"
-                                class="flex-1 rounded-lg bg-[#1B3A5C] text-white text-sm font-medium py-2.5
-                                       hover:bg-[#24507A] transition-colors">
+                                class="flex-1 rounded-lg bg-[var(--brand)] text-white text-sm font-medium py-2.5
+                                       hover:bg-[var(--brand-hover)] transition-colors">
                             Create Assignment
                         </button>
                     </div>
@@ -301,7 +301,7 @@
                 <p class="text-xs text-slate-300 mt-0.5">{{ $courses->count() }} course{{ $courses->count() === 1 ? '' : 's' }} this semester</p>
             </div>
             <button @click="openAssign()"
-                    class="rounded-lg bg-[#C9A227] text-[#0F1B2D] text-sm font-semibold px-4 py-2 hover:bg-[#D9B437] transition-colors">
+                    class="rounded-lg bg-[var(--accent)] text-[var(--ink)] text-sm font-semibold px-4 py-2 hover:bg-[var(--accent-hover)] transition-colors">
                 + New Assignment
             </button>
         </div>
@@ -333,7 +333,7 @@
                             </span>
                         </div>
 
-                        <h3 class="text-base font-semibold text-slate-900 mb-1 group-hover:text-[#1B3A5C] transition-colors">
+                        <h3 class="text-base font-semibold text-slate-900 mb-1 group-hover:text-[var(--brand)] transition-colors">
                             {{ $course->name }}
                         </h3>
                         <p class="text-xs text-slate-400 mb-4">
@@ -360,7 +360,7 @@
 
                         <div class="flex gap-2">
                             <a href="/lecturer/courses/{{ $course->id }}"
-                               class="flex-1 text-center text-xs font-medium text-white bg-[#1B3A5C] rounded-lg py-2 hover:bg-[#24507A] transition-colors">
+                               class="flex-1 text-center text-xs font-medium text-white bg-[var(--brand)] rounded-lg py-2 hover:bg-[var(--brand-hover)] transition-colors">
                                 Open Course
                             </a>
                             <button
@@ -391,7 +391,7 @@
                     <p class="text-xs text-slate-400 mt-0.5">Across all your courses</p>
                 </div>
                 <button @click="openAssign()"
-                        class="rounded-lg bg-[#1B3A5C] text-white text-sm font-medium px-4 py-2 hover:bg-[#24507A] transition-colors">
+                        class="rounded-lg bg-[var(--brand)] text-white text-sm font-medium px-4 py-2 hover:bg-[var(--brand-hover)] transition-colors">
                     + New Assignment
                 </button>
             </div>
@@ -448,7 +448,7 @@
 
                         <div class="col-span-2 flex justify-end gap-2">
                             <a href="/lecturer/courses/{{ $assignment->course_id }}?section=grades"
-                               class="text-xs font-medium text-white bg-[#1B3A5C] rounded-lg px-3 py-1.5 hover:bg-[#24507A] transition-colors
+                               class="text-xs font-medium text-white bg-[var(--brand)] rounded-lg px-3 py-1.5 hover:bg-[var(--brand-hover)] transition-colors
                                {{ $isPast && !$isToday ? 'opacity-50' : '' }}">
                                 Grade
                             </a>

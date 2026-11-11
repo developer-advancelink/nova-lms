@@ -40,6 +40,21 @@ $profiles = [
         // Only ever a placeholder in the sign-in field.
         'email_domain' => 'mindef.gov.bn',
 
+
+        // Navy and gold, which is this deployment's own identity. Emitted as
+        // CSS custom properties by partials/theme.blade.php, so a palette is
+        // a property of the institution rather than something compiled into
+        // the stylesheet.
+        'theme' => [
+            'brand' => '#1B3A5C',
+            'brand_hover' => '#24507A',
+            'accent' => '#C9A227',
+            'accent_hover' => '#D9B437',
+            'ink' => '#0F1B2D',
+            'canvas' => '#1E2F66',
+            'canvas_from' => '#213471',
+            'canvas_to' => '#1A2A5C',
+        ],
         'departments' => [
             ['code' => 'SPT', 'name' => 'Sekolah Pertukangan Tentera (SPT)', 'accent' => 'sky'],
             ['code' => 'PE',  'name' => 'Pusat Evolusi (PE)',                'accent' => 'emerald'],
@@ -69,6 +84,21 @@ $profiles = [
         ],
 
         'email_domain' => 'institution.edu',
+
+
+        // Teal and amber. Calm and institutional without reading as
+        // governmental, and distinct from the indigo most education
+        // platforms land on.
+        'theme' => [
+            'brand' => '#0F766E',
+            'brand_hover' => '#115E59',
+            'accent' => '#D97706',
+            'accent_hover' => '#F59E0B',
+            'ink' => '#0B2E2B',
+            'canvas' => '#10403B',
+            'canvas_from' => '#13514A',
+            'canvas_to' => '#0D332F',
+        ],
 
         // Four, deliberately. Two could be mistaken for a limit; four shows
         // an institution that the set of departments is its own to define.

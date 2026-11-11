@@ -46,8 +46,8 @@
             <div x-data="{ open: false }" class="relative">
                 <button
                     @click="open = !open"
-                    class="rounded-lg bg-[#1B3A5C] text-white px-3 sm:px-4 py-2 text-sm font-medium
-                           whitespace-nowrap hover:bg-[#24507A] transition-colors">
+                    class="rounded-lg bg-[var(--brand)] text-white px-3 sm:px-4 py-2 text-sm font-medium
+                           whitespace-nowrap hover:bg-[var(--brand-hover)] transition-colors">
                     <span class="sm:hidden">+</span>
                     <span class="hidden sm:inline">+ Quick actions</span>
                 </button>

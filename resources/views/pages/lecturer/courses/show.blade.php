@@ -22,7 +22,7 @@
     <div class="w-full lg:w-52 flex-shrink-0 space-y-3">
 
         {{-- COURSE IDENTITY CARD --}}
-        <div class="rounded-2xl bg-[#1B3A5C] p-4 text-white">
+        <div class="rounded-2xl bg-[var(--brand)] p-4 text-white">
             <p class="text-[10px] font-semibold uppercase tracking-widest text-[#7C9EC0] mb-1">{{ $course->code }}</p>
             <p class="text-sm font-semibold leading-snug">{{ $course->name }}</p>
             <div class="mt-3 pt-3 border-t border-[#26527A] flex items-center gap-3">
@@ -56,9 +56,9 @@
                    class="flex items-center gap-3 px-4 py-3 text-sm transition-colors
                    {{ !$loop->last ? 'border-b border-[#E8EEF4]' : '' }}
                    {{ $section === $key
-                       ? 'bg-[#E8EEF4] text-[#1B3A5C] font-semibold'
+                       ? 'bg-[#E8EEF4] text-[var(--brand)] font-semibold'
                        : 'text-slate-600 hover:bg-[#E8EEF4] hover:text-slate-900' }}">
-                    <svg class="w-4 h-4 flex-shrink-0 {{ $section === $key ? 'text-[#1B3A5C]' : 'text-slate-400' }}"
+                    <svg class="w-4 h-4 flex-shrink-0 {{ $section === $key ? 'text-[var(--brand)]' : 'text-slate-400' }}"
                          fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         {!! $nav['icon'] !!}
                     </svg>
@@ -82,7 +82,7 @@
                 <div class="px-6 py-4 border-b border-[#E8EEF4] flex items-center justify-between">
                     <h3 class="text-base font-semibold text-slate-900">Recent Announcements</h3>
                     <a href="?section=announcements"
-                       class="text-xs font-medium text-[#1B3A5C] hover:underline">View all</a>
+                       class="text-xs font-medium text-[var(--brand)] hover:underline">View all</a>
                 </div>
                 <div class="p-6 space-y-3">
                     @forelse($course->announcements->take(2) as $announcement)
@@ -101,7 +101,7 @@
                 <div class="px-6 py-4 border-b border-[#E8EEF4] flex items-center justify-between">
                     <h3 class="text-base font-semibold text-slate-900">Assignments</h3>
                     <a href="?section=assignments"
-                       class="text-xs font-medium text-[#1B3A5C] hover:underline">View all</a>
+                       class="text-xs font-medium text-[var(--brand)] hover:underline">View all</a>
                 </div>
                 <div class="divide-y divide-[#E8EEF4]">
                     @forelse($course->assignments->take(3) as $assignment)
@@ -140,13 +140,13 @@
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
                             <input type="text" name="week" placeholder="Week (e.g. Week 1)"
                                    class="rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-900
-                                          placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[#1B3A5C] focus:bg-white transition-all">
+                                          placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all">
                             <input type="text" name="title" placeholder="Title (e.g. Notes)" required
                                    class="rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-900
-                                          placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[#1B3A5C] focus:bg-white transition-all">
+                                          placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all">
                             <select name="type"
                                     class="rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-700
-                                           outline-none focus:ring-2 focus:ring-[#1B3A5C] focus:bg-white transition-all">
+                                           outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all">
                                 <option value="notes">Notes</option>
                                 <option value="tutorial">Tutorial</option>
                                 <option value="slides">Slides</option>
@@ -170,7 +170,7 @@
                 @forelse($outline as $week => $types)
                     <div class="border-b border-[#C8D3E0] last:border-b-0">
 
-                        <div class="px-6 py-3 bg-[#1B3A5C] flex items-center justify-between">
+                        <div class="px-6 py-3 bg-[var(--brand)] flex items-center justify-between">
                             <h4 class="text-xs font-semibold text-white uppercase tracking-widest">{{ $week }}</h4>
                             <span class="text-[10px] text-[#A8B3C4]">
                                 {{ collect($types)->flatten(1)->count() }} item{{ collect($types)->flatten(1)->count() === 1 ? '' : 's' }}
@@ -255,26 +255,26 @@
 
                         <input type="text" name="title" placeholder="Assignment title" required
                                class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-900
-                                      placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[#1B3A5C] focus:bg-white transition-all">
+                                      placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all">
 
                         <textarea name="description" rows="2" placeholder="Description (optional)"
                                   class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-900
-                                         placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[#1B3A5C] focus:bg-white transition-all resize-none"></textarea>
+                                         placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all resize-none"></textarea>
 
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
                             <input type="datetime-local" name="due_date" required
                                    class="rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-700
-                                          outline-none focus:ring-2 focus:ring-[#1B3A5C] focus:bg-white transition-all">
+                                          outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all">
 
                             {{-- Places the assignment in the module outline alongside that week's materials. --}}
                             <input type="text" name="week" placeholder="Week (e.g. Week 3)"
                                    class="rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-900
-                                          placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[#1B3A5C] focus:bg-white transition-all">
+                                          placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all">
 
                             {{-- The denominator every score on this assignment is marked against. --}}
                             <input type="number" name="total_marks" min="1" max="1000" placeholder="Total marks (e.g. 50)"
                                    class="rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-900
-                                          placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[#1B3A5C] focus:bg-white transition-all">
+                                          placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all">
                         </div>
 
                         @include('pages.lecturer.courses._dropzone', [
@@ -331,15 +331,15 @@
 
                         <input type="text" name="title" placeholder="Announcement title" required
                                class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-900
-                                      placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[#1B3A5C] focus:bg-white transition-all">
+                                      placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all">
 
                         <textarea name="body" rows="3" placeholder="Write your announcement..." required
                                   class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-900
-                                         placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[#1B3A5C] focus:bg-white transition-all resize-none"></textarea>
+                                         placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all resize-none"></textarea>
 
                         <button type="submit"
-                                class="rounded-lg bg-[#1B3A5C] text-white text-sm font-medium px-4 py-2.5
-                                       hover:bg-[#24507A] transition-colors">
+                                class="rounded-lg bg-[var(--brand)] text-white text-sm font-medium px-4 py-2.5
+                                       hover:bg-[var(--brand-hover)] transition-colors">
                             Post Announcement
                         </button>
                     </form>
@@ -433,7 +433,7 @@
                                            value="{{ $submission?->hasScore() ? rtrim(rtrim(number_format((float) $submission->score, 2, '.', ''), '0'), '.') : '' }}"
                                            placeholder="—"
                                            class="w-16 rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-2 py-1.5 text-xs text-slate-900
-                                                  outline-none focus:ring-2 focus:ring-[#1B3A5C] focus:bg-white transition-all">
+                                                  outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all">
                                     <span class="text-xs text-slate-400">/ {{ $maxMarks }}</span>
                                 </div>
 
@@ -462,12 +462,12 @@
                                     <input type="text" name="feedback" value="{{ $submission->feedback ?? '' }}"
                                            placeholder="Add feedback"
                                            class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-2.5 py-1.5 text-xs text-slate-900
-                                                  outline-none focus:ring-2 focus:ring-[#1B3A5C] focus:bg-white transition-all">
+                                                  outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all">
                                 </div>
 
                                 <div class="col-span-1 text-right">
                                     <button type="submit"
-                                            class="text-xs font-medium text-white bg-[#1B3A5C] rounded-lg px-2.5 py-1.5 hover:bg-[#24507A] transition-colors">
+                                            class="text-xs font-medium text-white bg-[var(--brand)] rounded-lg px-2.5 py-1.5 hover:bg-[var(--brand-hover)] transition-colors">
                                         Save
                                     </button>
                                 </div>
@@ -502,7 +502,7 @@
                     @forelse($course->students as $student)
                         <li class="px-6 py-3 flex justify-between items-center text-sm hover:bg-[#E8EEF4] transition-colors">
                             <div class="flex items-center gap-3">
-                                <div class="w-8 h-8 rounded-lg bg-[#1B3A5C] text-white flex items-center justify-center text-xs font-semibold flex-shrink-0">
+                                <div class="w-8 h-8 rounded-lg bg-[var(--brand)] text-white flex items-center justify-center text-xs font-semibold flex-shrink-0">
                                     {{ strtoupper(substr($student->name, 0, 1)) }}{{ strtoupper(substr(strrchr($student->name, ' '), 1, 1)) }}
                                 </div>
                                 <span class="font-medium text-slate-800">{{ $student->name }}</span>

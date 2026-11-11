@@ -30,7 +30,7 @@
                  below is the no-JS fallback. --}}
             x-on:change="$el.form.requestSubmit()"
             class="rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-1.5 text-xs text-slate-900
-                   outline-none focus:ring-2 focus:ring-[#1B3A5C] focus:bg-white transition-all">
+                   outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all">
         @foreach($options as $value => $label)
             <option value="{{ $value }}" @selected($current === $value)>{{ $label }}</option>
         @endforeach
@@ -38,7 +38,7 @@
 
     <noscript>
         <button type="submit"
-                class="rounded-lg bg-[#1B3A5C] text-white text-xs font-medium px-3 py-1.5 hover:bg-[#24507A] transition-colors">
+                class="rounded-lg bg-[var(--brand)] text-white text-xs font-medium px-3 py-1.5 hover:bg-[var(--brand-hover)] transition-colors">
             Apply
         </button>
     </noscript>

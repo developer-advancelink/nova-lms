@@ -11,6 +11,8 @@
     <title>@yield('title', 'NOVA')</title>
     @vite('resources/css/app.css')
 
+    @include('partials.theme')
+
     {{-- Hide body until styles are ready --}}
     <style>
         body { visibility: hidden; }
@@ -19,7 +21,7 @@
             visibility: visible;
             position: fixed;
             inset: 0;
-            background: #0F1B2D;
+            background: var(--ink);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -60,7 +62,7 @@
             width: 6px;
             height: 6px;
             border-radius: 50%;
-            background: #C9A227;
+            background: var(--accent);
             animation: nova-pulse 1.2s ease-in-out infinite;
         }
 

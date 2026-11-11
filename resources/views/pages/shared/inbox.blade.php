@@ -90,7 +90,7 @@
         <div class="flex items-center justify-between gap-2 px-4 py-4 border-b border-[#C8D3E0]">
             <span class="text-sm font-semibold text-slate-900" x-text="showArchived ? 'Archived' : 'Chats'"></span>
             <button type="button" @click="openNew()"
-                    class="rounded-lg bg-[#1B3A5C] text-white text-xs font-medium px-3 py-1.5 hover:bg-[#24507A] transition-colors">
+                    class="rounded-lg bg-[var(--brand)] text-white text-xs font-medium px-3 py-1.5 hover:bg-[var(--brand-hover)] transition-colors">
                 + New
             </button>
         </div>
@@ -100,12 +100,12 @@
              not cluttered by an empty one. --}}
         <div class="flex border-b border-[#C8D3E0] text-xs" x-show="archivedCount > 0 || showArchived">
             <button type="button" @click="showArchived = false"
-                    :class="!showArchived ? 'font-medium text-[#1B3A5C] bg-[#E8EEF4]' : 'text-slate-500 hover:bg-[#E8EEF4]'"
+                    :class="!showArchived ? 'font-medium text-[var(--brand)] bg-[#E8EEF4]' : 'text-slate-500 hover:bg-[#E8EEF4]'"
                     class="flex-1 py-2.5 border-r border-[#C8D3E0] transition-colors">
                 Chats
             </button>
             <button type="button" @click="showArchived = true"
-                    :class="showArchived ? 'font-medium text-[#1B3A5C] bg-[#E8EEF4]' : 'text-slate-500 hover:bg-[#E8EEF4]'"
+                    :class="showArchived ? 'font-medium text-[var(--brand)] bg-[#E8EEF4]' : 'text-slate-500 hover:bg-[#E8EEF4]'"
                     class="flex-1 py-2.5 transition-colors">
                 Archived
                 <span x-show="archivedCount" x-text="archivedCount"
@@ -121,7 +121,7 @@
                 </svg>
                 <input type="search" x-model="search" placeholder="Search chats..."
                        class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] pl-9 pr-3 py-2 text-xs text-slate-900
-                              placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[#1B3A5C] focus:bg-white transition-all">
+                              placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all">
             </div>
         </div>
 
@@ -131,7 +131,7 @@
                 <li class="px-4 py-10 text-sm text-slate-400 text-center">
                     <span x-show="search">No chats match "<span x-text="search"></span>".</span>
                     <span x-show="!search && showArchived">Nothing archived.</span>
-                    <span x-show="!search && !showArchived">No chats yet. Start one with <span class="font-medium text-[#1B3A5C]">+ New</span>.</span>
+                    <span x-show="!search && !showArchived">No chats yet. Start one with <span class="font-medium text-[var(--brand)]">+ New</span>.</span>
                 </li>
             </template>
 
@@ -144,7 +144,7 @@
                     <a :href="'?c=' + c.id" class="flex items-center gap-3 pl-4 pr-1 py-3 min-w-0 flex-1">
 
                         <div class="w-10 h-10 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0"
-                             :class="c.isGroup ? 'bg-[#1B3A5C] text-white' : 'bg-[#C9A227] text-[#0F1B2D]'">
+                             :class="c.isGroup ? 'bg-[var(--brand)] text-white' : 'bg-[var(--accent)] text-[var(--ink)]'">
                             <template x-if="c.isGroup">
                                 <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -158,7 +158,7 @@
                             <div class="flex justify-between items-baseline gap-2">
                                 <span class="text-sm truncate flex items-center gap-1 min-w-0"
                                       :class="c.unread ? 'font-semibold text-slate-900' : 'font-medium text-slate-700'">
-                                    <svg x-show="c.isPinned" class="w-3 h-3 flex-shrink-0 text-[#C9A227]" fill="currentColor" viewBox="0 0 20 20">
+                                    <svg x-show="c.isPinned" class="w-3 h-3 flex-shrink-0 text-[var(--accent)]" fill="currentColor" viewBox="0 0 20 20">
                                         <path d="M9.5 1.5a1 1 0 011 0l.5.3 3.2 3.2.3.5a1 1 0 010 1l-2.4 2.4 1.6 4.8a1 1 0 01-1.6 1.1L9 12.2l-3.5 3.5a1 1 0 01-1.4-1.4L7.6 10.8 4.2 8.4a1 1 0 01.1-1.7l4.8-1.6L9.5 1.5z" />
                                     </svg>
                                     <span class="truncate" x-text="c.title"></span>
@@ -177,10 +177,10 @@
                                 <span x-show="c.unread"
                                       x-text="c.unread"
                                       class="flex-shrink-0 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1
-                                             rounded-full bg-[#1B3A5C] text-white text-[10px] font-bold"></span>
+                                             rounded-full bg-[var(--brand)] text-white text-[10px] font-bold"></span>
                             </div>
                             <span x-show="c.course" x-text="c.course"
-                                  class="inline-block mt-1 text-[10px] font-medium text-[#1B3A5C] bg-[#E8EEF4] border border-[#C8D3E0] rounded-full px-2 py-0.5"></span>
+                                  class="inline-block mt-1 text-[10px] font-medium text-[var(--brand)] bg-[#E8EEF4] border border-[#C8D3E0] rounded-full px-2 py-0.5"></span>
                         </div>
                     </a>
 
@@ -190,9 +190,9 @@
                         <button type="button" @click="open = !open"
                                 :aria-expanded="open"
                                 :aria-label="'Options for ' + c.title"
-                                class="rounded-lg p-1.5 text-slate-400 hover:bg-white hover:text-[#1B3A5C] transition-all
+                                class="rounded-lg p-1.5 text-slate-400 hover:bg-white hover:text-[var(--brand)] transition-all
                                        opacity-0 group-hover/row:opacity-100 focus:opacity-100"
-                                :class="open ? 'opacity-100 bg-white text-[#1B3A5C]' : ''">
+                                :class="open ? 'opacity-100 bg-white text-[var(--brand)]' : ''">
                             <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                                 <path d="M6 10a2 2 0 11-4 0 2 2 0 014 0zM12 10a2 2 0 11-4 0 2 2 0 014 0zM18 10a2 2 0 11-4 0 2 2 0 014 0z" />
                             </svg>
@@ -275,13 +275,13 @@
 
                 {{-- DROP OVERLAY --}}
                 <div x-show="dragging" x-cloak style="display:none"
-                     class="absolute inset-0 z-20 m-3 rounded-2xl border-2 border-dashed border-[#1B3A5C]
+                     class="absolute inset-0 z-20 m-3 rounded-2xl border-2 border-dashed border-[var(--brand)]
                             bg-[#E8EEF4]/95 flex flex-col items-center justify-center gap-2 pointer-events-none">
-                    <svg class="w-8 h-8 text-[#1B3A5C]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg class="w-8 h-8 text-[var(--brand)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                               d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
                     </svg>
-                    <p class="text-sm font-semibold text-[#1B3A5C]">Drop to attach</p>
+                    <p class="text-sm font-semibold text-[var(--brand)]">Drop to attach</p>
                     <p class="text-xs text-slate-500">Documents and images · up to 10 MB</p>
                 </div>
 
@@ -295,7 +295,7 @@
                     </a>
 
                     <div class="w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0
-                        {{ $active->is_group ? 'bg-[#1B3A5C] text-white' : 'bg-[#C9A227] text-[#0F1B2D]' }}">
+                        {{ $active->is_group ? 'bg-[var(--brand)] text-white' : 'bg-[var(--accent)] text-[var(--ink)]' }}">
                         @if($active->is_group)
                             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -315,7 +315,7 @@
                     </div>
 
                     @if($active->is_group)
-                        <span class="hidden sm:inline-flex text-[11px] font-medium text-[#1B3A5C] bg-[#E8EEF4] border border-[#C8D3E0] rounded-full px-2.5 py-0.5 flex-shrink-0">
+                        <span class="hidden sm:inline-flex text-[11px] font-medium text-[var(--brand)] bg-[#E8EEF4] border border-[#C8D3E0] rounded-full px-2.5 py-0.5 flex-shrink-0">
                             {{ $active->participants->count() }} members
                         </span>
                     @endif
@@ -347,7 +347,7 @@
                                 {{-- Avatar only on the first of a run, like a messaging app --}}
                                 <div class="w-7 flex-shrink-0 self-end" x-show="!m.isOwn">
                                     <div x-show="i === 0 || messages[i - 1].senderId !== m.senderId || messages[i - 1].day !== m.day"
-                                         class="w-7 h-7 rounded-full bg-[#C9A227] text-[#0F1B2D] flex items-center justify-center text-[10px] font-bold"
+                                         class="w-7 h-7 rounded-full bg-[var(--accent)] text-[var(--ink)] flex items-center justify-center text-[10px] font-bold"
                                          x-text="m.senderInitials"></div>
                                 </div>
 
@@ -356,13 +356,13 @@
                                     {{-- Sender name: groups only, first of a run --}}
                                     <p x-show="!m.isOwn && {{ $active->is_group ? 'true' : 'false' }}
                                                && (i === 0 || messages[i - 1].senderId !== m.senderId || messages[i - 1].day !== m.day)"
-                                       class="text-[11px] font-semibold text-[#1B3A5C] mb-0.5 px-1" x-text="m.senderName"></p>
+                                       class="text-[11px] font-semibold text-[var(--brand)] mb-0.5 px-1" x-text="m.senderName"></p>
 
                                     {{-- BUBBLE --}}
                                     <div x-show="editingId !== m.id"
                                          class="rounded-2xl px-3 py-2 text-sm leading-relaxed shadow-sm break-words"
                                          :class="m.isOwn
-                                            ? 'bg-[#1B3A5C] text-white rounded-br-sm'
+                                            ? 'bg-[var(--brand)] text-white rounded-br-sm'
                                             : 'bg-white text-slate-800 rounded-bl-sm'">
 
                                         {{-- IMAGE ATTACHMENT --}}
@@ -400,15 +400,15 @@
                                     {{-- EDIT --}}
                                     <div x-show="editingId === m.id" x-cloak style="display:none">
                                         <textarea x-model="editBody" rows="2"
-                                                  class="w-full rounded-xl bg-white border border-[#1B3A5C] px-3 py-2 text-sm text-slate-900
-                                                         outline-none focus:ring-2 focus:ring-[#1B3A5C] resize-none"></textarea>
+                                                  class="w-full rounded-xl bg-white border border-[var(--brand)] px-3 py-2 text-sm text-slate-900
+                                                         outline-none focus:ring-2 focus:ring-[var(--brand)] resize-none"></textarea>
                                         <div class="flex justify-end gap-2 mt-1.5">
                                             <button type="button" @click="cancelEdit()"
                                                     class="text-xs font-medium text-slate-500 border border-[#C8D3E0] bg-white rounded-lg px-3 py-1 hover:bg-[#E8EEF4] transition-colors">
                                                 Cancel
                                             </button>
                                             <button type="button" @click="saveEdit(m)"
-                                                    class="text-xs font-medium text-white bg-[#1B3A5C] rounded-lg px-3 py-1 hover:bg-[#24507A] transition-colors">
+                                                    class="text-xs font-medium text-white bg-[var(--brand)] rounded-lg px-3 py-1 hover:bg-[var(--brand-hover)] transition-colors">
                                                 Save
                                             </button>
                                         </div>
@@ -418,7 +418,7 @@
                                     <div x-show="m.isOwn && editingId !== m.id && deletingId !== m.id"
                                          class="flex justify-end gap-1 mt-0.5 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
                                         <button type="button" x-show="m.body" @click="startEdit(m)"
-                                                class="text-[10px] font-medium text-slate-400 hover:text-[#1B3A5C] px-1.5 py-0.5 rounded hover:bg-white transition-colors">
+                                                class="text-[10px] font-medium text-slate-400 hover:text-[var(--brand)] px-1.5 py-0.5 rounded hover:bg-white transition-colors">
                                             Edit
                                         </button>
                                         <button type="button" @click="deletingId = m.id; editingId = null"
@@ -459,7 +459,7 @@
                     {{-- ATTACHED FILE CHIP --}}
                     <div x-show="fileName" x-cloak style="display:none"
                          class="mb-2 inline-flex items-center gap-2 rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-1.5 max-w-full">
-                        <svg class="w-4 h-4 text-[#1B3A5C] flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg class="w-4 h-4 text-[var(--brand)] flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                   d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
                         </svg>
@@ -476,7 +476,7 @@
                                @change="pickFile($event.target.files)">
 
                         <button type="button" @click="$refs.file.click()" title="Attach a file"
-                                class="rounded-full p-2.5 text-slate-500 hover:bg-[#E8EEF4] hover:text-[#1B3A5C] transition-colors flex-shrink-0">
+                                class="rounded-full p-2.5 text-slate-500 hover:bg-[#E8EEF4] hover:text-[var(--brand)] transition-colors flex-shrink-0">
                             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                       d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
@@ -491,14 +491,14 @@
                                   @input="autoGrow()"
                                   placeholder="Type a message..."
                                   class="flex-1 min-w-0 rounded-2xl bg-[#E8EEF4] border border-[#C8D3E0] px-4 py-2.5 text-sm text-slate-900
-                                         placeholder:text-slate-400 resize-none outline-none focus:ring-2 focus:ring-[#1B3A5C]
+                                         placeholder:text-slate-400 resize-none outline-none focus:ring-2 focus:ring-[var(--brand)]
                                          focus:bg-white transition-all max-h-32"></textarea>
 
                         <button type="button" @click="send()"
                                 :disabled="sending || (!draft.trim() && !fileName)"
                                 :class="(sending || (!draft.trim() && !fileName))
                                     ? 'bg-slate-300 cursor-not-allowed'
-                                    : 'bg-[#1B3A5C] hover:bg-[#24507A]'"
+                                    : 'bg-[var(--brand)] hover:bg-[var(--brand-hover)]'"
                                 class="rounded-full p-2.5 text-white transition-colors flex-shrink-0">
                             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
@@ -515,14 +515,14 @@
             {{-- EMPTY STATE --}}
             <div class="flex-1 flex flex-col items-center justify-center gap-3 px-6 text-center">
                 <div class="w-14 h-14 rounded-2xl bg-[#E8EEF4] border border-[#C8D3E0] flex items-center justify-center">
-                    <svg class="w-7 h-7 text-[#1B3A5C]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg class="w-7 h-7 text-[var(--brand)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                               d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
                     </svg>
                 </div>
                 <p class="text-sm font-medium text-slate-600">Pick a chat to start reading</p>
                 <p class="text-xs text-slate-400">
-                    or <button type="button" @click="openNew()" class="text-[#1B3A5C] font-medium hover:underline">start a new one</button>
+                    or <button type="button" @click="openNew()" class="text-[var(--brand)] font-medium hover:underline">start a new one</button>
                 </p>
             </div>
 
@@ -617,12 +617,12 @@
                 <div class="px-6 pt-4 flex-shrink-0">
                     <div class="flex rounded-lg border border-[#C8D3E0] overflow-hidden text-xs">
                         <button type="button" @click="setType('direct')"
-                                :class="newType === 'direct' ? 'bg-[#1B3A5C] text-white font-medium' : 'text-slate-600 hover:bg-[#E8EEF4]'"
+                                :class="newType === 'direct' ? 'bg-[var(--brand)] text-white font-medium' : 'text-slate-600 hover:bg-[#E8EEF4]'"
                                 class="flex-1 py-2 border-r border-[#C8D3E0] transition-colors">
                             Direct message
                         </button>
                         <button type="button" @click="setType('group')"
-                                :class="newType === 'group' ? 'bg-[#1B3A5C] text-white font-medium' : 'text-slate-600 hover:bg-[#E8EEF4]'"
+                                :class="newType === 'group' ? 'bg-[var(--brand)] text-white font-medium' : 'text-slate-600 hover:bg-[#E8EEF4]'"
                                 class="flex-1 py-2 transition-colors">
                             Group chat
                         </button>
@@ -645,7 +645,7 @@
                         <input type="text" name="name" x-model="newName" maxlength="80"
                                placeholder="e.g. CS101 Study Group"
                                class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2 text-sm text-slate-900
-                                      placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[#1B3A5C] focus:bg-white transition-all">
+                                      placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all">
                     </div>
 
                     {{-- MODULE TAG --}}
@@ -653,7 +653,7 @@
                         <label class="block text-xs font-semibold text-slate-500 uppercase tracking-widest mb-1.5">Module (optional)</label>
                         <select name="course_id"
                                 class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2 text-sm text-slate-600
-                                       outline-none focus:ring-2 focus:ring-[#1B3A5C] focus:bg-white transition-all">
+                                       outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all">
                             <option value="">No module</option>
                             @foreach($inboxCourses ?? [] as $course)
                                 <option value="{{ $course->id }}">{{ $course->code }} — {{ $course->name }}</option>
@@ -670,7 +670,7 @@
 
                         <input type="search" x-model="recipientSearch" placeholder="Search people..."
                                class="w-full mb-2 rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2 text-sm text-slate-900
-                                      placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[#1B3A5C] focus:bg-white transition-all">
+                                      placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all">
 
                         {{-- One field either way; the name changes with the mode --}}
                         <template x-for="id in picked" :key="'f' + id">
@@ -691,13 +691,13 @@
                                     <button type="button" @click="togglePick(r.id)"
                                             class="w-full flex items-center gap-3 px-3 py-2.5 text-left transition-colors"
                                             :class="picked.includes(r.id) ? 'bg-[#E8EEF4]' : 'hover:bg-[#F2F5F9]'">
-                                        <div class="w-8 h-8 rounded-full bg-[#C9A227] text-[#0F1B2D] flex items-center justify-center text-[10px] font-bold flex-shrink-0"
+                                        <div class="w-8 h-8 rounded-full bg-[var(--accent)] text-[var(--ink)] flex items-center justify-center text-[10px] font-bold flex-shrink-0"
                                              x-text="r.initials"></div>
                                         <div class="min-w-0 flex-1">
                                             <p class="text-sm font-medium text-slate-900 truncate" x-text="r.name"></p>
                                             <p class="text-xs text-slate-400" x-text="r.role"></p>
                                         </div>
-                                        <svg x-show="picked.includes(r.id)" class="w-5 h-5 text-[#1B3A5C] flex-shrink-0"
+                                        <svg x-show="picked.includes(r.id)" class="w-5 h-5 text-[var(--brand)] flex-shrink-0"
                                              fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                                         </svg>
@@ -716,7 +716,7 @@
                         Cancel
                     </button>
                     <button type="submit" :disabled="!canStart"
-                            :class="canStart ? 'bg-[#1B3A5C] hover:bg-[#24507A]' : 'bg-slate-300 cursor-not-allowed'"
+                            :class="canStart ? 'bg-[var(--brand)] hover:bg-[var(--brand-hover)]' : 'bg-slate-300 cursor-not-allowed'"
                             class="rounded-lg text-white text-sm font-medium px-5 py-2 transition-colors">
                         <span x-show="newType === 'direct'">Start chat</span>
                         <span x-show="newType === 'group'">Create group</span>

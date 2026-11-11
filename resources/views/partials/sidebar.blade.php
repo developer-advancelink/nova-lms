@@ -35,7 +35,7 @@
         : 'text-shell-fg hover:text-white hover:bg-shell-hover';
 
     $navGlyph = fn ($active) => $active
-        ? 'text-[#C9A227]'
+        ? 'text-[var(--accent)]'
         : 'text-shell-dim group-hover:text-shell-fg';
 
     $navGroups = $navGroups ?? [
@@ -70,7 +70,7 @@
         <a href="{{ $basePath ?: '' }}/dashboard" class="flex items-center gap-3 min-w-0 flex-1">
             {{-- A sliver of the brand gold. The wordmark alone gave the one
                  permanent fixture on screen nothing but grey. --}}
-            <span class="w-1 h-8 rounded-full bg-[#C9A227] flex-shrink-0"></span>
+            <span class="w-1 h-8 rounded-full bg-[var(--accent)] flex-shrink-0"></span>
             <span class="min-w-0">
                 <span class="block text-lg font-semibold tracking-[0.15em] text-white leading-none">NOVA</span>
                 <span class="block text-[8px] tracking-[0.18em] uppercase text-shell-fg mt-1 leading-tight">
@@ -194,7 +194,7 @@
         <div class="p-5 space-y-5 text-sm">
 
             <a href="{{ $basePath }}/courses"
-               class="block rounded-lg bg-white border border-[#C8D3E0] px-4 py-3 font-medium text-[#1B3A5C] hover:bg-[#F0F4F8] transition-colors">
+               class="block rounded-lg bg-white border border-[#C8D3E0] px-4 py-3 font-medium text-[var(--brand)] hover:bg-[#F0F4F8] transition-colors">
                 All courses
             </a>
 

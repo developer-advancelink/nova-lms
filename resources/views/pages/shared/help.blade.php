@@ -10,7 +10,7 @@
 <div class="space-y-6">
 
     {{-- HERO SEARCH --}}
-    <div class="rounded-2xl bg-[#1B3A5C] p-8 text-white">
+    <div class="rounded-2xl bg-[var(--brand)] p-8 text-white">
         <h2 class="text-2xl font-semibold mb-1">How can we help you?</h2>
         <p class="text-sm text-[#7C9EC0] mb-6">Search our help articles or browse by topic below.</p>
         <div class="relative max-w-lg">
@@ -20,7 +20,7 @@
             <input type="text"
                    placeholder="Search help articles..."
                    class="w-full rounded-lg bg-[#0F2744] border border-[#26527A] pl-12 pr-4 py-3 text-sm text-white
-                          placeholder:text-[#7C9EC0] outline-none focus:border-[#C9A227] transition-all">
+                          placeholder:text-[#7C9EC0] outline-none focus:border-[var(--accent)] transition-all">
         </div>
     </div>
 
@@ -33,7 +33,7 @@
             <div class="rounded-2xl bg-white border border-[#C8D3E0] overflow-hidden">
                 <div class="px-6 py-4 border-b border-[#E8EEF4] flex items-center gap-3">
                     <div class="w-8 h-8 rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] flex items-center justify-center flex-shrink-0">
-                        <svg class="w-4 h-4 text-[#1B3A5C]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg class="w-4 h-4 text-[var(--brand)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
                         </svg>
                     </div>
@@ -67,7 +67,7 @@
             <div class="rounded-2xl bg-white border border-[#C8D3E0] overflow-hidden">
                 <div class="px-6 py-4 border-b border-[#E8EEF4] flex items-center gap-3">
                     <div class="w-8 h-8 rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] flex items-center justify-center flex-shrink-0">
-                        <svg class="w-4 h-4 text-[#1B3A5C]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg class="w-4 h-4 text-[var(--brand)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
                         </svg>
                     </div>
@@ -128,7 +128,7 @@
             <div class="rounded-2xl bg-white border border-[#C8D3E0] overflow-hidden">
                 <div class="px-6 py-4 border-b border-[#E8EEF4] flex items-center gap-3">
                     <div class="w-8 h-8 rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] flex items-center justify-center flex-shrink-0">
-                        <svg class="w-4 h-4 text-[#1B3A5C]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg class="w-4 h-4 text-[var(--brand)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
                         </svg>
                     </div>
@@ -171,7 +171,7 @@
                 <div class="p-5 space-y-4">
                     <a href="mailto:{{ config('tenant.support.email') }}"
                        class="flex items-center gap-3 rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-4 py-3 hover:bg-[#D8E3EF] transition-colors group">
-                        <div class="w-8 h-8 rounded-md bg-[#1B3A5C] flex items-center justify-center flex-shrink-0">
+                        <div class="w-8 h-8 rounded-md bg-[var(--brand)] flex items-center justify-center flex-shrink-0">
                             <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                             </svg>
@@ -184,7 +184,7 @@
 
                     <a href="tel:{{ config('tenant.support.phone_href') }}"
                        class="flex items-center gap-3 rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-4 py-3 hover:bg-[#D8E3EF] transition-colors group">
-                        <div class="w-8 h-8 rounded-md bg-[#1B3A5C] flex items-center justify-center flex-shrink-0">
+                        <div class="w-8 h-8 rounded-md bg-[var(--brand)] flex items-center justify-center flex-shrink-0">
                             <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
                             </svg>
@@ -196,7 +196,7 @@
                     </a>
 
                     <div class="flex items-center gap-3 rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-4 py-3">
-                        <div class="w-8 h-8 rounded-md bg-[#1B3A5C] flex items-center justify-center flex-shrink-0">
+                        <div class="w-8 h-8 rounded-md bg-[var(--brand)] flex items-center justify-center flex-shrink-0">
                             <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -229,9 +229,9 @@
                     @endphp
                     @foreach($links as [$label, $href])
                         <a href="{{ $href }}"
-                           class="flex items-center justify-between px-4 py-2.5 rounded-lg text-sm text-slate-600 hover:bg-[#E8EEF4] hover:text-[#1B3A5C] transition-colors group">
+                           class="flex items-center justify-between px-4 py-2.5 rounded-lg text-sm text-slate-600 hover:bg-[#E8EEF4] hover:text-[var(--brand)] transition-colors group">
                             <span>{{ $label }}</span>
-                            <svg class="w-3.5 h-3.5 text-slate-300 group-hover:text-[#1B3A5C] transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <svg class="w-3.5 h-3.5 text-slate-300 group-hover:text-[var(--brand)] transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                             </svg>
                         </a>
