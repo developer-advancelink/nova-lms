@@ -31,13 +31,22 @@ export default {
             // The page canvas between the rails is a separate decision and
             // lives in resources/css/app.css (.nova-canvas).
             colors: {
+                // Variables rather than fixed hex, so the rails follow the
+                // institution like the rest of the palette. The class names
+                // are unchanged, so no view moved.
+                //
+                // One consequence worth knowing: an opacity modifier cannot
+                // be applied to a var(), so `bg-shell/50` silently renders
+                // fully opaque. The one place that did this — the mobile nav
+                // backdrop — is bg-black/60 now, which is what a scrim wants
+                // to be anyway.
                 shell: {
-                    DEFAULT: '#111827', // bg-shell          the rails themselves
-                    hover:   '#1F2937', // hover:bg-shell-hover
-                    active:  '#374151', // bg-shell-active   the current nav row
-                    line:    '#1F2937', // border-shell-line dividers
-                    fg:      '#9CA3AF', // text-shell-fg     anything meant to be read (7:1)
-                    dim:     '#6B7280', // text-shell-dim    icons, separators, section labels
+                    DEFAULT: 'var(--shell)',        // the rails themselves
+                    hover:   'var(--shell-hover)',
+                    active:  'var(--shell-active)', // the current nav row
+                    line:    'var(--shell-line)',   // dividers
+                    fg:      'var(--shell-fg)',     // anything meant to be read
+                    dim:     'var(--shell-dim)',    // icons, separators, labels
                 },
             },
         },

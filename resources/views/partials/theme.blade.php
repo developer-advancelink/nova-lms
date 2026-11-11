@@ -32,5 +32,14 @@
         --canvas: {{ $theme['canvas'] }};
         --canvas-from: {{ $theme['canvas_from'] }};
         --canvas-to: {{ $theme['canvas_to'] }};
+
+        /* The sidebar and footer. Read through the `shell` colours in
+           tailwind.config.js, so bg-shell and friends resolve to these. */
+        --shell: {{ $theme['shell'] }};
+        --shell-hover: {{ $theme['shell_hover'] }};
+        --shell-active: {{ $theme['shell_active'] }};
+        --shell-line: {{ $theme['shell_line'] }};
+        --shell-fg: {{ $theme['shell_fg'] }};
+        --shell-dim: {{ $theme['shell_dim'] }};
     }
 </style>

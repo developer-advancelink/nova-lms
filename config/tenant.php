@@ -54,6 +54,16 @@ $profiles = [
             'canvas' => '#1E2F66',
             'canvas_from' => '#213471',
             'canvas_to' => '#1A2A5C',
+
+            // The sidebar and footer. Neutral graphite, which is what this
+            // deployment chose: it sits apart from the navy canvas rather
+            // than blending into it.
+            'shell' => '#111827',
+            'shell_hover' => '#1F2937',
+            'shell_active' => '#374151',
+            'shell_line' => '#1F2937',
+            'shell_fg' => '#9CA3AF',
+            'shell_dim' => '#6B7280',
         ],
         'departments' => [
             ['code' => 'SPT', 'name' => 'Sekolah Pertukangan Tentera (SPT)', 'accent' => 'sky'],
@@ -92,12 +102,26 @@ $profiles = [
         'theme' => [
             'brand' => '#0F766E',
             'brand_hover' => '#115E59',
-            'accent' => '#D97706',
-            'accent_hover' => '#F59E0B',
+            // Coral rather than amber. Amber sits beside teal on the warm
+            // side without ever contrasting with it, so it read as a second
+            // brand colour competing for the same job. Coral is close to
+            // teal's complement, which is what makes a marker look like a
+            // marker.
+            'accent' => '#F4795B',
+            'accent_hover' => '#FF8F74',
             'ink' => '#0B2E2B',
             'canvas' => '#10403B',
             'canvas_from' => '#13514A',
             'canvas_to' => '#0D332F',
+
+            // Rails in the same family as the canvas, a few steps darker, so
+            // they frame it instead of standing apart from it.
+            'shell' => '#0B3B36',
+            'shell_hover' => '#11504A',
+            'shell_active' => '#17655D',
+            'shell_line' => '#11504A',
+            'shell_fg' => '#9DC4BF',
+            'shell_dim' => '#6E9A95',
         ],
 
         // Four, deliberately. Two could be mistaken for a limit; four shows

@@ -111,7 +111,7 @@
          x-transition:leave-start="opacity-100"
          x-transition:leave-end="opacity-0"
          @click="navOpen = false"
-         class="fixed inset-0 bg-shell bg-opacity-60 z-40 lg:hidden"
+         class="fixed inset-0 bg-black/60 z-40 lg:hidden"
          style="display:none;"></div>
 
     {{-- SIDEBAR --}}
