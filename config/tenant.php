@@ -47,19 +47,25 @@ $profiles = [
     ],
 
     'demo' => [
-        // Invented, and meant to read as invented. The phone number is in the
-        // 555 range that is reserved for fiction, so nobody demonstrating
-        // this can dial a real switchboard by accident.
-        'name' => 'Meridian Polytechnic',
-        'tagline' => 'A digital learning platform for Meridian Polytechnic.',
+        // Names nobody. An invented institution still asks the room to
+        // imagine a different college than their own; a placeholder lets
+        // them put themselves in it. The phone number is in the 555 range
+        // reserved for fiction, so nobody demonstrating this can dial a
+        // real switchboard by accident.
+        //
+        // 'name' is only read in one visible place — the Client row on the
+        // help page — so it has to be a phrase that reads as a value, not
+        // an empty string that leaves the row looking broken.
+        'name' => 'Your Institution',
+        'tagline' => 'A digital learning platform for colleges and training institutions.',
 
         'support' => [
             'email' => 'support@institution.edu',
             'admin_email' => 'registry@institution.edu',
             'phone' => '+1 555 0142',
             'phone_href' => '+15550142',
-            'office' => 'Meridian Polytechnic, Central Campus',
-            'office_short' => 'Central Campus, Meridian',
+            'office' => 'Main Campus',
+            'office_short' => 'Main Campus',
         ],
 
         'email_domain' => 'institution.edu',

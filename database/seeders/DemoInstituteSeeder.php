@@ -13,7 +13,12 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 /**
- * Meridian Polytechnic — the institution NOVA is shown to prospects as.
+ * The unnamed institution NOVA is shown to prospects as.
+ *
+ * Deliberately not given a name: an invented college still asks the room to
+ * picture somewhere that is not theirs, where a placeholder lets them put
+ * their own institution in it. What it is called comes from the demo profile
+ * in config/tenant.php, not from here.
  *
  * Everyone here is invented. Nothing from the Ministry of Defence build is
  * reachable from this data: different names, different addresses, different
