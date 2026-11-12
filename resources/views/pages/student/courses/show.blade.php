@@ -86,9 +86,15 @@
                      module's own order, which is where the full picture is. --}}
                 <div class="divide-y divide-[#E8EEF4]">
                     @forelse($course->assignments->sortByDesc('created_at')->take(3) as $assignment)
-                        <div class="px-6 py-3 flex flex-wrap gap-2 items-center justify-between text-sm hover:bg-[#E8EEF4] transition-colors">
+                        {{-- Same destination as the Assignments tab's rows,
+                             so the two summaries of one thing do not lead
+                             to different places. --}}
+                        <a href="{{ route('student.assignments.show', [$course, $assignment]) }}"
+                           class="group px-6 py-3 flex flex-wrap gap-2 items-center justify-between text-sm hover:bg-[#E8EEF4] transition-colors">
                             <div class="min-w-0">
-                                <p class="font-medium text-slate-800">{{ $assignment->title }}</p>
+                                <p class="font-medium text-slate-800 group-hover:text-[var(--brand)] transition-colors">
+                                    {{ $assignment->title }}
+                                </p>
                                 <p class="text-xs text-slate-400 mt-0.5">Due {{ $assignment->due_date->format('d M Y') }}</p>
                             </div>
 
@@ -98,7 +104,7 @@
                                 'assignment' => $assignment,
                                 'submission' => $mySubmissions->get($assignment->id),
                             ])
-                        </div>
+                        </a>
                     @empty
                         <div class="px-6 py-8 text-sm text-slate-400 text-center">No assignments yet.</div>
                     @endforelse
@@ -260,24 +266,40 @@
 
                     <ul class="divide-y divide-[#E8EEF4]">
                         @foreach($group['assignments'] as $assignment)
-                            <li class="px-6 py-4 text-sm hover:bg-[#E8EEF4] transition-colors">
-                                <div class="flex flex-wrap gap-3 justify-between items-start">
-                                    <div class="min-w-0">
-                                        <p class="font-medium text-slate-900">{{ $assignment->title }}</p>
-                                        @if($assignment->description)
-                                            <p class="text-xs text-slate-500 mt-1">{{ $assignment->description }}</p>
-                                        @endif
-                                        <p class="text-xs text-slate-400 mt-1">
-                                            Due {{ $assignment->due_date->format('d M Y, g:i A') }}
-                                            @if($assignment->total_marks) · {{ $assignment->total_marks }} marks @endif
-                                        </p>
-                                    </div>
+                            <li>
+                                {{-- The whole row, not just the title: a
+                                     target the width of the list is far
+                                     easier to hit than four words of it. --}}
+                                <a href="{{ route('student.assignments.show', [$course, $assignment]) }}"
+                                   class="group block px-6 py-4 text-sm hover:bg-[#E8EEF4] transition-colors">
+                                    <div class="flex flex-wrap gap-3 justify-between items-start">
+                                        <div class="min-w-0">
+                                            <p class="font-medium text-slate-900 group-hover:text-[var(--brand)] transition-colors">
+                                                {{ $assignment->title }}
+                                            </p>
+                                            @if($assignment->description)
+                                                {{-- One line here. The brief
+                                                     is read in full on the
+                                                     assignment's own page. --}}
+                                                <p class="text-xs text-slate-500 mt-1 line-clamp-1">{{ $assignment->description }}</p>
+                                            @endif
+                                            <p class="text-xs text-slate-400 mt-1">
+                                                Due {{ $assignment->due_date->format('d M Y, g:i A') }}
+                                                @if($assignment->total_marks) · {{ $assignment->total_marks }} marks @endif
+                                            </p>
+                                        </div>
 
-                                    @include('partials.assignment-status', [
-                                        'assignment' => $assignment,
-                                        'submission' => $mySubmissions->get($assignment->id),
-                                    ])
-                                </div>
+                                        <div class="flex items-center gap-3 flex-shrink-0">
+                                            @include('partials.assignment-status', [
+                                                'assignment' => $assignment,
+                                                'submission' => $mySubmissions->get($assignment->id),
+                                            ])
+                                            <span class="text-slate-300 group-hover:text-[var(--brand)] transition-colors">
+                                                @include('partials.icon', ['name' => 'arrow', 'class' => 'w-4 h-4'])
+                                            </span>
+                                        </div>
+                                    </div>
+                                </a>
                             </li>
                         @endforeach
                     </ul>

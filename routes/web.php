@@ -113,6 +113,14 @@ Route::middleware(['auth', 'student'])->group(function () {
     // enrolled in — 404s before the controller runs.
     Route::get('/courses/{course}', [Student\CourseController::class, 'show']);
 
+    // scopeBindings(), so {assignment} is looked up through the module's own
+    // assignments rather than globally: an id belonging to another module —
+    // or another department — 404s rather than rendering somebody else's
+    // brief under this course's heading.
+    Route::get('/courses/{course}/assignments/{assignment}', [Student\AssignmentController::class, 'show'])
+        ->scopeBindings()
+        ->name('student.assignments.show');
+
     Route::get('/calendar', Student\CalendarController::class);
 
     Route::get('/inbox', Student\InboxController::class);
