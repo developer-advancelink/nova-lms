@@ -9,21 +9,29 @@
     $overdue = $due?->isPast() && ! $submission;
 @endphp
 
-{{-- Narrower than a listing on purpose: this is one thing to read, and a
-     brief set in a line that runs the width of a monitor is hard work. --}}
-<div class="space-y-6 max-w-3xl">
+<div class="space-y-6">
 
     {{-- WHERE YOU ARE --}}
-    <div class="flex flex-wrap items-center gap-2 text-sm">
-        <a href="/courses/{{ $course->id }}?section=assignments"
-           class="inline-flex items-center gap-1.5 text-slate-300 hover:text-white transition-colors">
-            @include('partials.icon', ['name' => 'arrow', 'class' => 'w-4 h-4 rotate-180'])
-            {{ $course->code }} — Assignments
-        </a>
-    </div>
+    {{-- A bordered control rather than bare text on the canvas: this is the
+         way back off a leaf page, and the same shape the other "back"
+         affordances in the admin screens use, so it reads as a button
+         instead of as a stray line of navigation. --}}
+    <a href="/courses/{{ $course->id }}?section=assignments"
+       class="inline-flex items-center gap-2 rounded-lg border border-white/30 px-4 py-2
+              text-sm font-medium text-white hover:bg-white/10 hover:border-white/50 transition-colors">
+        @include('partials.icon', ['name' => 'arrow', 'class' => 'w-4 h-4 rotate-180'])
+        Back to {{ $course->code }} assignments
+    </a>
+
+    {{-- The brief beside the submission rather than above it. One narrow
+         column left a wide screen mostly empty to its right, which reads as
+         a gap rather than as margin. Two up only from xl: in half of a
+         laptop screen the three meta columns below would be too narrow for
+         their own labels. --}}
+    <div class="grid grid-cols-1 xl:grid-cols-3 gap-6 items-start">
 
     {{-- THE BRIEF --}}
-    <div class="rounded-2xl bg-white border border-[#C8D3E0] overflow-hidden">
+    <div class="xl:col-span-2 rounded-2xl bg-white border border-[#C8D3E0] overflow-hidden">
 
         <div class="px-6 py-5 border-b border-[#E8EEF4] flex flex-wrap items-start justify-between gap-3">
             <div class="min-w-0">
@@ -73,8 +81,10 @@
                 @if($assignment->description)
                     {{-- whitespace-pre-line, because a brief typed with line
                          breaks should keep them rather than collapsing into
-                         one paragraph. --}}
-                    <p class="text-sm text-slate-700 leading-relaxed whitespace-pre-line">{{ $assignment->description }}</p>
+                         one paragraph. max-w-prose caps the measure: the
+                         card is wide now, and a line of text that runs the
+                         full width of a monitor is genuinely hard to read. --}}
+                    <p class="text-base text-slate-700 leading-relaxed whitespace-pre-line max-w-prose">{{ $assignment->description }}</p>
                 @else
                     <p class="text-sm text-slate-400">No brief was written for this assignment.</p>
                 @endif
@@ -142,7 +152,7 @@
                     <div class="pt-4 border-t border-[#E8EEF4]">
                         <p class="text-[10px] uppercase tracking-widest text-slate-400 mb-2">Feedback</p>
                         @if($submission->feedback)
-                            <p class="text-sm text-slate-700 leading-relaxed whitespace-pre-line">{{ $submission->feedback }}</p>
+                            <p class="text-base text-slate-700 leading-relaxed whitespace-pre-line">{{ $submission->feedback }}</p>
                         @else
                             <p class="text-sm text-slate-400">
                                 {{ $submission->hasScore() ? 'No written feedback was left.' : 'Feedback appears once this is marked.' }}
@@ -153,6 +163,8 @@
             @endif
         </div>
     </div>
+
+    </div>{{-- /grid --}}
 
 </div>
 @endsection
