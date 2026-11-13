@@ -26,10 +26,11 @@ $profiles = [
 
     'mod' => [
         'name' => 'Ministry of Defence, Brunei Darussalam',
-        // Empty on purpose: this deployment does not want to name itself
-        // on the sign-in screen or in the footer. Both sites skip the line
-        // entirely rather than rendering an empty paragraph.
-        'tagline' => '',
+        // Says what NOVA is without naming the institution it was built
+        // for: this deployment would rather not announce itself on its own
+        // sign-in screen. A profile that leaves this empty gets no line at
+        // all, rather than an empty paragraph holding a gap open.
+        'tagline' => 'A digital learning platform.',
 
         'support' => [
             'email' => 'nova@mindef.gov.bn',
