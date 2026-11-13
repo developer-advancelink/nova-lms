@@ -52,26 +52,26 @@
                      way out. --}}
                 <a href="{{ route('admin.courses.index') }}"
                    class="rounded-lg border border-[#C8D3E0] text-slate-600 text-sm font-medium px-4 py-2 hover:bg-[#E8EEF4] transition-colors">
-                    All modules
+                    {{ __('All modules') }}
                 </a>
                 <a href="{{ route('admin.courses.edit', $course) }}"
                    class="rounded-lg bg-[var(--brand)] text-white text-sm font-medium px-4 py-2 hover:bg-[var(--brand-hover)] transition-colors">
-                    Edit details
+                    {{ __('Edit details') }}
                 </a>
             </div>
         </div>
         <div class="flex items-center border-t border-[#E8EEF4] divide-x divide-[#E8EEF4]">
             <div class="flex-1 px-6 py-3">
                 <p class="text-lg font-semibold text-slate-900">{{ $course->students->count() }}</p>
-                <p class="text-[10px] uppercase tracking-widest text-slate-400 mt-0.5">Students</p>
+                <p class="text-[10px] uppercase tracking-widest text-slate-400 mt-0.5">{{ __('Students') }}</p>
             </div>
             <div class="flex-1 px-6 py-3">
                 <p class="text-lg font-semibold text-slate-900">{{ $course->assignments->count() }}</p>
-                <p class="text-[10px] uppercase tracking-widest text-slate-400 mt-0.5">Assignments</p>
+                <p class="text-[10px] uppercase tracking-widest text-slate-400 mt-0.5">{{ __('Assignments') }}</p>
             </div>
             <div class="flex-1 px-6 py-3">
                 <p class="text-lg font-semibold text-slate-900">{{ $course->materials->count() }}</p>
-                <p class="text-[10px] uppercase tracking-widest text-slate-400 mt-0.5">Materials</p>
+                <p class="text-[10px] uppercase tracking-widest text-slate-400 mt-0.5">{{ __('Materials') }}</p>
             </div>
         </div>
     </div>
@@ -79,7 +79,7 @@
     {{-- ENROL A STUDENT --}}
     <div class="rounded-2xl bg-white border border-[#C8D3E0] overflow-hidden">
         <div class="px-6 py-4 border-b border-[#E8EEF4]">
-            <h3 class="font-semibold text-slate-900">Enrol a student</h3>
+            <h3 class="font-semibold text-slate-900">{{ __('Enrol a student') }}</h3>
             <p class="text-xs text-slate-500 mt-0.5">
                 Only {{ $dept?->value ?? 'this department' }} students are listed — a student cannot be
                 enrolled in another department's module.
@@ -95,7 +95,7 @@
                       class="flex items-end gap-3">
                     @csrf
                     <div class="flex-1">
-                        <label for="user_id" class="block text-xs font-medium text-slate-600 mb-1.5">Student</label>
+                        <label for="user_id" class="block text-xs font-medium text-slate-600 mb-1.5">{{ __('Student') }}</label>
                         <select id="user_id" name="user_id" required class="{{ $input }}">
                             @foreach($enrollable as $student)
                                 <option value="{{ $student->id }}">{{ $student->name }} — {{ $student->email }}</option>
@@ -104,7 +104,7 @@
                     </div>
                     <button type="submit"
                             class="rounded-lg bg-[var(--brand)] text-white text-sm font-medium px-4 py-2.5 hover:bg-[var(--brand-hover)] transition-colors">
-                        Enrol
+                        {{ __('Enrol') }}
                     </button>
                 </form>
             @endif
@@ -114,12 +114,12 @@
     {{-- ROSTER --}}
     <div class="rounded-2xl bg-white border border-[#C8D3E0] overflow-x-auto">
         <div class="px-6 py-4 border-b border-[#E8EEF4]">
-            <h3 class="font-semibold text-slate-900">Enrolled students</h3>
+            <h3 class="font-semibold text-slate-900">{{ __('Enrolled students') }}</h3>
         </div>
 
         <div class="grid grid-cols-12 min-w-[620px] px-6 py-3 text-[10px] font-semibold text-slate-400 uppercase tracking-widest bg-[#E8EEF4] border-b border-[#C8D3E0]">
-            <div class="col-span-4">Name</div>
-            <div class="col-span-5">Email</div>
+            <div class="col-span-4">{{ __('Name') }}</div>
+            <div class="col-span-5">{{ __('Email') }}</div>
             {{-- No Department heading. The cell below is a check, not a
                  fact worth a column: every student on a module is in that
                  module's department, so a correct roster printed the same
@@ -127,7 +127,7 @@
                  the middle of it. Now the column is blank until something
                  is actually wrong, which is when it should be loud. --}}
             <div class="col-span-1"></div>
-            <div class="col-span-2 text-right">Actions</div>
+            <div class="col-span-2 text-right">{{ __('Actions') }}</div>
         </div>
 
         <div class="divide-y divide-[#E8EEF4]">
@@ -141,8 +141,8 @@
                                  corrected. Silent when it agrees, so the one
                                  row that does not stands out on its own. --}}
                             <span class="text-xs font-medium rounded-full px-2.5 py-0.5 bg-rose-50 text-rose-700"
-                                  title="This student is not in {{ $course->department }}.">
-                                {{ $student->department ?? 'None' }}
+                                  title="{{ __('This student is not in :department.', ['department' => $course->department]) }}">
+                                {{ $student->department ?? __('None') }}
                             </span>
                         @endunless
                     </div>
@@ -155,12 +155,12 @@
                                     @js('Remove')
                                 )"
                                 class="text-xs font-medium text-slate-600 border border-[#C8D3E0] rounded-lg px-3 py-1.5 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 transition-colors">
-                            Remove
+                            {{ __('Remove') }}
                         </button>
                     </div>
                 </div>
             @empty
-                <p class="px-6 py-10 text-sm text-slate-400 text-center">No students enrolled yet.</p>
+                <p class="px-6 py-10 text-sm text-slate-400 text-center">{{ __('No students enrolled yet.') }}</p>
             @endforelse
         </div>
     </div>

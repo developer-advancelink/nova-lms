@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Profile')
-@section('page-title', 'Profile')
+@section('title', __('Profile'))
+@section('page-title', __('Profile'))
 
 @section('content')
     {{-- The whole page lives in pages/shared/account.blade.php. The three

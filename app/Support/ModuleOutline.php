@@ -125,8 +125,28 @@ class ModuleOutline
             : 'notes';
     }
 
+    /**
+     * The heading a week group is drawn under.
+     *
+     * Separate from normaliseWeek, which produces the KEY: the key groups
+     * and sorts the outline and has to stay stable in any language, while
+     * this is only ever read by a person.
+     */
+    public static function weekLabel(string $week): string
+    {
+        if ($week === static::UNSCHEDULED) {
+            return __('Unscheduled');
+        }
+
+        $n = static::weekNumber($week);
+
+        return $n === null ? $week : __('Week :number', ['number' => $n]);
+    }
+
     public static function label(string $type): string
     {
-        return static::TYPES[$type] ?? ucfirst($type);
+        // Translated here rather than in TYPES: a const is built once, at
+        // compile time, long before a locale has been chosen.
+        return __(static::TYPES[$type] ?? ucfirst($type));
     }
 }

@@ -1,4 +1,4 @@
-<x-guest-layout title="Reset Password">
+<x-guest-layout title="{{ __('Reset Password') }}">
 
     {{-- ICON --}}
     <div class="flex justify-center mb-5">
@@ -11,7 +11,7 @@
 
     {{-- HEADING --}}
     <h2 class="text-center text-sm font-semibold tracking-wide uppercase text-slate-800 mb-6">
-        Reset Password
+        {{ __('Reset Password') }}
     </h2>
 
     {{-- FORM --}}
@@ -25,7 +25,7 @@
         {{-- EMAIL --}}
         <div>
             <label for="email" class="block text-[11px] font-semibold tracking-wide uppercase text-slate-600 mb-1.5">
-                Email address
+                {{ __('Email address') }}
             </label>
             <input type="email"
                    name="email"
@@ -41,7 +41,7 @@
         {{-- NEW PASSWORD --}}
         <div>
             <label for="password" class="block text-[11px] font-semibold tracking-wide uppercase text-slate-600 mb-1.5">
-                New password
+                {{ __('New password') }}
             </label>
             <input type="password"
                    name="password"
@@ -55,7 +55,7 @@
         {{-- CONFIRM PASSWORD --}}
         <div>
             <label for="password_confirmation" class="block text-[11px] font-semibold tracking-wide uppercase text-slate-600 mb-1.5">
-                Confirm new password
+                {{ __('Confirm new password') }}
             </label>
             <input type="password"
                    name="password_confirmation"
@@ -70,7 +70,7 @@
         <button type="submit"
                 class="w-full rounded-sm py-2.5 text-sm font-semibold tracking-wide uppercase text-white transition-colors
                        bg-[var(--ink)] hover:bg-[#1B2D47]">
-            Reset password
+            {{ __('Reset password') }}
         </button>
 
     </form>
@@ -78,7 +78,7 @@
     {{-- BACK TO LOGIN --}}
     <p class="text-center text-xs text-slate-500 mt-6">
         <a href="{{ route('login') }}" class="font-medium text-slate-600 hover:text-slate-900 underline underline-offset-2">
-            Back to sign in
+            {{ __('Back to sign in') }}
         </a>
     </p>
 

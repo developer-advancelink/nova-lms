@@ -60,10 +60,10 @@
                           d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
                 </svg>
                 <p class="text-sm text-slate-600">
-                    <span class="font-medium text-[var(--brand)]">Drop a file here</span>
+                    <span class="font-medium text-[var(--brand)]">{{ __('Drop a file here') }}</span>
                     <span x-text="dragging ? '' : ' or click to browse'"></span>
                 </p>
-                <p class="text-xs text-slate-400">PDF, DOCX or PPTX · up to 10 MB</p>
+                <p class="text-xs text-slate-400">{{ __('PDF, DOCX or PPTX · up to 10 MB') }}</p>
             </div>
         </template>
 
@@ -76,7 +76,7 @@
                 <span class="text-xs text-slate-400" x-text="fileSize"></span>
                 <button type="button" @click.stop="clear()"
                         class="text-xs font-medium text-slate-500 hover:text-rose-600 transition-colors">
-                    Remove
+                    {{ __('Remove') }}
                 </button>
             </div>
         </template>

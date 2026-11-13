@@ -91,15 +91,15 @@ class AdminDirectory
         if ($admin->isSuperAdmin()) {
             return [[
                 'value' => '',
-                'label' => 'Everyone',
-                'hint'  => 'Reaches every account in NOVA — use for maintenance and service notices.',
+                'label' => __('Everyone'),
+                'hint'  => __('Reaches every account in NOVA — use for maintenance and service notices.'),
             ]];
         }
 
         return array_map(fn (Department $d) => [
             'value' => $d->value,
             'label' => $d->label(),
-            'hint'  => 'Reaches every student, lecturer and admin in '.$d->value.'.',
+            'hint'  => __('Reaches every student, lecturer and admin in :department.', ['department' => $d->value]),
         ], $this->assignableDepartments($admin));
     }
 
@@ -120,8 +120,8 @@ class AdminDirectory
     {
         $options = [[
             'value' => '',
-            'label' => 'Everyone',
-            'hint'  => 'Everyone the audience above covers.',
+            'label' => __('Everyone'),
+            'hint'  => __('Everyone the audience above covers.'),
         ]];
 
         foreach (AudienceRole::cases() as $role) {

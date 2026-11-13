@@ -1,4 +1,4 @@
-<x-guest-layout title="Verify Email">
+<x-guest-layout title="{{ __('Verify Email') }}">
 
     {{-- ICON --}}
     <div class="flex justify-center mb-5">
@@ -11,19 +11,18 @@
 
     {{-- HEADING --}}
     <h2 class="text-center text-sm font-semibold tracking-wide uppercase text-slate-800 mb-2">
-        Verify Your Email
+        {{ __('Verify Your Email') }}
     </h2>
 
     {{-- MESSAGE --}}
     <p class="text-center text-sm text-slate-600 leading-relaxed mb-6">
-        Before getting started, please confirm your email address by clicking the
-        link we just sent you. If it never arrived, we will gladly send another.
+        {{ __('Before getting started, please confirm your email address by clicking the link we just sent you. If it never arrived, we will gladly send another.') }}
     </p>
 
     {{-- RESEND CONFIRMATION --}}
     @if(session('status') === 'verification-link-sent')
         <div class="mb-6 rounded-sm bg-emerald-50 ring-1 ring-emerald-300 px-4 py-3 text-sm text-emerald-800">
-            A new verification link has been sent to the email address you provided during registration.
+            {{ __('A new verification link has been sent to the email address you provided during registration.') }}
         </div>
     @endif
 
@@ -33,7 +32,7 @@
         <button type="submit"
                 class="w-full rounded-sm py-2.5 text-sm font-semibold tracking-wide uppercase text-white transition-colors
                        bg-[var(--ink)] hover:bg-[#1B2D47]">
-            Resend verification email
+            {{ __('Resend verification email') }}
         </button>
     </form>
 
@@ -42,7 +41,7 @@
         @csrf
         <button type="submit"
                 class="w-full text-center text-xs font-medium text-slate-600 hover:text-slate-900 underline underline-offset-2">
-            Log out
+            {{ __('Log out') }}
         </button>
     </form>
 

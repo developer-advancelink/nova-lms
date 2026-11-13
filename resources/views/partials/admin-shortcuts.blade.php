@@ -9,7 +9,7 @@
     differs, which each screen states for itself once you are on it.
 --}}
 <div class="space-y-4">
-    <p class="text-xs font-semibold text-slate-200 uppercase tracking-widest">Where to go</p>
+    <p class="text-xs font-semibold text-slate-200 uppercase tracking-widest">{{ __('Where to go') }}</p>
 
     <div class="rounded-2xl bg-white border border-[#C8D3E0] overflow-hidden divide-y divide-[#E8EEF4]">
         @foreach([
@@ -38,8 +38,8 @@
                     @include('partials.icon', ['name' => $shortcut['icon']])
                 </span>
                 <div class="min-w-0 flex-1">
-                    <p class="text-sm font-medium text-slate-800">{{ $shortcut['label'] }}</p>
-                    <p class="text-xs text-slate-500 mt-0.5">{{ $shortcut['hint'] }}</p>
+                    <p class="text-sm font-medium text-slate-800">{{ __($shortcut['label']) }}</p>
+                    <p class="text-xs text-slate-500 mt-0.5">{{ __($shortcut['hint']) }}</p>
                 </div>
                 <span class="text-slate-300 flex-shrink-0 mt-1 group-hover:text-[var(--brand)] transition-colors">
                     @include('partials.icon', ['name' => 'arrow', 'class' => 'w-4 h-4'])

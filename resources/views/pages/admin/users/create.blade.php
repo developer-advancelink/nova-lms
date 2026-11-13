@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'New account')
-@section('page-title', 'New account')
+@section('title', __('New account'))
+@section('page-title', __('New account'))
 
 @section('content')
 @php
@@ -19,16 +19,16 @@
 
     <div class="flex flex-wrap items-start justify-between gap-3">
         <div>
-            <h2 class="text-lg font-semibold text-white">Create an account</h2>
+            <h2 class="text-lg font-semibold text-white">{{ __('Create an account') }}</h2>
             <p class="text-xs text-slate-300 mt-0.5">
-                Set an initial password and pass it to the account holder — NOVA does not send email.
+                {{ __('Set an initial password and pass it to the account holder — NOVA does not send email.') }}
             </p>
         </div>
         {{-- The edit screen has had this; creating one had only the Cancel
              at the foot of the form, a scroll away from the top. --}}
         <a href="{{ route('admin.users.index') }}"
            class="rounded-lg border border-white/30 text-white text-sm font-medium px-4 py-2 hover:bg-white/10 transition-colors flex-shrink-0">
-            Back to accounts
+            {{ __('Back to accounts') }}
         </a>
     </div>
 
@@ -45,12 +45,12 @@
         <div class="p-6 space-y-5">
 
             <div>
-                <label for="name" class="{{ $label }}">Full name</label>
+                <label for="name" class="{{ $label }}">{{ __('Full name') }}</label>
                 <input type="text" id="name" name="name" value="{{ old('name') }}" required class="{{ $input }}">
             </div>
 
             <div>
-                <label for="email" class="{{ $label }}">Email address</label>
+                <label for="email" class="{{ $label }}">{{ __('Email address') }}</label>
                 <input type="email" id="email" name="email" value="{{ old('email') }}" required class="{{ $input }}">
             </div>
 
@@ -64,11 +64,11 @@
                  department is. Both are re-checked server side. --}}
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                    <label for="role" class="{{ $label }}">Role</label>
+                    <label for="role" class="{{ $label }}">{{ __('Role') }}</label>
                     <select id="role" name="role" x-model="role" required class="{{ $input }}">
                         @foreach($roles as $value)
                             <option value="{{ $value }}" @selected(old('role') === $value)>
-                                {{ $roleLabels[$value] ?? ucfirst($value) }}
+                                {{ __($roleLabels[$value] ?? ucfirst($value)) }}
                             </option>
                         @endforeach
                     </select>
@@ -76,7 +76,7 @@
 
                 {{-- Scope: only shown when there is a choice to make. --}}
                 <div x-show="role === 'admin' && {{ $mayChooseScope ? 'true' : 'false' }}" x-cloak>
-                    <label for="admin_scope" class="{{ $label }}">Level of access</label>
+                    <label for="admin_scope" class="{{ $label }}">{{ __('Level of access') }}</label>
                     <select id="admin_scope" name="admin_scope" x-model="scope" class="{{ $input }}">
                         @foreach($scopes as $scope)
                             <option value="{{ $scope->value }}" @selected(old('admin_scope') === $scope->value)>
@@ -94,7 +94,7 @@
 
                 {{-- Department: not asked for when the scope spans none. --}}
                 <div x-show="!(role === 'admin' && (scope === 'system' || scope === 'all'))" x-cloak>
-                    <label for="department" class="{{ $label }}">Department</label>
+                    <label for="department" class="{{ $label }}">{{ __('Department') }}</label>
 
                     @if(count($departments) === 1)
                         <input type="hidden" name="department" value="{{ $departments[0]->value }}">
@@ -102,7 +102,7 @@
                                class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-500 cursor-not-allowed outline-none">
                     @else
                         <select id="department" name="department" class="{{ $input }}">
-                            <option value="">Select a department</option>
+                            <option value="">{{ __('Select a department') }}</option>
                             @foreach($departments as $department)
                                 <option value="{{ $department->value }}" @selected(old('department') === $department->value)>
                                     {{ $department->label() }}
@@ -127,7 +127,7 @@
                  department pair above. --}}
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                    <label for="id_number" class="{{ $label }}">Staff / Student ID <span class="text-slate-400">(optional)</span></label>
+                    <label for="id_number" class="{{ $label }}">{{ __('Staff / Student ID') }} <span class="text-slate-400">{{ __('(optional)') }}</span></label>
                     <input type="text" id="id_number" name="id_number" value="{{ old('id_number') }}" class="{{ $input }}">
                 </div>
 
@@ -136,9 +136,9 @@
                          and nothing else — no screen reads it for anything
                          but the picture. Left unset, the profile falls back
                          to a drawn placeholder. --}}
-                    <label for="gender" class="{{ $label }}">Portrait <span class="text-slate-400">(optional)</span></label>
+                    <label for="gender" class="{{ $label }}">{{ __('Portrait') }} <span class="text-slate-400">{{ __('(optional)') }}</span></label>
                     <select id="gender" name="gender" class="{{ $input }}">
-                        <option value="">Not set</option>
+                        <option value="">{{ __('Not set') }}</option>
                         @foreach(\App\Enums\Gender::cases() as $option)
                             <option value="{{ $option->value }}" @selected(old('gender') === $option->value)>
                                 {{ $option->label() }}
@@ -149,16 +149,15 @@
             </div>
 
             <div class="pt-2 border-t border-[#E8EEF4]">
-                <label for="password" class="{{ $label }}">Initial password</label>
+                <label for="password" class="{{ $label }}">{{ __('Initial password') }}</label>
                 <input type="password" id="password" name="password" required class="{{ $input }}">
                 <p class="text-xs text-slate-400 mt-1.5">
-                    At least 12 characters, with uppercase, lowercase, a number and a symbol.
-                    It must not contain the account holder's name.
+                    {{ __("At least 12 characters, with uppercase, lowercase, a number and a symbol. It must not contain the account holder's name.") }}
                 </p>
             </div>
 
             <div>
-                <label for="password_confirmation" class="{{ $label }}">Confirm password</label>
+                <label for="password_confirmation" class="{{ $label }}">{{ __('Confirm password') }}</label>
                 <input type="password" id="password_confirmation" name="password_confirmation" required class="{{ $input }}">
             </div>
 
@@ -167,11 +166,11 @@
         <div class="px-6 py-4 border-t border-[#E8EEF4] flex items-center justify-end gap-3">
             <a href="{{ route('admin.users.index') }}"
                class="rounded-lg border border-[#C8D3E0] text-slate-600 text-sm font-medium px-4 py-2 hover:bg-[#E8EEF4] transition-colors">
-                Cancel
+                {{ __('Cancel') }}
             </a>
             <button type="submit"
                     class="rounded-lg bg-[var(--brand)] text-white text-sm font-medium px-4 py-2 hover:bg-[var(--brand-hover)] transition-colors">
-                Create account
+                {{ __('Create account') }}
             </button>
         </div>
     </form>

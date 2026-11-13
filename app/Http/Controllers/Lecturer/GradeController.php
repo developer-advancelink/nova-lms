@@ -60,6 +60,6 @@ class GradeController extends Controller
 
         $submission->save();
 
-        return redirect()->back()->with('success', "Grade saved for {$student->name}.");
+        return redirect()->back()->with('success', __('Grade saved for :name.', ['name' => $student->name]));
     }
 }

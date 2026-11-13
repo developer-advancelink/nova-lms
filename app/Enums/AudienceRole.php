@@ -76,8 +76,8 @@ enum AudienceRole: string
     public function hint(): string
     {
         return match ($this) {
-            self::Staff => 'Lecturers and admins. Students will not see it.',
-            self::Students => 'Students. Lecturers and admins will not see it.',
+            self::Staff => __('Lecturers and admins. Students will not see it.'),
+            self::Students => __('Students. Lecturers and admins will not see it.'),
         };
     }
 

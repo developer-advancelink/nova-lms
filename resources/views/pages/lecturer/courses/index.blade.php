@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'My Courses')
-@section('page-title', 'Courses')
+@section('title', __('My Courses'))
+@section('page-title', __('Courses'))
 
 @section('content')
 
@@ -91,7 +91,7 @@
 
             <div class="px-6 py-4 border-b border-[#E8EEF4] flex items-center justify-between">
                 <div>
-                    <h2 class="text-base font-semibold text-slate-900">Edit Course</h2>
+                    <h2 class="text-base font-semibold text-slate-900">{{ __('Edit Course') }}</h2>
                     <p class="text-xs text-slate-400 mt-0.5" x-text="editCourseName"></p>
                 </div>
                 <button @click="closeEdit()"
@@ -107,33 +107,33 @@
                 <input type="hidden" name="_method" value="PATCH">
 
                 <div class="rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-4 py-3 text-xs text-slate-500">
-                    Course code and enrolled students can only be modified by an administrator.
+                    {{ __('Course code and enrolled students can only be modified by an administrator.') }}
                 </div>
 
                 <div>
-                    <label class="block text-xs font-medium text-slate-600 mb-1.5">Course Name</label>
+                    <label class="block text-xs font-medium text-slate-600 mb-1.5">{{ __('Course Name') }}</label>
                     <input type="text" name="name" x-model="editCourseName" required
                            class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-900
                                   outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all">
                 </div>
 
                 <div>
-                    <label class="block text-xs font-medium text-slate-600 mb-1.5">Description <span class="text-slate-400 font-normal">(optional)</span></label>
+                    <label class="block text-xs font-medium text-slate-600 mb-1.5">{{ __('Description') }} <span class="text-slate-400 font-normal">(optional)</span></label>
                     <textarea name="description" x-model="editCourseDescription" rows="3"
-                              placeholder="Brief description of this course..."
+                              placeholder="{{ __('Brief description of this course...') }}"
                               class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-900
                                      placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all resize-none"></textarea>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-medium text-slate-600 mb-1.5">Start Date</label>
+                        <label class="block text-xs font-medium text-slate-600 mb-1.5">{{ __('Start Date') }}</label>
                         <input type="date" name="start_date" x-model="editCourseStart" required
                                class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-700
                                       outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all">
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-slate-600 mb-1.5">End Date</label>
+                        <label class="block text-xs font-medium text-slate-600 mb-1.5">{{ __('End Date') }}</label>
                         <input type="date" name="end_date" x-model="editCourseEnd" required
                                class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-700
                                       outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all">
@@ -144,12 +144,12 @@
                     <button type="button" @click="closeEdit()"
                             class="flex-shrink-0 rounded-lg border border-[#C8D3E0] text-slate-600 text-sm font-medium px-4 py-2.5
                                    hover:bg-[#E8EEF4] transition-colors">
-                        Cancel
+                        {{ __('Cancel') }}
                     </button>
                     <button type="submit"
                             class="flex-1 rounded-lg bg-[var(--brand)] text-white text-sm font-medium py-2.5
                                    hover:bg-[var(--brand-hover)] transition-colors">
-                        Save Changes
+                        {{ __('Save Changes') }}
                     </button>
                 </div>
             </form>
@@ -186,9 +186,9 @@
 
             <div class="px-6 py-4 border-b border-[#E8EEF4] flex items-center justify-between">
                 <div>
-                    <h2 class="text-base font-semibold text-slate-900">New Assignment</h2>
+                    <h2 class="text-base font-semibold text-slate-900">{{ __('New Assignment') }}</h2>
                     <p class="text-xs text-slate-400 mt-0.5">
-                        <span x-show="assignStep === 1">Step 1 of 2 — Select a course</span>
+                        <span x-show="assignStep === 1">{{ __('Step 1 of 2 — Select a course') }}</span>
                         <span x-show="assignStep === 2" x-cloak style="display:none" x-text="'Step 2 of 2 — ' + selectedCourseName"></span>
                     </p>
                 </div>
@@ -213,7 +213,7 @@
 
             {{-- STEP 1 --}}
             <div x-show="assignStep === 1" class="p-6 space-y-3">
-                <p class="text-sm text-slate-500 mb-4">Which course is this assignment for?</p>
+                <p class="text-sm text-slate-500 mb-4">{{ __('Which course is this assignment for?') }}</p>
                 <template x-for="course in courses" :key="course.id">
                     <button @click="selectCourse(course)"
                             class="w-full flex items-center gap-4 rounded-xl border border-[#C8D3E0] px-4 py-3.5
@@ -243,15 +243,15 @@
                     <input type="hidden" name="course_id" :value="selectedCourse">
 
                     <div>
-                        <label class="block text-xs font-medium text-slate-600 mb-1.5">Assignment Title</label>
-                        <input type="text" name="title" required placeholder="e.g. Lab Report 1"
+                        <label class="block text-xs font-medium text-slate-600 mb-1.5">{{ __('Assignment Title') }}</label>
+                        <input type="text" name="title" required placeholder="{{ __('e.g. Lab Report 1') }}"
                                class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-900
                                       placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all">
                     </div>
 
                     <div>
-                        <label class="block text-xs font-medium text-slate-600 mb-1.5">Description <span class="text-slate-400 font-normal">(optional)</span></label>
-                        <textarea name="description" rows="3" placeholder="Describe what students need to do..."
+                        <label class="block text-xs font-medium text-slate-600 mb-1.5">{{ __('Description') }} <span class="text-slate-400 font-normal">(optional)</span></label>
+                        <textarea name="description" rows="3" placeholder="{{ __('Describe what students need to do...') }}"
                                   class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-900
                                          placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all resize-none"></textarea>
                     </div>
@@ -264,7 +264,7 @@
                     </div>
 
                     <div>
-                        <label class="block text-xs font-medium text-slate-600 mb-1.5">Attachment <span class="text-slate-400 font-normal">(optional — PDF, DOCX, PPTX)</span></label>
+                        <label class="block text-xs font-medium text-slate-600 mb-1.5">{{ __('Attachment') }} <span class="text-slate-400 font-normal">(optional — PDF, DOCX, PPTX)</span></label>
                         <input type="file" name="file" accept=".pdf,.docx,.pptx"
                                class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-600
                                       outline-none focus:ring-2 focus:ring-[var(--brand)] transition-all">
@@ -279,7 +279,7 @@
                         <button type="submit"
                                 class="flex-1 rounded-lg bg-[var(--brand)] text-white text-sm font-medium py-2.5
                                        hover:bg-[var(--brand-hover)] transition-colors">
-                            Create Assignment
+                            {{ __('Create Assignment') }}
                         </button>
                     </div>
                 </form>
@@ -297,8 +297,8 @@
         {{-- PAGE HEADER --}}
         <div class="flex items-center justify-between">
             <div>
-                <h2 class="text-lg font-semibold text-white">My Courses</h2>
-                <p class="text-xs text-slate-300 mt-0.5">{{ $courses->count() }} course{{ $courses->count() === 1 ? '' : 's' }} this semester</p>
+                <h2 class="text-lg font-semibold text-white">{{ __('My Courses') }}</h2>
+                <p class="text-xs text-slate-300 mt-0.5">{{ trans_choice(':count course this semester|:count courses this semester', $courses->count(), ['count' => $courses->count()]) }}</p>
             </div>
             <button @click="openAssign()"
                     class="rounded-lg bg-[var(--accent)] text-[var(--ink)] text-sm font-semibold px-4 py-2 hover:bg-[var(--accent-hover)] transition-colors">
@@ -329,7 +329,7 @@
                                 {{ $course->code }}
                             </span>
                             <span class="text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-full px-2.5 py-0.5">
-                                Active
+                                {{ __('Active') }}
                             </span>
                         </div>
 
@@ -343,30 +343,30 @@
                         <div class="flex items-center gap-4 py-3 border-t border-b border-[#E8EEF4] mb-4">
                             <div class="text-center">
                                 <p class="text-lg font-bold text-slate-900">{{ $course->students->count() }}</p>
-                                <p class="text-[10px] text-slate-400 uppercase tracking-wide">Students</p>
+                                <p class="text-[10px] text-slate-400 uppercase tracking-wide">{{ __('Students') }}</p>
                             </div>
                             <div class="w-px h-8 bg-[#E8EEF4]"></div>
                             <div class="text-center">
                                 <p class="text-lg font-bold text-slate-900">{{ $course->assignments->count() ?? 0 }}</p>
-                                <p class="text-[10px] text-slate-400 uppercase tracking-wide">Assignments</p>
+                                <p class="text-[10px] text-slate-400 uppercase tracking-wide">{{ __('Assignments') }}</p>
                             </div>
                             <div class="w-px h-8 bg-[#E8EEF4]"></div>
                             <div class="text-center">
                                 @php $pending = $course->assignments->sum(fn($a) => $a->submissions->whereNull('grade')->count()); @endphp
                                 <p class="text-lg font-bold {{ $pending > 0 ? 'text-amber-600' : 'text-slate-900' }}">{{ $pending }}</p>
-                                <p class="text-[10px] text-slate-400 uppercase tracking-wide">To Grade</p>
+                                <p class="text-[10px] text-slate-400 uppercase tracking-wide">{{ __('To Grade') }}</p>
                             </div>
                         </div>
 
                         <div class="flex gap-2">
                             <a href="/lecturer/courses/{{ $course->id }}"
                                class="flex-1 text-center text-xs font-medium text-white bg-[var(--brand)] rounded-lg py-2 hover:bg-[var(--brand-hover)] transition-colors">
-                                Open Course
+                                {{ __('Open Course') }}
                             </a>
                             <button
                                @click="openEdit({{ $course->id }}, '{{ $nameEscaped }}', '{{ $descEscaped }}', '{{ $startFormatted }}', '{{ $endFormatted }}')"
                                class="text-xs font-medium text-slate-600 border border-[#C8D3E0] rounded-lg px-3 py-2 hover:bg-[#E8EEF4] transition-colors">
-                                Edit
+                                {{ __('Edit') }}
                             </button>
                         </div>
 
@@ -376,7 +376,7 @@
 
             @empty
                 <div class="col-span-3 rounded-2xl bg-white border border-[#C8D3E0] p-10 text-center">
-                    <p class="text-sm text-slate-500">No courses assigned yet.</p>
+                    <p class="text-sm text-slate-500">{{ __('No courses assigned yet.') }}</p>
                 </div>
             @endforelse
 
@@ -387,8 +387,8 @@
 
             <div class="px-6 py-4 border-b border-[#E8EEF4] flex items-center justify-between">
                 <div>
-                    <h3 class="text-base font-semibold text-slate-900">Assignments</h3>
-                    <p class="text-xs text-slate-400 mt-0.5">Across all your courses</p>
+                    <h3 class="text-base font-semibold text-slate-900">{{ __('Assignments') }}</h3>
+                    <p class="text-xs text-slate-400 mt-0.5">{{ __('Across all your courses') }}</p>
                 </div>
                 <button @click="openAssign()"
                         class="rounded-lg bg-[var(--brand)] text-white text-sm font-medium px-4 py-2 hover:bg-[var(--brand-hover)] transition-colors">
@@ -397,11 +397,11 @@
             </div>
 
             <div class="grid grid-cols-12 min-w-[620px] px-6 py-3 text-[10px] font-semibold text-slate-400 uppercase tracking-widest bg-[#E8EEF4] border-b border-[#C8D3E0]">
-                <div class="col-span-4">Title</div>
-                <div class="col-span-2">Course</div>
-                <div class="col-span-2">Due Date</div>
-                <div class="col-span-2">Submissions</div>
-                <div class="col-span-2 text-right">Actions</div>
+                <div class="col-span-4">{{ __('Title') }}</div>
+                <div class="col-span-2">{{ __('Course') }}</div>
+                <div class="col-span-2">{{ __('Due Date') }}</div>
+                <div class="col-span-2">{{ __('Submissions') }}</div>
+                <div class="col-span-2 text-right">{{ __('Actions') }}</div>
             </div>
 
             <div class="divide-y divide-[#E8EEF4]">
@@ -429,9 +429,9 @@
 
                         <div class="col-span-2">
                             @if($isPast && !$isToday)
-                                <span class="text-xs font-medium text-slate-400 bg-[#E8EEF4] border border-[#C8D3E0] rounded-full px-2.5 py-0.5">Closed</span>
+                                <span class="text-xs font-medium text-slate-400 bg-[#E8EEF4] border border-[#C8D3E0] rounded-full px-2.5 py-0.5">{{ __('Closed') }}</span>
                             @elseif($isToday)
-                                <span class="text-xs font-medium text-amber-700 bg-amber-50 border border-amber-200 rounded-full px-2.5 py-0.5">Due today</span>
+                                <span class="text-xs font-medium text-amber-700 bg-amber-50 border border-amber-200 rounded-full px-2.5 py-0.5">{{ __('Due today') }}</span>
                             @else
                                 <span class="text-xs font-medium text-slate-600 bg-[#E8EEF4] border border-[#C8D3E0] rounded-full px-2.5 py-0.5">
                                     {{ $assignment->due_date->format('d M, g:i A') }}
@@ -450,18 +450,18 @@
                             <a href="/lecturer/courses/{{ $assignment->course_id }}?section=grades"
                                class="text-xs font-medium text-white bg-[var(--brand)] rounded-lg px-3 py-1.5 hover:bg-[var(--brand-hover)] transition-colors
                                {{ $isPast && !$isToday ? 'opacity-50' : '' }}">
-                                Grade
+                                {{ __('Grade') }}
                             </a>
                             <a href="#"
                                class="text-xs font-medium text-slate-600 border border-[#C8D3E0] rounded-lg px-3 py-1.5 hover:bg-[#E8EEF4] transition-colors">
-                                Edit
+                                {{ __('Edit') }}
                             </a>
                         </div>
 
                     </div>
 
                 @empty
-                    <div class="px-6 py-10 text-sm text-slate-400 text-center">No assignments created yet.</div>
+                    <div class="px-6 py-10 text-sm text-slate-400 text-center">{{ __('No assignments created yet.') }}</div>
                 @endforelse
 
             </div>

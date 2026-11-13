@@ -65,11 +65,11 @@ class UpdateUserRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'department.required'    => 'Choose a department for this account.',
-            'department.in'          => 'You cannot move accounts into that department.',
-            'role.in'                => 'You cannot give an account that role.',
-            'admin_scope.required_if' => 'Choose how far this admin\'s authority reaches.',
-            'admin_scope.in'          => 'You cannot give an admin more reach than your own.',
+            'department.required'    => __('Choose a department for this account.'),
+            'department.in'          => __('You cannot move accounts into that department.'),
+            'role.in'                => __('You cannot give an account that role.'),
+            'admin_scope.required_if' => __('Choose how far this admin\'s authority reaches.'),
+            'admin_scope.in'          => __('You cannot give an admin more reach than your own.'),
         ];
     }
 

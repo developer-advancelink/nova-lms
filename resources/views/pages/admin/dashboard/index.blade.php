@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Admin Dashboard')
-@section('page-title', 'Dashboard')
+@section('title', __('Admin Dashboard'))
+@section('page-title', __('Dashboard'))
 
 @section('content')
 
@@ -40,34 +40,40 @@
         <div class="rounded-2xl bg-white border border-[#C8D3E0] p-6 flex flex-wrap items-start justify-between gap-4">
             <div class="flex-1 min-w-[18rem]">
                 <div class="flex flex-wrap items-center gap-3">
-                    <h2 class="text-xl font-semibold text-slate-900">Welcome back, {{ Auth::user()->name }}</h2>
+                    <h2 class="text-xl font-semibold text-slate-900">{{ __('Welcome back, :name', ['name' => Auth::user()->name]) }}</h2>
                     @php $scope = \App\Enums\AdminScope::AllDepartments; @endphp
                     <span class="text-xs font-medium rounded-full px-2.5 py-0.5 {{ $scope->pillClasses() }}">
                         {{ $scope->shortLabel() }}
                     </span>
                 </div>
                 <p class="text-sm text-slate-500 mt-1">
-                    You run every department — {{ $totals['users'] }} accounts and
-                    {{ $totals['modules'] }} {{ Str::plural('module', $totals['modules']) }} across
-                    {{ count($departments) }} of them.
+                    {{-- One sentence with placeholders rather than six
+                         fragments around five expressions: a translator
+                         needs the whole clause to put it in Malay order,
+                         and Str::plural only knows English. --}}
+                    {{ __('You run every department — :accounts accounts and :modules across :count of them.', [
+                        'accounts' => $totals['users'],
+                        'modules' => trans_choice(':count module|:count modules', $totals['modules'], ['count' => $totals['modules']]),
+                        'count' => count($departments),
+                    ]) }}
                 </p>
             </div>
 
             <div class="flex flex-wrap gap-2 flex-shrink-0">
                 <a href="{{ route('admin.users.create') }}"
                    class="rounded-lg bg-[var(--accent)] text-[var(--ink)] text-sm font-semibold px-4 py-2 hover:bg-[var(--accent-hover)] transition-colors">
-                    New account
+                    {{ __('New account') }}
                 </a>
                 <a href="{{ route('admin.courses.create') }}"
                    class="rounded-lg border border-[#C8D3E0] text-[var(--brand)] text-sm font-medium px-4 py-2 hover:bg-[#E8EEF4] transition-colors">
-                    New module
+                    {{ __('New module') }}
                 </a>
             </div>
         </div>
 
         {{-- THE DEPARTMENTS, EACH FIGURE A WAY IN --}}
         <div>
-            <p class="text-xs font-semibold text-slate-200 uppercase tracking-widest mb-3">Departments</p>
+            <p class="text-xs font-semibold text-slate-200 uppercase tracking-widest mb-3">{{ __('Departments') }}</p>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 @foreach($departments as $row)
                     @php $dept = $row['department']; @endphp
@@ -97,10 +103,10 @@
                                 ['label' => 'Modules',   'value' => $row['modules'],   'href' => route('admin.courses.index', ['department' => $dept->value])],
                             ] as $cell)
                                 <a href="{{ $cell['href'] }}"
-                                   aria-label="{{ $cell['value'] }} {{ Str::lower(Str::plural(Str::singular($cell['label']), $cell['value'])) }} in {{ $dept->value }}"
+                                   aria-label="{{ __(':count :label in :department', ['count' => $cell['value'], 'label' => Str::lower(__($cell['label'])), 'department' => $dept->value]) }}"
                                    class="flex-1 px-5 py-3 text-center hover:bg-[#E8EEF4] transition-colors">
                                     <p class="text-lg font-semibold text-slate-900">{{ $cell['value'] }}</p>
-                                    <p class="text-[10px] uppercase tracking-widest text-slate-400 mt-0.5">{{ $cell['label'] }}</p>
+                                    <p class="text-[10px] uppercase tracking-widest text-slate-400 mt-0.5">{{ __($cell['label']) }}</p>
                                 </a>
                             @endforeach
                         </div>
@@ -114,7 +120,7 @@
             <div class="space-y-4">
 
                 <div class="flex items-center gap-2">
-                    <p class="text-xs font-semibold text-slate-200 uppercase tracking-widest">Needs your attention</p>
+                    <p class="text-xs font-semibold text-slate-200 uppercase tracking-widest">{{ __('Needs your attention') }}</p>
                     @if($waiting > 0)
                         <span class="text-[11px] font-semibold rounded-full px-2 py-0.5 bg-[var(--accent)] text-[var(--ink)]">
                             {{ $waiting }}
@@ -128,10 +134,9 @@
                             @include('partials.icon', ['name' => 'check'])
                         </span>
                         <div>
-                            <h3 class="font-semibold text-slate-900">Nothing is waiting on you</h3>
+                            <h3 class="font-semibold text-slate-900">{{ __('Nothing is waiting on you') }}</h3>
                             <p class="text-sm text-slate-500 mt-1">
-                                Every account has a department, every module has students on it, and
-                                every student is on a module. Anything that needs doing will appear here.
+                                {{ __('Every account has a department, every module has students on it, and every student is on a module. Anything that needs doing will appear here.') }}
                             </p>
                         </div>
                     </div>
@@ -160,7 +165,7 @@
                                         </span>
                                         <a href="{{ route('admin.users.edit', $person) }}"
                                            class="text-xs font-medium text-white bg-[var(--brand)] rounded-lg px-3 py-1.5 hover:bg-[var(--brand-hover)] transition-colors">
-                                            Assign
+                                            {{ __('Assign') }}
                                         </a>
                                     </div>
                                 </div>
@@ -197,7 +202,7 @@
                                         @endif
                                         <a href="{{ route('admin.courses.show', $course) }}"
                                            class="text-xs font-medium text-white bg-[var(--brand)] rounded-lg px-3 py-1.5 hover:bg-[var(--brand-hover)] transition-colors">
-                                            Enrol students
+                                            {{ __('Enrol students') }}
                                         </a>
                                     </div>
                                 </div>
@@ -233,7 +238,7 @@
                                              be put on. --}}
                                         <a href="{{ route('admin.courses.index', ['department' => $person->department]) }}"
                                            class="text-xs font-medium text-slate-600 border border-[#C8D3E0] rounded-lg px-3 py-1.5 hover:bg-white transition-colors">
-                                            Find a module
+                                            {{ __('Find a module') }}
                                         </a>
                                     </div>
                                 </div>
@@ -255,21 +260,23 @@
         {{-- ================= SYSTEM ADMIN ================= --}}
 
         <div class="rounded-2xl bg-white border border-[#C8D3E0] p-6">
-            <h2 class="text-xl font-semibold text-slate-900">Welcome back, {{ Auth::user()->name }}</h2>
+            <h2 class="text-xl font-semibold text-slate-900">{{ __('Welcome back, :name', ['name' => Auth::user()->name]) }}</h2>
             <p class="text-sm text-slate-500 mt-1">
-                You administer NOVA itself — {{ $totals['admins'] }} admin
-                {{ Str::plural('account', $totals['admins']) }} across
-                {{ count($departments) }} departments,
-                {{ $totals['users'] }} accounts and {{ $totals['modules'] }} modules in total.
+                {{ __('You administer NOVA itself — :admins across :departments departments, :accounts accounts and :modules modules in total.', [
+                    'admins' => trans_choice(':count admin account|:count admin accounts', $totals['admins'], ['count' => $totals['admins']]),
+                    'departments' => count($departments),
+                    'accounts' => $totals['users'],
+                    'modules' => $totals['modules'],
+                ]) }}
             </p>
             <p class="text-xs text-slate-400 mt-2">
-                Departments are run by their own admins. You appoint them; their people and modules are theirs.
+                {{ __('Departments are run by their own admins. You appoint them; their people and modules are theirs.') }}
             </p>
         </div>
 
         {{-- DEPARTMENT HEALTH — counts only, no way in --}}
         <div>
-            <p class="text-xs font-semibold text-slate-200 uppercase tracking-widest mb-3">Departments</p>
+            <p class="text-xs font-semibold text-slate-200 uppercase tracking-widest mb-3">{{ __('Departments') }}</p>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 @foreach($departments as $row)
                     @php $dept = $row['department']; @endphp
@@ -284,7 +291,7 @@
                             {{-- The one thing only this screen can reveal. --}}
                             @if($row['admins'] === 0)
                                 <p class="mt-2 text-xs font-medium text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2">
-                                    No admin is running this department. Appoint one below.
+                                    {{ __('No admin is running this department. Appoint one below.') }}
                                 </p>
                             @else
                                 <p class="mt-2 text-xs text-slate-400">
@@ -295,15 +302,15 @@
                         <div class="flex items-center border-t border-[#E8EEF4] divide-x divide-[#E8EEF4]">
                             <div class="flex-1 px-5 py-3 text-center">
                                 <p class="text-lg font-semibold text-slate-900">{{ $row['lecturers'] }}</p>
-                                <p class="text-[10px] uppercase tracking-widest text-slate-400 mt-0.5">Lecturers</p>
+                                <p class="text-[10px] uppercase tracking-widest text-slate-400 mt-0.5">{{ __('Lecturers') }}</p>
                             </div>
                             <div class="flex-1 px-5 py-3 text-center">
                                 <p class="text-lg font-semibold text-slate-900">{{ $row['students'] }}</p>
-                                <p class="text-[10px] uppercase tracking-widest text-slate-400 mt-0.5">Students</p>
+                                <p class="text-[10px] uppercase tracking-widest text-slate-400 mt-0.5">{{ __('Students') }}</p>
                             </div>
                             <div class="flex-1 px-5 py-3 text-center">
                                 <p class="text-lg font-semibold text-slate-900">{{ $row['modules'] }}</p>
-                                <p class="text-[10px] uppercase tracking-widest text-slate-400 mt-0.5">Modules</p>
+                                <p class="text-[10px] uppercase tracking-widest text-slate-400 mt-0.5">{{ __('Modules') }}</p>
                             </div>
                         </div>
                     </div>
@@ -315,8 +322,8 @@
         <div class="rounded-2xl bg-white border border-[#C8D3E0] overflow-x-auto">
             <div class="px-6 py-4 border-b border-[#E8EEF4] flex flex-wrap gap-3 justify-between items-center">
                 <div>
-                    <h3 class="font-semibold text-slate-900">Administrators</h3>
-                    <p class="text-xs text-slate-500 mt-0.5">Who runs what. The only accounts you manage.</p>
+                    <h3 class="font-semibold text-slate-900">{{ __('Administrators') }}</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">{{ __('Who runs what. The only accounts you manage.') }}</p>
                 </div>
                 <a href="{{ route('admin.users.create') }}"
                    class="rounded-lg bg-[var(--brand)] text-white text-xs font-medium px-3 py-1.5 hover:bg-[var(--brand-hover)] transition-colors flex-shrink-0">
@@ -350,7 +357,7 @@
                         <div class="col-span-2 flex justify-end">
                             <a href="{{ route('admin.users.edit', $person) }}"
                                class="text-xs font-medium text-slate-600 border border-[#C8D3E0] rounded-lg px-3 py-1.5 hover:bg-white transition-colors">
-                                Edit
+                                {{ __('Edit') }}
                             </a>
                         </div>
                     </div>
@@ -390,7 +397,7 @@
                  own; min-w keeps that wrap for phones, where it is right. --}}
             <div class="flex-1 min-w-[18rem]">
                 <div class="flex flex-wrap items-center gap-3">
-                    <h2 class="text-xl font-semibold text-slate-900">Welcome back, {{ Auth::user()->name }}</h2>
+                    <h2 class="text-xl font-semibold text-slate-900">{{ __('Welcome back, :name', ['name' => Auth::user()->name]) }}</h2>
                     @if($department)
                         <span class="text-xs font-medium rounded-full px-2.5 py-0.5 {{ $department->pillClasses() }}">
                             {{ $department->value }}
@@ -401,8 +408,9 @@
                      below. Said once now, in the tiles, which is also where
                      they are clickable; this line says what the job is. --}}
                 <p class="text-sm text-slate-500 mt-1">
-                    You run {{ $department?->label() ?? 'your department' }} — its people, its modules
-                    and its announcements. The other department is run by its own admin.
+                    {{ __('You run :department — its people, its modules and its announcements. The other department is run by its own admin.', [
+                        'department' => $department?->label() ?? __('your department'),
+                    ]) }}
                 </p>
             </div>
 
@@ -412,11 +420,11 @@
             <div class="flex flex-wrap gap-2 flex-shrink-0">
                 <a href="{{ route('admin.users.create') }}"
                    class="rounded-lg bg-[var(--accent)] text-[var(--ink)] text-sm font-semibold px-4 py-2 hover:bg-[var(--accent-hover)] transition-colors">
-                    New account
+                    {{ __('New account') }}
                 </a>
                 <a href="{{ route('admin.courses.create') }}"
                    class="rounded-lg border border-[#C8D3E0] text-[var(--brand)] text-sm font-medium px-4 py-2 hover:bg-[#E8EEF4] transition-colors">
-                    New module
+                    {{ __('New module') }}
                 </a>
             </div>
         </div>
@@ -437,12 +445,12 @@
                      heading above it stays plural whatever the count, so the
                      singular is made here rather than taken from it. --}}
                 <a href="{{ $stat['href'] }}"
-                   aria-label="{{ $stat['value'] }} {{ Str::lower(Str::plural(Str::singular($stat['label']), $stat['value'])) }}"
+                   aria-label="{{ __(':count :label', ['count' => $stat['value'], 'label' => Str::lower(__($stat['label']))]) }}"
                    class="group rounded-2xl bg-white border border-[#C8D3E0] p-5 flex items-start justify-between gap-3
                           hover:border-[var(--brand)] hover:shadow-[0_6px_16px_-8px_rgba(15,27,45,0.25)] transition-all">
                     <div class="min-w-0">
                         <p class="text-2xl font-semibold text-slate-900">{{ $stat['value'] }}</p>
-                        <p class="text-[10px] uppercase tracking-widest text-slate-400 mt-1">{{ $stat['label'] }}</p>
+                        <p class="text-[10px] uppercase tracking-widest text-slate-400 mt-1">{{ __($stat['label']) }}</p>
                     </div>
                     <span class="rounded-lg bg-[#E8EEF4] p-2 text-[var(--brand)] flex-shrink-0 group-hover:bg-[var(--brand)] group-hover:text-white transition-colors">
                         @include('partials.icon', ['name' => $stat['icon']])
@@ -456,7 +464,7 @@
             <div class="space-y-4">
 
                 <div class="flex items-center gap-2">
-                    <p class="text-xs font-semibold text-slate-200 uppercase tracking-widest">Needs your attention</p>
+                    <p class="text-xs font-semibold text-slate-200 uppercase tracking-widest">{{ __('Needs your attention') }}</p>
                     @if($waiting > 0)
                         <span class="text-[11px] font-semibold rounded-full px-2 py-0.5 bg-[var(--accent)] text-[var(--ink)]">
                             {{ $waiting }}
@@ -473,10 +481,9 @@
                             @include('partials.icon', ['name' => 'check'])
                         </span>
                         <div>
-                            <h3 class="font-semibold text-slate-900">Nothing is waiting on you</h3>
+                            <h3 class="font-semibold text-slate-900">{{ __('Nothing is waiting on you') }}</h3>
                             <p class="text-sm text-slate-500 mt-1">
-                                Every module has students on it, and every student is on a module.
-                                Anything that needs doing will appear here.
+                                {{ __('Every module has students on it, and every student is on a module. Anything that needs doing will appear here.') }}
                             </p>
                         </div>
                     </div>
@@ -499,7 +506,7 @@
                                     </div>
                                     <a href="{{ route('admin.courses.show', $course) }}"
                                        class="text-xs font-medium text-white bg-[var(--brand)] rounded-lg px-3 py-1.5 hover:bg-[var(--brand-hover)] transition-colors flex-shrink-0">
-                                        Enrol students
+                                        {{ __('Enrol students') }}
                                     </a>
                                 </div>
                             @endforeach
@@ -524,7 +531,7 @@
                                     </div>
                                     <a href="{{ route('admin.courses.index') }}"
                                        class="text-xs font-medium text-slate-600 border border-[#C8D3E0] rounded-lg px-3 py-1.5 hover:bg-white transition-colors flex-shrink-0">
-                                        Find a module
+                                        {{ __('Find a module') }}
                                     </a>
                                 </div>
                             @endforeach

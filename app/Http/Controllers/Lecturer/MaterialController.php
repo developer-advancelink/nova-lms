@@ -27,7 +27,7 @@ class MaterialController extends Controller
             'file_url' => $request->file('file')->store('materials', 'public'),
         ]);
 
-        return redirect()->back()->with('success', 'Module uploaded successfully.');
+        return redirect()->back()->with('success', __('Module uploaded successfully.'));
     }
 
     /**
@@ -44,6 +44,6 @@ class MaterialController extends Controller
 
         $material->delete();
 
-        return redirect()->back()->with('success', 'Module deleted.');
+        return redirect()->back()->with('success', __('Module deleted.'));
     }
 }

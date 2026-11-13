@@ -102,12 +102,12 @@
             <button type="button" @click="showArchived = false"
                     :class="!showArchived ? 'font-medium text-[var(--brand)] bg-[#E8EEF4]' : 'text-slate-500 hover:bg-[#E8EEF4]'"
                     class="flex-1 py-2.5 border-r border-[#C8D3E0] transition-colors">
-                Chats
+                {{ __('Chats') }}
             </button>
             <button type="button" @click="showArchived = true"
                     :class="showArchived ? 'font-medium text-[var(--brand)] bg-[#E8EEF4]' : 'text-slate-500 hover:bg-[#E8EEF4]'"
                     class="flex-1 py-2.5 transition-colors">
-                Archived
+                {{ __('Archived') }}
                 <span x-show="archivedCount" x-text="archivedCount"
                       class="ml-1 inline-flex items-center justify-center min-w-[16px] h-4 px-1 rounded-full
                              bg-slate-400 text-white text-[9px] font-bold"></span>
@@ -119,7 +119,7 @@
                 <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                 </svg>
-                <input type="search" x-model="search" placeholder="Search chats..."
+                <input type="search" x-model="search" placeholder="{{ __('Search chats...') }}"
                        class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] pl-9 pr-3 py-2 text-xs text-slate-900
                               placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all">
             </div>
@@ -129,9 +129,9 @@
 
             <template x-if="filteredConversations.length === 0">
                 <li class="px-4 py-10 text-sm text-slate-400 text-center">
-                    <span x-show="search">No chats match "<span x-text="search"></span>".</span>
-                    <span x-show="!search && showArchived">Nothing archived.</span>
-                    <span x-show="!search && !showArchived">No chats yet. Start one with <span class="font-medium text-[var(--brand)]">+ New</span>.</span>
+                    <span x-show="search">{{ __('No chats match') }} "<span x-text="search"></span>".</span>
+                    <span x-show="!search && showArchived">{{ __('Nothing archived.') }}</span>
+                    <span x-show="!search && !showArchived">{{ __('No chats yet. Start one with') }} <span class="font-medium text-[var(--brand)]">+ {{ __('New') }}</span>.</span>
                 </li>
             </template>
 
@@ -236,7 +236,7 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                           d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                                 </svg>
-                                Delete chat
+                                {{ __('Delete chat') }}
                             </button>
 
                             {{-- Only groups: leaving a direct chat is just
@@ -248,7 +248,7 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                           d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
                                 </svg>
-                                Leave group
+                                {{ __('Leave group') }}
                             </button>
 
                         </div>
@@ -281,8 +281,8 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                               d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
                     </svg>
-                    <p class="text-sm font-semibold text-[var(--brand)]">Drop to attach</p>
-                    <p class="text-xs text-slate-500">Documents and images · up to 10 MB</p>
+                    <p class="text-sm font-semibold text-[var(--brand)]">{{ __('Drop to attach') }}</p>
+                    <p class="text-xs text-slate-500">{{ __('Documents and images · up to 10 MB') }}</p>
                 </div>
 
                 {{-- HEADER --}}
@@ -327,8 +327,8 @@
 
                     <template x-if="messages.length === 0">
                         <div class="h-full flex flex-col items-center justify-center gap-2 text-center">
-                            <p class="text-sm font-medium text-slate-500">No messages yet</p>
-                            <p class="text-xs text-slate-400">Say hello, or drop a file anywhere here.</p>
+                            <p class="text-sm font-medium text-slate-500">{{ __('No messages yet') }}</p>
+                            <p class="text-xs text-slate-400">{{ __('Say hello, or drop a file anywhere here.') }}</p>
                         </div>
                     </template>
 
@@ -405,11 +405,11 @@
                                         <div class="flex justify-end gap-2 mt-1.5">
                                             <button type="button" @click="cancelEdit()"
                                                     class="text-xs font-medium text-slate-500 border border-[#C8D3E0] bg-white rounded-lg px-3 py-1 hover:bg-[#E8EEF4] transition-colors">
-                                                Cancel
+                                                {{ __('Cancel') }}
                                             </button>
                                             <button type="button" @click="saveEdit(m)"
                                                     class="text-xs font-medium text-white bg-[var(--brand)] rounded-lg px-3 py-1 hover:bg-[var(--brand-hover)] transition-colors">
-                                                Save
+                                                {{ __('Save') }}
                                             </button>
                                         </div>
                                     </div>
@@ -419,26 +419,26 @@
                                          class="flex justify-end gap-1 mt-0.5 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
                                         <button type="button" x-show="m.body" @click="startEdit(m)"
                                                 class="text-[10px] font-medium text-slate-400 hover:text-[var(--brand)] px-1.5 py-0.5 rounded hover:bg-white transition-colors">
-                                            Edit
+                                            {{ __('Edit') }}
                                         </button>
                                         <button type="button" @click="deletingId = m.id; editingId = null"
                                                 class="text-[10px] font-medium text-slate-400 hover:text-rose-600 px-1.5 py-0.5 rounded hover:bg-rose-50 transition-colors">
-                                            Delete
+                                            {{ __('Delete') }}
                                         </button>
                                     </div>
 
                                     {{-- DELETE CONFIRM — in-page, never window.confirm --}}
                                     <div x-show="deletingId === m.id" x-cloak style="display:none"
                                          class="mt-1.5 rounded-xl bg-rose-50 border border-rose-200 px-3 py-2">
-                                        <p class="text-xs font-medium text-rose-700 mb-2">Delete this message?</p>
+                                        <p class="text-xs font-medium text-rose-700 mb-2">{{ __('Delete this message?') }}</p>
                                         <div class="flex gap-2">
                                             <button type="button" @click="deletingId = null"
                                                     class="text-xs font-medium text-slate-600 border border-[#C8D3E0] bg-white rounded-lg px-2.5 py-1 hover:bg-[#E8EEF4] transition-colors">
-                                                Cancel
+                                                {{ __('Cancel') }}
                                             </button>
                                             <button type="button" @click="doDelete(m)"
                                                     class="text-xs font-medium text-white bg-rose-600 rounded-lg px-2.5 py-1 hover:bg-rose-700 transition-colors">
-                                                Yes, delete
+                                                {{ __('Yes, delete') }}
                                             </button>
                                         </div>
                                     </div>
@@ -475,7 +475,7 @@
                                accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.csv,.zip,.png,.jpg,.jpeg,.gif,.webp"
                                @change="pickFile($event.target.files)">
 
-                        <button type="button" @click="$refs.file.click()" title="Attach a file"
+                        <button type="button" @click="$refs.file.click()" title="{{ __('Attach a file') }}"
                                 class="rounded-full p-2.5 text-slate-500 hover:bg-[#E8EEF4] hover:text-[var(--brand)] transition-colors flex-shrink-0">
                             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -489,7 +489,7 @@
                         <textarea x-ref="draft" x-model="draft" rows="1"
                                   @keydown.enter="if (! $event.shiftKey) { $event.preventDefault(); send(); }"
                                   @input="autoGrow()"
-                                  placeholder="Type a message..."
+                                  placeholder="{{ __('Type a message...') }}"
                                   class="flex-1 min-w-0 rounded-2xl bg-[#E8EEF4] border border-[#C8D3E0] px-4 py-2.5 text-sm text-slate-900
                                          placeholder:text-slate-400 resize-none outline-none focus:ring-2 focus:ring-[var(--brand)]
                                          focus:bg-white transition-all max-h-32"></textarea>
@@ -520,9 +520,9 @@
                               d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
                     </svg>
                 </div>
-                <p class="text-sm font-medium text-slate-600">Pick a chat to start reading</p>
+                <p class="text-sm font-medium text-slate-600">{{ __('Pick a chat to start reading') }}</p>
                 <p class="text-xs text-slate-400">
-                    or <button type="button" @click="openNew()" class="text-[var(--brand)] font-medium hover:underline">start a new one</button>
+                    {{ __('or') }} <button type="button" @click="openNew()" class="text-[var(--brand)] font-medium hover:underline">{{ __('start a new one') }}</button>
                 </p>
             </div>
 
@@ -554,17 +554,15 @@
                 </h2>
 
                 <p x-show="pending?.kind === 'delete'" class="text-xs text-slate-500 leading-relaxed">
-                    This clears the conversation from your list only.
-                    <span x-show="pending?.chat?.isGroup">The group carries on and you stay in it, and</span>
-                    <span x-show="! pending?.chat?.isGroup">The other person keeps their copy, and</span>
-                    it will come back if anyone sends a new message.
+                    {{ __('This clears the conversation from your list only.') }}
+                    <span x-show="pending?.chat?.isGroup">{{ __('The group carries on and you stay in it, and it will come back if anyone sends a new message.') }}</span>
+                    <span x-show="! pending?.chat?.isGroup">{{ __('The other person keeps their copy, and it will come back if anyone sends a new message.') }}</span>
                 </p>
 
                 <p x-show="pending?.kind === 'leave'" class="text-xs text-slate-500 leading-relaxed">
-                    You will stop receiving this group's messages. What you have
-                    already sent stays in it for everyone else.
+                    {{ __("You will stop receiving this group's messages. What you have already sent stays in it for everyone else.") }}
                     <span class="font-medium text-rose-600">
-                        Nobody can add you back, so this cannot be undone.
+                        {{ __('Nobody can add you back, so this cannot be undone.') }}
                     </span>
                 </p>
 
@@ -573,7 +571,7 @@
             <div class="border-t border-[#C8D3E0] px-6 py-3 flex justify-end items-center gap-2 bg-[#F2F5F9]">
                 <button type="button" @click="pending = null"
                         class="text-xs font-medium text-slate-600 border border-[#C8D3E0] bg-white rounded-lg px-3 py-1.5 hover:bg-[#E8EEF4] transition-colors">
-                    Cancel
+                    {{ __('Cancel') }}
                 </button>
                 <form method="POST"
                       :action="pending?.kind === 'leave' ? pending?.chat?.leaveUrl : pending?.chat?.deleteUrl">
@@ -600,7 +598,7 @@
         <div class="w-full max-w-lg rounded-2xl bg-white shadow-xl overflow-hidden flex flex-col max-h-[90vh]">
 
             <div class="px-6 py-4 border-b border-[#C8D3E0] flex items-center justify-between flex-shrink-0">
-                <h2 class="text-base font-semibold text-slate-900">New chat</h2>
+                <h2 class="text-base font-semibold text-slate-900">{{ __('New chat') }}</h2>
                 <button type="button" @click="showNew = false"
                         class="rounded-lg p-1.5 text-slate-400 hover:bg-[#E8EEF4] hover:text-slate-700 transition-colors">
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -619,12 +617,12 @@
                         <button type="button" @click="setType('direct')"
                                 :class="newType === 'direct' ? 'bg-[var(--brand)] text-white font-medium' : 'text-slate-600 hover:bg-[#E8EEF4]'"
                                 class="flex-1 py-2 border-r border-[#C8D3E0] transition-colors">
-                            Direct message
+                            {{ __('Direct message') }}
                         </button>
                         <button type="button" @click="setType('group')"
                                 :class="newType === 'group' ? 'bg-[var(--brand)] text-white font-medium' : 'text-slate-600 hover:bg-[#E8EEF4]'"
                                 class="flex-1 py-2 transition-colors">
-                            Group chat
+                            {{ __('Group chat') }}
                         </button>
                     </div>
                 </div>
@@ -641,20 +639,20 @@
 
                     {{-- GROUP NAME --}}
                     <div x-show="newType === 'group'" x-cloak style="display:none">
-                        <label class="block text-xs font-semibold text-slate-500 uppercase tracking-widest mb-1.5">Group name</label>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase tracking-widest mb-1.5">{{ __('Group name') }}</label>
                         <input type="text" name="name" x-model="newName" maxlength="80"
-                               placeholder="e.g. CS101 Study Group"
+                               placeholder="{{ __('e.g. CS101 Study Group') }}"
                                class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2 text-sm text-slate-900
                                       placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all">
                     </div>
 
                     {{-- MODULE TAG --}}
                     <div>
-                        <label class="block text-xs font-semibold text-slate-500 uppercase tracking-widest mb-1.5">Module (optional)</label>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase tracking-widest mb-1.5">{{ __('Module (optional)') }}</label>
                         <select name="course_id"
                                 class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2 text-sm text-slate-600
                                        outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all">
-                            <option value="">No module</option>
+                            <option value="">{{ __('No module') }}</option>
                             @foreach($inboxCourses ?? [] as $course)
                                 <option value="{{ $course->id }}">{{ $course->code }} — {{ $course->name }}</option>
                             @endforeach
@@ -664,11 +662,11 @@
                     {{-- PEOPLE --}}
                     <div>
                         <label class="block text-xs font-semibold text-slate-500 uppercase tracking-widest mb-1.5">
-                            <span x-show="newType === 'direct'">Who</span>
+                            <span x-show="newType === 'direct'">{{ __('Who') }}</span>
                             <span x-show="newType === 'group'">Members (<span x-text="picked.length"></span> selected)</span>
                         </label>
 
-                        <input type="search" x-model="recipientSearch" placeholder="Search people..."
+                        <input type="search" x-model="recipientSearch" placeholder="{{ __('Search people...') }}"
                                class="w-full mb-2 rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2 text-sm text-slate-900
                                       placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all">
 
@@ -681,8 +679,8 @@
 
                             <template x-if="filteredRecipients.length === 0">
                                 <li class="px-4 py-6 text-xs text-slate-400 text-center">
-                                    <span x-show="recipients.length === 0">You have no one to message yet.</span>
-                                    <span x-show="recipients.length > 0">No one matches that search.</span>
+                                    <span x-show="recipients.length === 0">{{ __('You have no one to message yet.') }}</span>
+                                    <span x-show="recipients.length > 0">{{ __('No one matches that search.') }}</span>
                                 </li>
                             </template>
 
@@ -713,13 +711,13 @@
                 <div class="border-t border-[#C8D3E0] px-6 py-3 flex justify-between items-center flex-shrink-0 bg-[#F2F5F9]">
                     <button type="button" @click="showNew = false"
                             class="text-xs font-medium text-slate-500 hover:text-slate-700 transition-colors">
-                        Cancel
+                        {{ __('Cancel') }}
                     </button>
                     <button type="submit" :disabled="!canStart"
                             :class="canStart ? 'bg-[var(--brand)] hover:bg-[var(--brand-hover)]' : 'bg-slate-300 cursor-not-allowed'"
                             class="rounded-lg text-white text-sm font-medium px-5 py-2 transition-colors">
-                        <span x-show="newType === 'direct'">Start chat</span>
-                        <span x-show="newType === 'group'">Create group</span>
+                        <span x-show="newType === 'direct'">{{ __('Start chat') }}</span>
+                        <span x-show="newType === 'group'">{{ __('Create group') }}</span>
                     </button>
                 </div>
 

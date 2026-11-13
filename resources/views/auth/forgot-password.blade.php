@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Forgot Password — NOVA</title>
+    <title>{{ __('Forgot Password — NOVA') }}</title>
     @vite('resources/css/app.css')
 
     @include('partials.theme')
@@ -37,13 +37,12 @@
 
                 {{-- HEADING --}}
                 <h2 class="text-center text-sm font-semibold tracking-wide uppercase text-slate-800 mb-2">
-                    Password Reset
+                    {{ __('Password Reset') }}
                 </h2>
 
                 {{-- MESSAGE --}}
                 <p class="text-center text-sm text-slate-600 leading-relaxed mb-6">
-                    Password resets on NOVA are handled by your administrator.
-                    Please reach out with your registered email to request a reset.
+                    {{ __('Password resets on NOVA are handled by your administrator. Please reach out with your registered email to request a reset.') }}
                 </p>
 
                 {{-- CONTACT DETAILS --}}
@@ -53,7 +52,7 @@
                 <a href="{{ route('login') }}"
                    class="block w-full text-center rounded-sm py-2.5 text-sm font-semibold tracking-wide uppercase text-white transition-colors
                           bg-[var(--ink)] hover:bg-[#1B2D47]">
-                    Back to sign in
+                    {{ __('Back to sign in') }}
                 </a>
 
             </div>

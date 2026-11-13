@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Help')
-@section('page-title', 'Help')
+@section('title', __('Help'))
+@section('page-title', __('Help'))
 
 @section('content')
     @include('pages.shared.help')

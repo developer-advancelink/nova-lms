@@ -1,4 +1,4 @@
-<x-guest-layout title="Confirm Password">
+<x-guest-layout title="{{ __('Confirm Password') }}">
 
     {{-- ICON --}}
     <div class="flex justify-center mb-5">
@@ -11,12 +11,12 @@
 
     {{-- HEADING --}}
     <h2 class="text-center text-sm font-semibold tracking-wide uppercase text-slate-800 mb-2">
-        Confirm Password
+        {{ __('Confirm Password') }}
     </h2>
 
     {{-- MESSAGE --}}
     <p class="text-center text-sm text-slate-600 leading-relaxed mb-6">
-        This is a secure area of NOVA. Please confirm your password before continuing.
+        {{ __('This is a secure area of NOVA. Please confirm your password before continuing.') }}
     </p>
 
     {{-- FORM --}}
@@ -27,7 +27,7 @@
         {{-- PASSWORD --}}
         <div>
             <label for="password" class="block text-[11px] font-semibold tracking-wide uppercase text-slate-600 mb-1.5">
-                Password
+                {{ __('Password') }}
             </label>
             <input type="password"
                    name="password"
@@ -43,7 +43,7 @@
         <button type="submit"
                 class="w-full rounded-sm py-2.5 text-sm font-semibold tracking-wide uppercase text-white transition-colors
                        bg-[var(--ink)] hover:bg-[#1B2D47]">
-            Confirm
+            {{ __('Confirm') }}
         </button>
 
     </form>

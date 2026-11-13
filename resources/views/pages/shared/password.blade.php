@@ -6,10 +6,10 @@
 
     {{-- HEADER --}}
     <div class="px-6 py-4 border-b border-[#C8D3E0] flex justify-between items-center">
-        <h2 class="text-base font-semibold text-slate-900">Change Password</h2>
+        <h2 class="text-base font-semibold text-slate-900">{{ __('Change Password') }}</h2>
         <button form="password-form" type="submit"
                 class="rounded-lg bg-[var(--brand)] text-white text-sm font-medium px-4 py-2 hover:bg-[var(--brand-hover)] transition-colors">
-            Update Password
+            {{ __('Update Password') }}
         </button>
     </div>
 
@@ -52,20 +52,20 @@
 
             {{-- CURRENT PASSWORD --}}
             <div>
-                <label class="block text-xs font-medium text-slate-600 mb-1.5">Current Password</label>
+                <label class="block text-xs font-medium text-slate-600 mb-1.5">{{ __('Current Password') }}</label>
                 <input type="password"
                        name="current_password"
-                       placeholder="Enter current password"
+                       placeholder="{{ __('Enter current password') }}"
                        class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-900
                               placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white focus:border-[var(--brand)] transition-all">
             </div>
 
             {{-- NEW PASSWORD --}}
             <div>
-                <label class="block text-xs font-medium text-slate-600 mb-1.5">New Password</label>
+                <label class="block text-xs font-medium text-slate-600 mb-1.5">{{ __('New Password') }}</label>
                 <input type="password"
                        name="password"
-                       placeholder="Enter new password"
+                       placeholder="{{ __('Enter new password') }}"
                        x-model="password"
                        class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-900
                               placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white focus:border-[var(--brand)] transition-all">
@@ -111,10 +111,10 @@
 
             {{-- CONFIRM PASSWORD --}}
             <div>
-                <label class="block text-xs font-medium text-slate-600 mb-1.5">Confirm New Password</label>
+                <label class="block text-xs font-medium text-slate-600 mb-1.5">{{ __('Confirm New Password') }}</label>
                 <input type="password"
                        name="password_confirmation"
-                       placeholder="Confirm new password"
+                       placeholder="{{ __('Confirm new password') }}"
                        class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-900
                               placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white focus:border-[var(--brand)] transition-all">
             </div>

@@ -163,6 +163,96 @@ class LocalisationTest extends TestCase
         $this->assertSame('Pelajar SPT', $this->student()->roleLabel());
     }
 
+    public function test_an_admin_screen_renders_in_malay(): void
+    {
+        $this->bilingual();
+
+        $this->actingAs(User::factory()->departmentAdmin('SPT')->create())
+            ->withSession(['locale' => 'ms'])
+            ->get('/admin/dashboard')
+            ->assertOk()
+            ->assertSee('Papan Pemuka')
+            ->assertSee('Perlukan perhatian anda')
+            ->assertSee('Akaun baharu');
+    }
+
+    public function test_a_lecturer_screen_renders_in_malay(): void
+    {
+        $this->bilingual();
+
+        $this->actingAs(User::factory()->lecturer('SPT')->create())
+            ->withSession(['locale' => 'ms'])
+            ->get('/lecturer/dashboard')
+            ->assertOk()
+            ->assertSee('Tindakan pantas')
+            ->assertSee('Penghantaran tertunggak');
+    }
+
+    public function test_validation_messages_and_field_names_are_translated(): void
+    {
+        $this->bilingual();
+
+        // Laravel's own messages come from lang/ms/validation.php, and the
+        // field names from its 'attributes' array -- without those the
+        // message is Malay but names the column, so a person is told that
+        // "lecturer_id" wajib diisi.
+        $this->actingAs(User::factory()->departmentAdmin('SPT')->create())
+            ->withSession(['locale' => 'ms'])
+            ->from('/admin/users/create')
+            ->post(route('admin.users.store'), [])
+            ->assertSessionHasErrors();
+
+        $errors = session('errors')->getBag('default');
+
+        $this->assertSame('nama wajib diisi.', $errors->first('name'));
+        $this->assertSame('alamat e-mel wajib diisi.', $errors->first('email'));
+    }
+
+    public function test_a_flash_message_is_translated(): void
+    {
+        $this->bilingual();
+
+        $student = User::factory()->student('SPT')->create();
+
+        $this->actingAs($student)
+            ->withSession(['locale' => 'ms'])
+            ->patch('/account', [
+                'name' => 'Nama Baharu',
+                'email' => $student->email,
+                'bio' => 'Sedikit tentang saya.',
+            ])
+            ->assertSessionHas('success', 'Profil berjaya dikemas kini.');
+    }
+
+    public function test_the_sign_in_failure_is_translated(): void
+    {
+        $this->bilingual();
+
+        // Reaches lang/ms/auth.php rather than ms.json: LoginRequest asks
+        // for it by its namespaced key.
+        $this->withSession(['locale' => 'ms'])
+            ->from('/login')
+            ->post('/login', ['email' => 'nobody@mindef.gov.bn', 'password' => 'wrong-password'])
+            ->assertSessionHasErrors([
+                'email' => 'Butiran ini tidak sepadan dengan rekod kami.',
+            ]);
+    }
+
+    public function test_signing_out_keeps_the_language(): void
+    {
+        $this->bilingual();
+
+        // The session is invalidated on the way out, which took the choice
+        // with it: someone who had just switched to Malay was handed the
+        // sign-in screen back in English.
+        $this->actingAs($this->student())
+            ->withSession(['locale' => 'ms'])
+            ->post('/logout')
+            ->assertRedirect('/');
+
+        $this->assertSame('ms', session('locale'));
+    }
+
     public function test_every_translated_string_has_a_malay_entry(): void
     {
         $catalogue = json_decode(file_get_contents(base_path('lang/ms.json')), true);

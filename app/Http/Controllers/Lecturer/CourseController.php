@@ -62,6 +62,6 @@ class CourseController extends Controller
     {
         $course->update($request->validated());
 
-        return redirect()->back()->with('success', 'Course updated successfully.');
+        return redirect()->back()->with('success', __('Course updated successfully.'));
     }
 }

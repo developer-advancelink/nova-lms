@@ -38,10 +38,10 @@
 
     {{-- HEADER --}}
     <div class="px-6 py-4 border-b border-[#C8D3E0] flex justify-between items-center">
-        <h2 class="text-base font-semibold text-slate-900">Profile</h2>
+        <h2 class="text-base font-semibold text-slate-900">{{ __('Profile') }}</h2>
         <button form="profile-form" type="submit"
                 class="rounded-lg bg-[var(--brand)] text-white text-sm font-medium px-4 py-2 hover:bg-[var(--brand-hover)] transition-colors">
-            Save Changes
+            {{ __('Save Changes') }}
         </button>
     </div>
 
@@ -56,13 +56,13 @@
             {{-- PERSONAL DETAILS --}}
             <div>
 
-                <p class="text-xs font-medium text-slate-400 uppercase tracking-wide mb-4">Personal Details</p>
+                <p class="text-xs font-medium text-slate-400 uppercase tracking-wide mb-4">{{ __('Personal Details') }}</p>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
 
                     {{-- FULL NAME — editable --}}
                     <div>
-                        <label class="block text-xs font-medium text-slate-600 mb-1.5">Full Name</label>
+                        <label class="block text-xs font-medium text-slate-600 mb-1.5">{{ __('Full Name') }}</label>
                         <input type="text"
                                name="name"
                                value="{{ old('name', $user->name) }}"
@@ -77,7 +77,7 @@
                             </label>
                             @if(!$isAdmin)
                                 <span class="text-[10px] font-medium text-slate-400 bg-[#E8EEF4] border border-[#C8D3E0] rounded-full px-2 py-0.5">
-                                    Admin only
+                                    {{ __('Admin only') }}
                                 </span>
                             @endif
                         </div>
@@ -91,7 +91,7 @@
 
                     {{-- EMAIL — editable --}}
                     <div>
-                        <label class="block text-xs font-medium text-slate-600 mb-1.5">Email Address</label>
+                        <label class="block text-xs font-medium text-slate-600 mb-1.5">{{ __('Email Address') }}</label>
                         <input type="email"
                                name="email"
                                value="{{ old('email', $user->email) }}"
@@ -106,7 +106,7 @@
                             </label>
                             @if(!$isAdmin)
                                 <span class="text-[10px] font-medium text-slate-400 bg-[#E8EEF4] border border-[#C8D3E0] rounded-full px-2 py-0.5">
-                                    Admin only
+                                    {{ __('Admin only') }}
                                 </span>
                             @endif
                         </div>
@@ -122,7 +122,7 @@
 
                 {{-- BIO — editable --}}
                 <div class="mt-4">
-                    <label class="block text-xs font-medium text-slate-600 mb-1.5">Bio</label>
+                    <label class="block text-xs font-medium text-slate-600 mb-1.5">{{ __('Bio') }}</label>
                     <textarea name="bio"
                               rows="3"
                               class="w-full rounded-lg px-3 py-2.5 text-sm outline-none transition-all resize-none {{ $editable }}">{{ old('bio', $user->bio) }}</textarea>

@@ -59,7 +59,7 @@ class AnnouncementController extends Controller
 
         return redirect()
             ->route('admin.announcements.index')
-            ->with('success', "Announcement posted to {$announcement->audienceLabel()}.");
+            ->with('success', __('Announcement posted to :audience.', ['audience' => $announcement->audienceLabel()]));
     }
 
     public function destroy(Request $request, Announcement $announcement): RedirectResponse
@@ -75,6 +75,6 @@ class AnnouncementController extends Controller
 
         return redirect()
             ->route('admin.announcements.index')
-            ->with('success', 'Announcement withdrawn.');
+            ->with('success', __('Announcement withdrawn.'));
     }
 }

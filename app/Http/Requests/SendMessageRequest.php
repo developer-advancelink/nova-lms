@@ -50,8 +50,8 @@ class SendMessageRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'file.mimes' => 'That file type is not allowed here.',
-            'file.max'   => 'Attachments are limited to 10 MB.',
+            'file.mimes' => __('That file type is not allowed here.'),
+            'file.max'   => __('Attachments are limited to 10 MB.'),
         ];
     }
 }

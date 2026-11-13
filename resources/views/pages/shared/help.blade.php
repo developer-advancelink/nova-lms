@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Help & Support')
-@section('page-title', 'Help & Support')
+@section('title', __('Help & Support'))
+@section('page-title', __('Help & Support'))
 
 @section('content')
 
@@ -11,14 +11,14 @@
 
     {{-- HERO SEARCH --}}
     <div class="rounded-2xl bg-[var(--brand)] p-8 text-white">
-        <h2 class="text-2xl font-semibold mb-1">How can we help you?</h2>
-        <p class="text-sm text-[#7C9EC0] mb-6">Search our help articles or browse by topic below.</p>
+        <h2 class="text-2xl font-semibold mb-1">{{ __('How can we help you?') }}</h2>
+        <p class="text-sm text-[#7C9EC0] mb-6">{{ __('Search our help articles or browse by topic below.') }}</p>
         <div class="relative max-w-lg">
             <svg class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[#7C9EC0]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z" />
             </svg>
             <input type="text"
-                   placeholder="Search help articles..."
+                   placeholder="{{ __('Search help articles...') }}"
                    class="w-full rounded-lg bg-[#0F2744] border border-[#26527A] pl-12 pr-4 py-3 text-sm text-white
                           placeholder:text-[#7C9EC0] outline-none focus:border-[var(--accent)] transition-all">
         </div>
@@ -37,7 +37,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
                         </svg>
                     </div>
-                    <h3 class="text-base font-semibold text-slate-900">Getting Started</h3>
+                    <h3 class="text-base font-semibold text-slate-900">{{ __('Getting Started') }}</h3>
                 </div>
                 <div x-data="{ open: null }" class="divide-y divide-[#E8EEF4]">
                     @foreach([
@@ -165,8 +165,8 @@
             {{-- CONTACT SUPPORT --}}
             <div class="rounded-2xl bg-white border border-[#C8D3E0] overflow-hidden">
                 <div class="px-6 py-4 border-b border-[#E8EEF4]">
-                    <h3 class="text-base font-semibold text-slate-900">Contact Support</h3>
-                    <p class="text-xs text-slate-400 mt-0.5">Can't find what you're looking for?</p>
+                    <h3 class="text-base font-semibold text-slate-900">{{ __('Contact Support') }}</h3>
+                    <p class="text-xs text-slate-400 mt-0.5">{{ __("Can't find what you're looking for?") }}</p>
                 </div>
                 <div class="p-5 space-y-4">
                     <a href="mailto:{{ config('tenant.support.email') }}"
@@ -177,7 +177,7 @@
                             </svg>
                         </div>
                         <div>
-                            <p class="text-xs font-semibold text-slate-700">Email Support</p>
+                            <p class="text-xs font-semibold text-slate-700">{{ __('Email Support') }}</p>
                             <p class="text-xs text-slate-400">{{ config('tenant.support.email') }}</p>
                         </div>
                     </a>
@@ -190,7 +190,7 @@
                             </svg>
                         </div>
                         <div>
-                            <p class="text-xs font-semibold text-slate-700">Phone Support</p>
+                            <p class="text-xs font-semibold text-slate-700">{{ __('Phone Support') }}</p>
                             <p class="text-xs text-slate-400">{{ config('tenant.support.phone') }}</p>
                         </div>
                     </a>
@@ -203,7 +203,7 @@
                             </svg>
                         </div>
                         <div>
-                            <p class="text-xs font-semibold text-slate-700">Location</p>
+                            <p class="text-xs font-semibold text-slate-700">{{ __('Location') }}</p>
                             <p class="text-xs text-slate-400">{{ config('tenant.support.office') }}</p>
                         </div>
                     </div>
@@ -213,7 +213,7 @@
             {{-- QUICK LINKS --}}
             <div class="rounded-2xl bg-white border border-[#C8D3E0] overflow-hidden">
                 <div class="px-6 py-4 border-b border-[#E8EEF4]">
-                    <h3 class="text-base font-semibold text-slate-900">Quick Links</h3>
+                    <h3 class="text-base font-semibold text-slate-900">{{ __('Quick Links') }}</h3>
                 </div>
                 <div class="p-3 space-y-1">
                     @php
@@ -241,22 +241,25 @@
 
             {{-- SYSTEM INFO --}}
             <div class="rounded-2xl bg-white border border-[#C8D3E0] p-5">
-                <p class="text-[10px] font-semibold uppercase tracking-widest text-slate-400 mb-3">System Info</p>
+                <p class="text-[10px] font-semibold uppercase tracking-widest text-slate-400 mb-3">{{ __('System Info') }}</p>
                 <div class="space-y-2 text-xs text-slate-500">
                     <div class="flex justify-between">
-                        <span class="text-slate-400">Platform</span>
+                        <span class="text-slate-400">{{ __('Platform') }}</span>
                         <span class="font-medium text-slate-700">NOVA E-LMS</span>
                     </div>
                     <div class="flex justify-between">
-                        <span class="text-slate-400">Operated by</span>
-                        <span class="font-medium text-slate-700">AdvancelinkCompany</span>
+                        <span class="text-slate-400">{{ __('Operated by') }}</span>
+                        {{-- Two words. The run-together spelling was a typo
+                             that survived because only the footer was ever
+                             checked for it. --}}
+                        <span class="font-medium text-slate-700">Advancelink Company</span>
                     </div>
                     <div class="flex justify-between">
-                        <span class="text-slate-400">Client</span>
+                        <span class="text-slate-400">{{ __('Client') }}</span>
                         <span class="font-medium text-slate-700">{{ config('tenant.name') }}</span>
                     </div>
                     <div class="flex justify-between">
-                        <span class="text-slate-400">Logged in as</span>
+                        <span class="text-slate-400">{{ __('Logged in as') }}</span>
                         <span class="font-medium text-slate-700">{{ Auth::user()->roleLabel() }}</span>
                     </div>
                 </div>

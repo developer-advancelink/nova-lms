@@ -37,11 +37,11 @@
 
         {{-- Legal links sit last in the markup but read right on desktop. --}}
         <div class="flex items-center gap-1 text-[#7C8AA0] order-3 sm:order-2">
-            <a href="/privacy"  class="text-[10px] hover:text-white transition-colors">Privacy Policy</a>
+            <a href="/privacy"  class="text-[10px] hover:text-white transition-colors">{{ __('Privacy Policy') }}</a>
             <span class="text-[#1A2D45] mx-1">&middot;</span>
-            <a href="/terms"    class="text-[10px] hover:text-white transition-colors">Terms of Use</a>
+            <a href="/terms"    class="text-[10px] hover:text-white transition-colors">{{ __('Terms of Use') }}</a>
             <span class="text-[#1A2D45] mx-1">&middot;</span>
-            <a href="/security" class="text-[10px] hover:text-white transition-colors">Security</a>
+            <a href="/security" class="text-[10px] hover:text-white transition-colors">{{ __('Security') }}</a>
         </div>
 
         <p class="text-[10px] text-[#7C8AA0] text-center order-2 sm:order-3 w-full sm:w-auto">

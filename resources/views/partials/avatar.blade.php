@@ -53,7 +53,7 @@
 
     <span class="{{ $class ?? 'w-16 h-16 rounded-xl' }} overflow-hidden flex-shrink-0 block">
         <svg viewBox="0 0 64 64" class="w-full h-full" role="img"
-             aria-label="Placeholder portrait for {{ $user->name }}">
+             aria-label="{{ __('Placeholder portrait for :name', ['name' => $user->name]) }}">
             <rect width="64" height="64" fill="{{ $bg }}" />
 
             {{-- Shoulders before the head, so the neck tucks behind them. --}}

@@ -62,7 +62,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                           d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
                 </svg>
-                <span class="text-sm font-semibold text-slate-900">Filters</span>
+                <span class="text-sm font-semibold text-slate-900">{{ __('Filters') }}</span>
             </div>
 
             {{-- SEARCH — a GET form; the rest of the state rides along hidden --}}
@@ -80,21 +80,21 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                     </svg>
                     <input type="search" name="q" value="{{ $filter->search }}"
-                           placeholder="Search by title..."
+                           placeholder="{{ __('Search by title...') }}"
                            class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] pl-9 pr-3 py-1.5 text-xs text-slate-900
                                   placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all">
                 </div>
 
                 <button type="submit"
                         class="rounded-lg bg-[var(--brand)] text-white text-xs font-medium px-3 py-1.5 hover:bg-[var(--brand-hover)] transition-colors flex-shrink-0">
-                    Search
+                    {{ __('Search') }}
                 </button>
             </form>
 
             @if($filter->isActive())
                 <a href="{{ $filter->clearUrl() }}"
                    class="text-xs font-medium text-slate-500 hover:text-rose-600 transition-colors flex-shrink-0">
-                    Clear filters
+                    {{ __('Clear filters') }}
                 </a>
             @endif
 
@@ -104,14 +104,14 @@
         <div class="px-4 sm:px-6 py-3.5 bg-[#F2F5F9] space-y-2.5">
 
             <div class="flex flex-wrap items-center gap-2">
-                <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-widest w-16 flex-shrink-0">Modules</span>
+                <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-widest w-16 flex-shrink-0">{{ __('Modules') }}</span>
 
                 <a href="{{ $filter->url(['courses' => []]) }}"
                    class="text-xs rounded-full border px-3 py-1 transition-colors
                           {{ $filter->courseIds === []
                               ? 'bg-[var(--brand)] text-white border-[var(--brand)] font-medium'
                               : 'bg-white text-slate-600 border-[#C8D3E0] hover:bg-[#E8EEF4]' }}">
-                    All modules
+                    {{ __('All modules') }}
                 </a>
 
                 @forelse($filterCourses as $c)
@@ -129,19 +129,19 @@
                         @endif
                     </a>
                 @empty
-                    <span class="text-xs text-slate-400">No modules to filter.</span>
+                    <span class="text-xs text-slate-400">{{ __('No modules to filter.') }}</span>
                 @endforelse
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
-                <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-widest w-16 flex-shrink-0">Type</span>
+                <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-widest w-16 flex-shrink-0">{{ __('Type') }}</span>
 
                 <a href="{{ $filter->url(['types' => []]) }}"
                    class="text-xs rounded-full border px-3 py-1 transition-colors
                           {{ $filter->types === []
                               ? 'bg-[var(--brand)] text-white border-[var(--brand)] font-medium'
                               : 'bg-white text-slate-600 border-[#C8D3E0] hover:bg-[#E8EEF4]' }}">
-                    Everything
+                    {{ __('Everything') }}
                 </a>
 
                 @foreach(CalendarFilter::TYPES as $key => $label)
@@ -190,7 +190,7 @@
                     </a>
                     <a href="{{ $filter->monthUrl(Carbon::today()) }}"
                        class="rounded-lg bg-[var(--brand)] text-white px-3 py-1.5 font-medium hover:bg-[var(--brand-hover)] transition-colors">
-                        Today
+                        {{ __('Today') }}
                     </a>
                     <a href="{{ $filter->monthUrl($month->copy()->addMonth()) }}"
                        class="rounded-lg border border-[#C8D3E0] px-3 py-1.5 text-slate-600 hover:bg-[#E8EEF4] transition-colors">
@@ -267,9 +267,13 @@
             {{-- Only shown when the filters are what emptied the month --}}
             @if($events->isEmpty() && $filter->isActive())
                 <p class="mt-4 text-xs text-slate-400">
-                    Nothing matches these filters in {{ $month->format('F Y') }}.
-                    <a href="{{ $filter->clearUrl() }}" class="text-[var(--brand)] font-medium hover:underline">Clear them</a>
-                    or try another month.
+                    {{-- Three keys rather than one sentence with markup in
+                         it: __() escapes what it returns, so a link inside a
+                         translation would reach the page as text. Each part
+                         stands on its own in Malay. --}}
+                    {{ __('Nothing matches these filters in :month.', ['month' => $month->format('F Y')]) }}
+                    <a href="{{ $filter->clearUrl() }}" class="text-[var(--brand)] font-medium hover:underline">{{ __('Clear them') }}</a>
+                    {{ __('or try another month.') }}
                 </p>
             @endif
 
@@ -296,15 +300,15 @@
                                     </p>
                                     @if(! $event->isAssignment())
                                         <span class="inline-block mt-1.5 text-xs font-medium text-slate-600 bg-[#E8EEF4] ring-1 ring-[#C8D3E0] rounded-full px-2 py-0.5">
-                                            Class
+                                            {{ __('Class') }}
                                         </span>
                                     @elseif($event->at->isToday())
                                         <span class="inline-block mt-1.5 text-xs font-medium text-amber-700 bg-amber-50 ring-1 ring-amber-200 rounded-full px-2 py-0.5">
-                                            Due today
+                                            {{ __('Due today') }}
                                         </span>
                                     @elseif($event->at->isTomorrow())
                                         <span class="inline-block mt-1.5 text-xs font-medium text-rose-700 bg-rose-50 ring-1 ring-rose-200 rounded-full px-2 py-0.5">
-                                            Due tomorrow
+                                            {{ __('Due tomorrow') }}
                                         </span>
                                     @endif
                                 </div>
@@ -313,9 +317,9 @@
                     @empty
                         <li class="text-sm text-slate-400">
                             @if($filter->isActive())
-                                Nothing matches these filters.
+                                {{ __('Nothing matches these filters.') }}
                             @else
-                                Nothing coming up.
+                                {{ __('Nothing coming up.') }}
                             @endif
                         </li>
                     @endforelse

@@ -66,7 +66,7 @@ class CourseController extends Controller
 
         return redirect()
             ->route('admin.courses.index')
-            ->with('success', "Module {$course->code} created.");
+            ->with('success', __('Module :code created.', ['code' => $course->code]));
     }
 
     public function show(Course $course): View
@@ -96,7 +96,7 @@ class CourseController extends Controller
 
         return redirect()
             ->route('admin.courses.index')
-            ->with('success', "Module {$course->code} updated.");
+            ->with('success', __('Module :code updated.', ['code' => $course->code]));
     }
 
     public function destroy(Course $course): RedirectResponse
@@ -114,7 +114,7 @@ class CourseController extends Controller
 
         return redirect()
             ->route('admin.courses.index')
-            ->with('success', "Module {$code} deleted.");
+            ->with('success', __('Module :code deleted.', ['code' => $code]));
     }
 
     /**

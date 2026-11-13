@@ -22,6 +22,6 @@ class AnnouncementController extends Controller
             'body'      => $request->input('body'),
         ]);
 
-        return redirect()->back()->with('success', 'Announcement posted.');
+        return redirect()->back()->with('success', __('Announcement posted.'));
     }
 }

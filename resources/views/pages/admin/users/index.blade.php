@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Accounts')
-@section('page-title', 'Accounts')
+@section('title', __('Accounts'))
+@section('page-title', __('Accounts'))
 
 @section('content')
 <div class="space-y-6"
@@ -31,15 +31,15 @@
                 $filtered = \App\Models\Department::tryFromValue(request('department'));
             @endphp
             <p class="text-xs text-slate-300 mt-0.5">
-                {{ $users->total() }} {{ Str::plural('account', $users->total()) }}
+                {{ trans_choice(':count account|:count accounts', $users->total(), ['count' => $users->total()]) }}
                 @if($filtered)
-                    in {{ $filtered->label() }}
+                    {{ __('in :department', ['department' => $filtered->label()]) }}
                 @elseif(Auth::user()->isSuperAdmin())
-                    — admin accounts only
+                    {{ __('— admin accounts only') }}
                 @elseif(Auth::user()->overseesAllDepartments())
-                    across every department
+                    {{ __('across every department') }}
                 @else
-                    in {{ Auth::user()->departmentEnum()?->label() ?? 'your department' }}
+                    {{ __('in :department', ['department' => Auth::user()->departmentEnum()?->label() ?? __('your department')]) }}
                 @endif
             </p>
 
@@ -57,7 +57,7 @@
         </div>
         <a href="{{ route('admin.users.create') }}"
            class="rounded-lg bg-[var(--accent)] text-[var(--ink)] text-sm font-semibold px-4 py-2 hover:bg-[var(--accent-hover)] transition-colors">
-            New account
+            {{ __('New account') }}
         </a>
     </div>
 
@@ -66,8 +66,8 @@
           class="rounded-2xl bg-white border border-[#C8D3E0] px-6 py-4 flex flex-wrap items-end gap-4">
 
         <div class="flex-1 min-w-full sm:min-w-48">
-            <label for="q" class="block text-xs font-medium text-slate-600 mb-1.5">Search</label>
-            <input type="text" id="q" name="q" value="{{ request('q') }}" placeholder="Name or email"
+            <label for="q" class="block text-xs font-medium text-slate-600 mb-1.5">{{ __('Search') }}</label>
+            <input type="text" id="q" name="q" value="{{ request('q') }}" placeholder="{{ __('Name or email') }}"
                    class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all">
         </div>
 
@@ -75,27 +75,27 @@
              rules out a department admin. --}}
         @if($spansDepartments)
             <div class="w-full sm:w-48">
-                <label for="department" class="block text-xs font-medium text-slate-600 mb-1.5">Department</label>
+                <label for="department" class="block text-xs font-medium text-slate-600 mb-1.5">{{ __('Department') }}</label>
                 <select id="department" name="department"
                         class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-900 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all">
-                    <option value="">All departments</option>
+                    <option value="">{{ __('All departments') }}</option>
                     @foreach($departments as $department)
                         <option value="{{ $department->value }}" @selected(request('department') === $department->value)>
                             {{ $department->label() }}
                         </option>
                     @endforeach
                     @if($showNoDepartmentOption)
-                        <option value="none" @selected(request('department') === 'none')>Administers the system</option>
+                        <option value="none" @selected(request('department') === 'none')>{{ __('Administers the system') }}</option>
                     @endif
                 </select>
             </div>
         @endif
 
         <div class="w-full sm:w-40">
-            <label for="role" class="block text-xs font-medium text-slate-600 mb-1.5">Role</label>
+            <label for="role" class="block text-xs font-medium text-slate-600 mb-1.5">{{ __('Role') }}</label>
             <select id="role" name="role"
                     class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-900 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all">
-                <option value="">All roles</option>
+                <option value="">{{ __('All roles') }}</option>
                 @foreach(['student', 'lecturer', 'admin'] as $role)
                     <option value="{{ $role }}" @selected(request('role') === $role)>{{ ucfirst($role) }}</option>
                 @endforeach
@@ -104,13 +104,13 @@
 
         <button type="submit"
                 class="rounded-lg bg-[var(--brand)] text-white text-sm font-medium px-4 py-2.5 hover:bg-[var(--brand-hover)] transition-colors">
-            Filter
+            {{ __('Filter') }}
         </button>
 
         @if(request()->hasAny(['q', 'department', 'role']))
             <a href="{{ route('admin.users.index') }}"
                class="rounded-lg border border-[#C8D3E0] text-slate-600 text-sm font-medium px-4 py-2.5 hover:bg-[#E8EEF4] transition-colors">
-                Clear
+                {{ __('Clear') }}
             </a>
         @endif
     </form>
@@ -123,13 +123,13 @@
              so the class names survive the CSS build, which never sees a
              value this file only computes. --}}
         <div class="grid grid-cols-12 min-w-[620px] px-6 py-3 text-[10px] font-semibold text-slate-400 uppercase tracking-widest bg-[#E8EEF4] border-b border-[#C8D3E0]">
-            <div class="{{ $spansDepartments ? 'col-span-3' : 'col-span-4' }}">Name</div>
-            <div class="{{ $spansDepartments ? 'col-span-3' : 'col-span-4' }}">Email</div>
-            <div class="col-span-2">Role</div>
+            <div class="{{ $spansDepartments ? 'col-span-3' : 'col-span-4' }}">{{ __('Name') }}</div>
+            <div class="{{ $spansDepartments ? 'col-span-3' : 'col-span-4' }}">{{ __('Email') }}</div>
+            <div class="col-span-2">{{ __('Role') }}</div>
             @if($spansDepartments)
-                <div class="col-span-2">Department</div>
+                <div class="col-span-2">{{ __('Department') }}</div>
             @endif
-            <div class="col-span-2 text-right">Actions</div>
+            <div class="col-span-2 text-right">{{ __('Actions') }}</div>
         </div>
 
         {{-- Rows arrive ordered by role (students, lecturers, admins) then
@@ -185,7 +185,7 @@
                             @else
                                 {{-- Fail-closed state: this account can see nothing. --}}
                                 <span class="text-xs font-medium rounded-full px-2.5 py-0.5 bg-rose-50 text-rose-700">
-                                    No department
+                                    {{ __('No department') }}
                                 </span>
                             @endif
                         </div>
@@ -194,7 +194,7 @@
                     <div class="col-span-2 flex justify-end gap-2">
                         <a href="{{ route('admin.users.edit', $user) }}"
                            class="text-xs font-medium text-white bg-[var(--brand)] rounded-lg px-3 py-1.5 hover:bg-[var(--brand-hover)] transition-colors">
-                            Edit
+                            {{ __('Edit') }}
                         </a>
                         @unless($user->is(Auth::user()))
                             <button type="button"
@@ -206,14 +206,14 @@
                                             : 'This removes the account and every enrollment, submission and message belonging to it. This cannot be undone.')
                                     )"
                                     class="text-xs font-medium text-slate-600 border border-[#C8D3E0] rounded-lg px-3 py-1.5 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 transition-colors">
-                                Delete
+                                {{ __('Delete') }}
                             </button>
                         @endunless
                     </div>
 
                 </div>
             @empty
-                <p class="px-6 py-10 text-sm text-slate-400 text-center">No accounts match these filters.</p>
+                <p class="px-6 py-10 text-sm text-slate-400 text-center">{{ __('No accounts match these filters.') }}</p>
             @endforelse
         </div>
     </div>

@@ -23,7 +23,7 @@
 <form method="GET" class="flex items-center gap-2">
     <input type="hidden" name="section" value="{{ $section }}">
 
-    <label for="{{ $name }}-{{ $section }}" class="text-xs font-medium text-slate-500 flex-shrink-0">{{ $label }}</label>
+    <label for="{{ $name }}-{{ $section }}" class="text-xs font-medium text-slate-500 flex-shrink-0">{{ __($label) }}</label>
 
     <select id="{{ $name }}-{{ $section }}" name="{{ $name }}"
             {{-- Submitting on change keeps it to one interaction; the button
@@ -32,14 +32,14 @@
             class="rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-1.5 text-xs text-slate-900
                    outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all">
         @foreach($options as $value => $label)
-            <option value="{{ $value }}" @selected($current === $value)>{{ $label }}</option>
+            <option value="{{ $value }}" @selected($current === $value)>{{ __($label) }}</option>
         @endforeach
     </select>
 
     <noscript>
         <button type="submit"
                 class="rounded-lg bg-[var(--brand)] text-white text-xs font-medium px-3 py-1.5 hover:bg-[var(--brand-hover)] transition-colors">
-            Apply
+            {{ __('Apply') }}
         </button>
     </noscript>
 </form>

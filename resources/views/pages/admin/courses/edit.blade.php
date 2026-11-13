@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Edit module')
-@section('page-title', 'Edit module')
+@section('title', __('Edit module'))
+@section('page-title', __('Edit module'))
 
 @section('content')
 @php
@@ -40,7 +40,7 @@
         </div>
         <a href="{{ route('admin.courses.show', $course) }}"
            class="rounded-lg border border-white/30 text-white text-sm font-medium px-4 py-2 hover:bg-white/10 transition-colors">
-            Manage roster
+            {{ __('Manage roster') }}
         </a>
     </div>
 
@@ -61,7 +61,7 @@
                 <input type="hidden" name="department" value="{{ $course->department }}">
             @else
                 <div>
-                    <label for="department" class="{{ $label }}">Department</label>
+                    <label for="department" class="{{ $label }}">{{ __('Department') }}</label>
                     <select id="department" name="department" x-model="department" required
                             @disabled($enrolledCount > 0)
                             class="{{ $input }} {{ $enrolledCount > 0 ? 'cursor-not-allowed text-slate-500' : '' }}">
@@ -73,8 +73,7 @@
                         {{-- Disabled selects are not submitted. --}}
                         <input type="hidden" name="department" value="{{ $course->department }}">
                         <p class="text-xs text-slate-400 mt-1.5">
-                            {{ $enrolledCount }} student{{ $enrolledCount === 1 ? ' is' : 's are' }} enrolled. Remove them
-                            before moving this module to another department.
+                            {{ trans_choice(':count student is enrolled. Remove them before moving this module to another department.|:count students are enrolled. Remove them before moving this module to another department.', $enrolledCount, ['count' => $enrolledCount]) }}
                         </p>
                     @endif
                 </div>
@@ -82,11 +81,11 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                    <label for="code" class="{{ $label }}">Module code</label>
+                    <label for="code" class="{{ $label }}">{{ __('Module code') }}</label>
                     <input type="text" id="code" name="code" value="{{ old('code', $course->code) }}" required class="{{ $input }}">
                 </div>
                 <div>
-                    <label for="lecturer_id" class="{{ $label }}">Lecturer</label>
+                    <label for="lecturer_id" class="{{ $label }}">{{ __('Lecturer') }}</label>
                     <select id="lecturer_id" name="lecturer_id" required class="{{ $input }}">
                         <template x-for="lecturer in available" :key="lecturer.id">
                             <option :value="lecturer.id" x-text="lecturer.name"
@@ -94,29 +93,29 @@
                         </template>
                     </select>
                     <p x-show="available.length === 0" x-cloak class="text-xs text-rose-600 mt-1.5">
-                        No lecturers in this department yet.
+                        {{ __('No lecturers in this department yet.') }}
                     </p>
                 </div>
             </div>
 
             <div>
-                <label for="name" class="{{ $label }}">Module name</label>
+                <label for="name" class="{{ $label }}">{{ __('Module name') }}</label>
                 <input type="text" id="name" name="name" value="{{ old('name', $course->name) }}" required class="{{ $input }}">
             </div>
 
             <div>
-                <label for="description" class="{{ $label }}">Description</label>
+                <label for="description" class="{{ $label }}">{{ __('Description') }}</label>
                 <textarea id="description" name="description" rows="3" class="{{ $input }}">{{ old('description', $course->description) }}</textarea>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                    <label for="start_date" class="{{ $label }}">Start date</label>
+                    <label for="start_date" class="{{ $label }}">{{ __('Start date') }}</label>
                     <input type="date" id="start_date" name="start_date"
                            value="{{ old('start_date', $course->start_date?->format('Y-m-d')) }}" required class="{{ $input }}">
                 </div>
                 <div>
-                    <label for="end_date" class="{{ $label }}">End date</label>
+                    <label for="end_date" class="{{ $label }}">{{ __('End date') }}</label>
                     <input type="date" id="end_date" name="end_date"
                            value="{{ old('end_date', $course->end_date?->format('Y-m-d')) }}" required class="{{ $input }}">
                 </div>
@@ -127,11 +126,11 @@
         <div class="px-6 py-4 border-t border-[#E8EEF4] flex items-center justify-between">
             <a href="{{ route('admin.courses.index') }}"
                class="rounded-lg border border-[#C8D3E0] text-slate-600 text-sm font-medium px-4 py-2 hover:bg-[#E8EEF4] transition-colors">
-                Back
+                {{ __('Back') }}
             </a>
             <button type="submit"
                     class="rounded-lg bg-[var(--brand)] text-white text-sm font-medium px-4 py-2 hover:bg-[var(--brand-hover)] transition-colors">
-                Save changes
+                {{ __('Save changes') }}
             </button>
         </div>
     </form>
@@ -139,10 +138,9 @@
     {{-- DELETE --}}
     <div class="rounded-2xl bg-white border border-rose-200 overflow-hidden">
         <div class="px-6 py-4 border-b border-[#E8EEF4]">
-            <h3 class="font-semibold text-slate-900">Delete this module</h3>
+            <h3 class="font-semibold text-slate-900">{{ __('Delete this module') }}</h3>
             <p class="text-xs text-slate-500 mt-0.5">
-                Permanently removes the module and everything attached to it — assignments, materials,
-                announcements, schedules and submissions. This cannot be undone.
+                {{ __('Permanently removes the module and everything attached to it — assignments, materials, announcements, schedules and submissions. This cannot be undone.') }}
             </p>
         </div>
         <div class="px-6 py-4 flex justify-end">
@@ -159,7 +157,7 @@
                             @js('Delete module')
                         )"
                         class="rounded-lg border border-rose-200 text-rose-700 text-sm font-medium px-4 py-2 hover:bg-rose-50 transition-colors">
-                    Delete module
+                    {{ __('Delete module') }}
                 </button>
             @endif
         </div>
