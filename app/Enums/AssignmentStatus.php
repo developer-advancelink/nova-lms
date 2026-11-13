@@ -81,10 +81,10 @@ enum AssignmentStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Ongoing => 'Ongoing',
-            self::NotSubmitted => 'Not submitted',
-            self::Submitted => 'Submitted',
-            self::Graded => 'Graded',
+            self::Ongoing => __('Ongoing'),
+            self::NotSubmitted => __('Not submitted'),
+            self::Submitted => __('Submitted'),
+            self::Graded => __('Graded'),
         };
     }
 

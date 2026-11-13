@@ -30,16 +30,18 @@
         <p class="text-[10px] text-shell-fg">
             {{-- date('Y') rather than a fixed year: it reads 2026 today and
                  will not need editing in January. --}}
-            Copyright &copy; {{ date('Y') }} Advancelink Company. All Rights Reserved.
+            {{-- The company name is a name and stays put; only the
+                 sentence around it turns over. --}}
+            {{ __('Copyright © :year Advancelink Company. All Rights Reserved.', ['year' => date('Y')]) }}
         </p>
     </div>
 
     <div class="flex items-center gap-1 text-shell-fg">
-        <a href="/privacy"  class="text-[10px] hover:text-white transition-colors">Privacy Policy</a>
+        <a href="/privacy"  class="text-[10px] hover:text-white transition-colors">{{ __('Privacy Policy') }}</a>
         <span class="text-shell-dim mx-1">&middot;</span>
-        <a href="/terms"    class="text-[10px] hover:text-white transition-colors">Terms of Use</a>
+        <a href="/terms"    class="text-[10px] hover:text-white transition-colors">{{ __('Terms of Use') }}</a>
         <span class="text-shell-dim mx-1">&middot;</span>
-        <a href="/security" class="text-[10px] hover:text-white transition-colors">Security</a>
+        <a href="/security" class="text-[10px] hover:text-white transition-colors">{{ __('Security') }}</a>
     </div>
 
 </div>

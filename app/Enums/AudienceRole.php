@@ -55,8 +55,8 @@ enum AudienceRole: string
     public function label(): string
     {
         return match ($this) {
-            self::Staff => 'Staff only',
-            self::Students => 'Students only',
+            self::Staff => __('Staff only'),
+            self::Students => __('Students only'),
         };
     }
 
@@ -64,8 +64,8 @@ enum AudienceRole: string
     public function shortLabel(): string
     {
         return match ($this) {
-            self::Staff => 'Staff',
-            self::Students => 'Students',
+            self::Staff => __('Staff'),
+            self::Students => __('Students'),
         };
     }
 

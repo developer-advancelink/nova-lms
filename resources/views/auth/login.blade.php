@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -60,7 +60,7 @@
                              closes up rather than leaving a gap. --}}
                         @if(filled(config('tenant.tagline')))
                             <p class="text-sm text-shell-fg leading-relaxed">
-                                {{ config('tenant.tagline') }}
+                                {{ __(config('tenant.tagline')) }}
                             </p>
                         @endif
                     </div>
@@ -73,7 +73,7 @@
                         <span class="rounded-lg bg-shell-hover p-2 text-[var(--accent)] flex-shrink-0 group-hover:bg-shell-active transition-colors">
                             @include('partials.icon', ['name' => 'help', 'class' => 'w-4 h-4'])
                         </span>
-                        <span>Need an account, or can't get in?</span>
+                        <span>{{ __("Need an account, or can't get in?") }}</span>
                     </button>
 
                 </div>
@@ -81,8 +81,19 @@
                 {{-- ============ FORM PANEL ============ --}}
                 <div class="md:col-span-3 bg-white p-8 sm:p-10">
 
-                    <h1 class="text-3xl font-semibold text-[var(--brand)]">Welcome back</h1>
-                    <p class="text-sm text-slate-500 mt-1.5">Log in to continue to NOVA.</p>
+                    {{-- The switcher rides on the heading row rather than
+                         sitting in the brand panel: someone who cannot read
+                         the form is looking at the form, and this is the
+                         first place their eye lands after the heading. --}}
+                    <div class="flex items-start justify-between gap-4">
+                        <div class="min-w-0">
+                            <h1 class="text-3xl font-semibold text-[var(--brand)]">{{ __('Welcome back') }}</h1>
+                            <p class="text-sm text-slate-500 mt-1.5">{{ __('Log in to continue to NOVA.') }}</p>
+                        </div>
+                        <div class="-mt-1 flex-shrink-0">
+                            @include('partials.locale-switcher', ['variant' => 'light'])
+                        </div>
+                    </div>
 
                     {{-- SESSION STATUS --}}
                     @if(session('status'))
@@ -119,7 +130,7 @@
                              the pair, which the previous version did not. --}}
                         <div>
                             <label for="email" class="block text-xs font-medium text-slate-600 mb-1.5">
-                                Email address
+                                {{ __('Email address') }}
                             </label>
                             <div class="relative">
                                 <span class="{{ $leading }}">
@@ -143,7 +154,7 @@
                         {{-- PASSWORD --}}
                         <div>
                             <label for="password" class="block text-xs font-medium text-slate-600 mb-1.5">
-                                Password
+                                {{ __('Password') }}
                             </label>
                             <div class="relative">
                                 <span class="{{ $leading }}">
@@ -165,13 +176,13 @@
                                        name="remember"
                                        id="remember"
                                        class="rounded border-slate-400 text-[var(--brand)] focus:ring-[var(--brand)]">
-                                Remember me
+                                {{ __('Remember me') }}
                             </label>
 
                             <button type="button"
                                     @click="activeModal = 'forgot'"
                                     class="text-sm font-medium text-[var(--brand)] hover:text-[var(--brand-hover)] hover:underline underline-offset-2 transition-colors">
-                                Forgot password?
+                                {{ __('Forgot password?') }}
                             </button>
                         </div>
 
@@ -179,7 +190,7 @@
                                 class="w-full rounded-lg bg-[var(--brand)] py-3 text-sm font-semibold text-white
                                        hover:bg-[var(--brand-hover)] focus:outline-none focus:ring-2 focus:ring-[var(--brand)] focus:ring-offset-2
                                        transition-colors">
-                            Log in
+                            {{ __('Log in') }}
                         </button>
 
                     </form>
@@ -237,12 +248,11 @@
             </div>
 
             <h2 class="text-center text-sm font-semibold tracking-wide uppercase text-slate-800 mb-2">
-                Account Registration
+                {{ __('Account Registration') }}
             </h2>
 
             <p class="text-center text-sm text-slate-600 leading-relaxed mb-6">
-                Accounts on NOVA are created and managed by your administrator.
-                Please reach out with your name and role to request access.
+                {{ __('Accounts on NOVA are created and managed by your administrator. Please reach out with your name and role to request access.') }}
             </p>
 
             @include('partials.support-contact')
@@ -251,7 +261,7 @@
                     @click="activeModal = null"
                     class="block w-full text-center rounded-lg py-2.5 text-sm font-semibold tracking-wide uppercase text-white transition-colors
                            bg-[var(--ink)] hover:bg-[#1B2D47]">
-                Close
+                {{ __('Close') }}
             </button>
         </div>
 
@@ -278,12 +288,11 @@
             </div>
 
             <h2 class="text-center text-sm font-semibold tracking-wide uppercase text-slate-800 mb-2">
-                Password Reset
+                {{ __('Password Reset') }}
             </h2>
 
             <p class="text-center text-sm text-slate-600 leading-relaxed mb-6">
-                Password resets on NOVA are handled by your administrator.
-                Please reach out with your registered email to request a reset.
+                {{ __('Password resets on NOVA are handled by your administrator. Please reach out with your registered email to request a reset.') }}
             </p>
 
             @include('partials.support-contact')
@@ -292,7 +301,7 @@
                     @click="activeModal = null"
                     class="block w-full text-center rounded-lg py-2.5 text-sm font-semibold tracking-wide uppercase text-white transition-colors
                            bg-[var(--ink)] hover:bg-[#1B2D47]">
-                Close
+                {{ __('Close') }}
             </button>
         </div>
 

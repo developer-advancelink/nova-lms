@@ -6,10 +6,20 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\CourseMaterialController;
 use App\Http\Controllers\HelpController;
+use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\Chat;
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\Lecturer;
 use App\Http\Controllers\Student;
+
+/*
+|--------------------------------------------------------------------------
+| Language
+|--------------------------------------------------------------------------
+| Outside the auth group: the sign-in screen carries the switcher too, and
+| a visitor who cannot read the form yet is exactly who needs it.
+*/
+Route::post('/locale', [LocaleController::class, 'update'])->name('locale.update');
 
 /*
 |--------------------------------------------------------------------------

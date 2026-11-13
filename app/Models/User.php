@@ -218,22 +218,31 @@ class User extends Authenticatable
         $department = $this->departmentEnum()?->value ?? $this->department;
 
         if (! $this->isAdmin()) {
-            $role = ucfirst($this->role);
+            $role = __(ucfirst($this->role));
 
             // "SPT Lecturer", "PE Student". An account belonging to no
             // department has nothing to add, so the bare role stands.
-            return $department ? $department.' '.$role : $role;
+            //
+            // Composed through a pattern rather than concatenated: Malay puts
+            // the qualifier after the noun ("Pelajar SPT"), so the order has
+            // to be something a translation can change.
+            return $department
+                ? __(':department :role', ['department' => $department, 'role' => $role])
+                : $role;
         }
 
         if ($this->isDepartmentAdmin()) {
-            return $department.' Admin';
+            return __(':department :role', [
+                'department' => $department,
+                'role' => __('Admin'),
+            ]);
         }
 
         return match ($this->adminScope()) {
-            \App\Enums\AdminScope::System => 'System Admin',
-            \App\Enums\AdminScope::AllDepartments => 'Central Admin',
+            \App\Enums\AdminScope::System => __('System Admin'),
+            \App\Enums\AdminScope::AllDepartments => __('Central Admin'),
             // An admin row with no scope at all: say the least that is true.
-            default => 'Admin',
+            default => __('Admin'),
         };
     }
 
@@ -244,9 +253,9 @@ class User extends Authenticatable
     public function roleGroupLabel(): string
     {
         return match ($this->role) {
-            'admin'    => 'Administrators',
-            'lecturer' => 'Lecturers',
-            default    => 'Students',
+            'admin'    => __('Administrators'),
+            'lecturer' => __('Lecturers'),
+            default    => __('Students'),
         };
     }
 

@@ -11,6 +11,13 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Every web request, before anything renders. It has to run after the
+        // session has started, which is what appending to the web group gets
+        // us -- a global middleware would run too early to read the choice.
+        $middleware->web(append: [
+            \App\Http\Middleware\SetLocale::class,
+        ]);
+
         $middleware->alias([
             'student' => \App\Http\Middleware\StudentMiddleware::class,
             'lecturer' => \App\Http\Middleware\LecturerMiddleware::class,

@@ -84,7 +84,7 @@
              itself. --}}
         <button type="button"
                 @click="navOpen = false"
-                aria-label="Close navigation"
+                aria-label="{{ __('Close navigation') }}"
                 class="lg:hidden -mr-1 rounded-lg p-1.5 text-shell-fg hover:text-white hover:bg-shell-hover transition-colors flex-shrink-0">
             @include('partials.icon', ['name' => 'close', 'class' => 'w-4 h-4'])
         </button>
@@ -96,7 +96,7 @@
         @foreach($navGroups as $groupLabel => $items)
             <div>
                 <p class="text-[10px] font-semibold uppercase tracking-[0.14em] px-3 mb-2 text-shell-dim">
-                    {{ $groupLabel }}
+                    {{ __($groupLabel) }}
                 </p>
                 <div class="space-y-1">
 
@@ -113,7 +113,7 @@
                                         @include('partials.icon', ['name' => $item['icon'], 'class' => 'w-[18px] h-[18px]'])
                                     </span>
                                 @endisset
-                                <span class="flex-1">{{ $item['label'] }}</span>
+                                <span class="flex-1">{{ __($item['label']) }}</span>
                                 {{-- This one opens a panel rather than going
                                      somewhere, which nothing used to say. --}}
                                 <span class="flex-shrink-0 text-shell-dim group-hover:text-shell-fg transition-colors">
@@ -133,7 +133,7 @@
                                         @include('partials.icon', ['name' => $item['icon'], 'class' => 'w-[18px] h-[18px]'])
                                     </span>
                                 @endisset
-                                <span>{{ $item['label'] }}</span>
+                                <span>{{ __($item['label']) }}</span>
                             </a>
                         @endif
                     @endforeach
@@ -166,7 +166,7 @@
                 <span class="flex-shrink-0 text-shell-dim group-hover:text-shell-fg transition-colors">
                     @include('partials.icon', ['name' => 'logout', 'class' => 'w-[18px] h-[18px]'])
                 </span>
-                <span>Log out</span>
+                <span>{{ __('Log out') }}</span>
             </button>
         </form>
 
@@ -184,7 +184,7 @@
     >
 
         <div class="flex items-center justify-between px-5 h-16 border-b border-[#C8D3E0]">
-            <h2 class="font-semibold text-slate-900">Courses</h2>
+            <h2 class="font-semibold text-slate-900">{{ __('Courses') }}</h2>
             <button @click="openCourses = false"
                     class="rounded-lg p-1.5 text-slate-400 hover:bg-[#C8D3E0] hover:text-slate-700 transition-colors">
                 @include('partials.icon', ['name' => 'close', 'class' => 'w-4 h-4'])
@@ -195,11 +195,11 @@
 
             <a href="{{ $basePath }}/courses"
                class="block rounded-lg bg-white border border-[#C8D3E0] px-4 py-3 font-medium text-[var(--brand)] hover:bg-[#F0F4F8] transition-colors">
-                All courses
+                {{ __('All courses') }}
             </a>
 
             <div>
-                <p class="text-[10px] font-semibold text-slate-400 uppercase tracking-widest mb-2">{{ $coursesLabel }}</p>
+                <p class="text-[10px] font-semibold text-slate-400 uppercase tracking-widest mb-2">{{ __($coursesLabel) }}</p>
 
                 @forelse(($courses ?? collect()) as $course)
                     <a href="{{ $basePath }}/courses/{{ $course->id }}"
@@ -210,7 +210,7 @@
                     </a>
                 @empty
                     <p class="text-xs text-slate-400">
-                        {{ $role === 'lecturer' ? 'No courses assigned yet.' : 'No enrolled courses yet.' }}
+                        {{ $role === 'lecturer' ? __('No courses assigned yet.') : __('No enrolled courses yet.') }}
                     </p>
                 @endforelse
             </div>

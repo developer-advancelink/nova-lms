@@ -44,6 +44,16 @@ $profiles = [
         // Only ever a placeholder in the sign-in field.
         'email_domain' => 'mindef.gov.bn',
 
+        // The languages this institution offers, keyed by locale. One entry
+        // means no switcher is drawn at all -- the control only earns its
+        // place in the chrome when there is a choice to make.
+        //
+        // Adding 'ms' => 'Bahasa Melayu' here is all it takes to offer Malay
+        // on this deployment too; the translations are already in lang/ms.json.
+        'locales' => [
+            'en' => 'English',
+        ],
+
 
         // Navy and gold, which is this deployment's own identity. Emitted as
         // CSS custom properties by partials/theme.blade.php, so a palette is
@@ -98,6 +108,15 @@ $profiles = [
         ],
 
         'email_domain' => 'institution.edu',
+
+        // Two, so the switcher appears. Bahasa Melayu is the national
+        // language of Brunei, where this is being shown -- a room can watch
+        // the whole interface turn over mid-demonstration, which says more
+        // about the product than a slide claiming it is translatable.
+        'locales' => [
+            'en' => 'English',
+            'ms' => 'Bahasa Melayu',
+        ],
 
 
         // Teal and amber. Calm and institutional without reading as

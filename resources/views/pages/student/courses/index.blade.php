@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Courses')
-@section('page-title', 'Courses')
+@section('title', __('Courses'))
+@section('page-title', __('Courses'))
 
 @section('content')
 
@@ -45,21 +45,29 @@
                 'Content-Type': 'application/json',
             },
         });
-    }
+    },
+
+    {{-- Alpine reads these out of its own state rather than out of
+         interpolated markup: Js::from quotes and escapes them properly,
+         where a bare expression inside :title would break on an apostrophe. --}}
+    labels: {{ Illuminate\Support\Js::from([
+        'removeStar' => __('Remove from starred'),
+        'addStar'    => __('Add to starred'),
+    ]) }}
 }" class="space-y-6">
 
     {{-- PAGE HEADER --}}
     <div class="flex items-center justify-between">
         <div>
-            <h2 class="text-lg font-semibold text-white">My Courses</h2>
-            <p class="text-xs text-slate-300 mt-0.5">{{ $enrollments->count() }} course{{ $enrollments->count() === 1 ? '' : 's' }} enrolled</p>
+            <h2 class="text-lg font-semibold text-white">{{ __('My Courses') }}</h2>
+            <p class="text-xs text-slate-300 mt-0.5">{{ trans_choice(':count course enrolled|:count courses enrolled', $enrollments->count(), ['count' => $enrollments->count()]) }}</p>
         </div>
         <div class="relative">
             <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z" />
             </svg>
             <input type="text"
-                   placeholder="Search courses..."
+                   placeholder="{{ __('Search courses...') }}"
                    class="rounded-lg bg-white border border-[#C8D3E0] pl-9 pr-3 py-2 text-sm text-slate-700
                           placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all w-52">
         </div>
@@ -67,7 +75,7 @@
 
     {{-- STARRED COURSES --}}
     <div x-show="starred.length > 0" x-cloak>
-        <p class="text-[10px] font-semibold uppercase tracking-widest text-slate-400 mb-3">★ Starred</p>
+        <p class="text-[10px] font-semibold uppercase tracking-widest text-slate-400 mb-3">★ {{ __('Starred') }}</p>
         <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
             <template x-for="e in starred" :key="'starred-' + e.id">
                 <div class="rounded-2xl bg-white border border-[#C8D3E0] overflow-hidden hover:shadow-md transition-all group">
@@ -79,7 +87,7 @@
                                   x-text="e.code"></span>
                             <button @click="toggleStar(e)"
                                     class="text-xl leading-none transition-all hover:scale-110 text-[var(--accent)]"
-                                    title="Remove from starred">
+                                    :title="labels.removeStar">
                                 ★
                             </button>
                         </div>
@@ -89,7 +97,7 @@
                         <div class="pt-3 border-t border-[#E8EEF4]">
                             <a :href="e.url"
                                class="block text-center text-xs font-medium text-white bg-[var(--brand)] rounded-lg py-2 hover:bg-[var(--brand-hover)] transition-colors">
-                                Open Course
+                                {{ __('Open Course') }}
                             </a>
                         </div>
                     </div>
@@ -101,17 +109,17 @@
     {{-- ALL COURSES TABLE --}}
     <div>
         <p x-show="starred.length > 0" x-cloak
-           class="text-[10px] font-semibold uppercase tracking-widest text-slate-400 mb-3">All Courses</p>
+           class="text-[10px] font-semibold uppercase tracking-widest text-slate-400 mb-3">{{ __('All Courses') }}</p>
 
         <div class="rounded-2xl bg-white border border-[#C8D3E0] overflow-x-auto">
 
             {{-- TABLE HEADER --}}
             <div class="grid grid-cols-12 min-w-[620px] px-6 py-3 text-[10px] font-semibold text-slate-400 uppercase tracking-widest bg-[#E8EEF4] border-b border-[#C8D3E0]">
                 <div class="col-span-1"></div>
-                <div class="col-span-4">Course Name</div>
-                <div class="col-span-2">Code</div>
-                <div class="col-span-3">Duration</div>
-                <div class="col-span-2">Lecturer</div>
+                <div class="col-span-4">{{ __('Course Name') }}</div>
+                <div class="col-span-2">{{ __('Code') }}</div>
+                <div class="col-span-3">{{ __('Duration') }}</div>
+                <div class="col-span-2">{{ __('Lecturer') }}</div>
             </div>
 
             {{-- COURSE ROWS --}}
@@ -125,7 +133,7 @@
                                 <button @click="toggleStar(e)"
                                         class="text-xl leading-none transition-all hover:scale-110"
                                         :class="e.starred ? 'text-[var(--accent)]' : 'text-slate-300 hover:text-[var(--accent)]'"
-                                        :title="e.starred ? 'Remove from starred' : 'Add to starred'">
+                                        :title="e.starred ? labels.removeStar : labels.addStar">
                                     <span x-text="e.starred ? '★' : '☆'"></span>
                                 </button>
                             </div>
@@ -158,7 +166,7 @@
 
             <template x-if="all.length === 0">
                 <div class="px-6 py-12 text-sm text-slate-400 text-center">
-                    You are not enrolled in any courses yet.
+                    {{ __('You are not enrolled in any courses yet.') }}
                 </div>
             </template>
 

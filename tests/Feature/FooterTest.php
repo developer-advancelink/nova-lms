@@ -19,13 +19,15 @@ class FooterTest extends TestCase
     use RefreshDatabase;
 
     /**
-     * Matched against the markup, where the symbol is the &copy; entity
-     * rather than the character — assertSee compares the raw response, so a
-     * literal © here would never match however the page renders.
+     * The symbol is the character, not the &copy; entity. The line moved
+     * into lang/ms.json when the footer became translatable, and an entity
+     * written there would reach the page as &amp;copy; — Blade escapes what
+     * comes back from __(). A literal © renders identically and is what a
+     * translator can safely type.
      */
     private function line(): string
     {
-        return 'Copyright &copy; '.date('Y').' Advancelink Company. All Rights Reserved.';
+        return 'Copyright © '.date('Y').' Advancelink Company. All Rights Reserved.';
     }
 
     public function test_the_full_dashboard_footer_carries_the_line_and_the_mark(): void
@@ -63,7 +65,7 @@ class FooterTest extends TestCase
         $this->actingAs($student)
             ->get('/dashboard')
             ->assertOk()
-            ->assertSee('Copyright &copy; '.date('Y').' Advancelink Company.', false);
+            ->assertSee('Copyright © '.date('Y').' Advancelink Company.', false);
     }
 
     public function test_the_old_run_together_spelling_is_gone(): void

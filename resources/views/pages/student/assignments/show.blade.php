@@ -20,7 +20,7 @@
        class="inline-flex items-center gap-2 rounded-lg border border-white/30 px-4 py-2
               text-sm font-medium text-white hover:bg-white/10 hover:border-white/50 transition-colors">
         @include('partials.icon', ['name' => 'arrow', 'class' => 'w-4 h-4 rotate-180'])
-        Back to {{ $course->code }} assignments
+        {{ __('Back to :code assignments', ['code' => $course->code]) }}
     </a>
 
     {{-- The brief beside the submission rather than above it. One narrow
@@ -38,7 +38,7 @@
                 <h2 class="text-xl font-semibold text-slate-900">{{ $assignment->title }}</h2>
                 <p class="text-xs text-slate-400 mt-1">
                     {{ $course->code }} · {{ $course->name }}
-                    @if($assignment->week) · Week {{ $assignment->week }} @endif
+                    @if($assignment->week) · {{ __('Week :number', ['number' => $assignment->week]) }} @endif
                 </p>
             </div>
 
@@ -54,9 +54,9 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                    <p class="text-[10px] uppercase tracking-widest text-slate-400">Due</p>
+                    <p class="text-[10px] uppercase tracking-widest text-slate-400">{{ __('Due') }}</p>
                     <p class="text-sm mt-1 {{ $overdue ? 'text-rose-700 font-medium' : 'text-slate-800' }}">
-                        {{ $due?->format('d M Y, g:i A') ?? 'No deadline set' }}
+                        {{ $due?->format('d M Y, g:i A') ?? __('No deadline set') }}
                     </p>
                     @if($due)
                         <p class="text-xs text-slate-400 mt-0.5">{{ $due->diffForHumans() }}</p>
@@ -64,20 +64,20 @@
                 </div>
 
                 <div>
-                    <p class="text-[10px] uppercase tracking-widest text-slate-400">Marks</p>
+                    <p class="text-[10px] uppercase tracking-widest text-slate-400">{{ __('Marks') }}</p>
                     <p class="text-sm text-slate-800 mt-1">
-                        {{ $assignment->total_marks ? $assignment->total_marks.' marks' : 'Not weighted' }}
+                        {{ $assignment->total_marks ? __(':count marks', ['count' => $assignment->total_marks]) : __('Not weighted') }}
                     </p>
                 </div>
 
                 <div>
-                    <p class="text-[10px] uppercase tracking-widest text-slate-400">Set by</p>
-                    <p class="text-sm text-slate-800 mt-1">{{ $course->lecturer?->name ?? 'Unassigned' }}</p>
+                    <p class="text-[10px] uppercase tracking-widest text-slate-400">{{ __('Set by') }}</p>
+                    <p class="text-sm text-slate-800 mt-1">{{ $course->lecturer?->name ?? __('Unassigned') }}</p>
                 </div>
             </div>
 
             <div class="pt-4 border-t border-[#E8EEF4]">
-                <p class="text-[10px] uppercase tracking-widest text-slate-400 mb-2">Brief</p>
+                <p class="text-[10px] uppercase tracking-widest text-slate-400 mb-2">{{ __('Brief') }}</p>
                 @if($assignment->description)
                     {{-- whitespace-pre-line, because a brief typed with line
                          breaks should keep them rather than collapsing into
@@ -86,7 +86,7 @@
                          full width of a monitor is genuinely hard to read. --}}
                     <p class="text-base text-slate-700 leading-relaxed whitespace-pre-line max-w-prose">{{ $assignment->description }}</p>
                 @else
-                    <p class="text-sm text-slate-400">No brief was written for this assignment.</p>
+                    <p class="text-sm text-slate-400">{{ __('No brief was written for this assignment.') }}</p>
                 @endif
             </div>
 
@@ -96,7 +96,7 @@
     {{-- YOUR SUBMISSION --}}
     <div class="rounded-2xl bg-white border border-[#C8D3E0] overflow-hidden">
         <div class="px-6 py-4 border-b border-[#E8EEF4]">
-            <h3 class="font-semibold text-slate-900">Your submission</h3>
+            <h3 class="font-semibold text-slate-900">{{ __('Your submission') }}</h3>
         </div>
 
         <div class="px-6 py-5">
@@ -107,15 +107,14 @@
                     </span>
                     <div>
                         <p class="text-sm font-medium text-slate-800">
-                            {{ $overdue ? 'Nothing was handed in, and the deadline has passed.' : 'Nothing handed in yet.' }}
+                            {{ $overdue ? __('Nothing was handed in, and the deadline has passed.') : __('Nothing handed in yet.') }}
                         </p>
                         {{-- Says what to do rather than offering a button
                              that does nothing: NOVA has no upload route for
                              students, so work is handed in the way the
                              module already does it. --}}
                         <p class="text-xs text-slate-500 mt-1">
-                            Hand your work to {{ $course->lecturer?->name ?? 'your lecturer' }} the way this module
-                            normally collects it. Once it is marked, the result and any feedback appear here.
+                            {{ __('Hand your work to :lecturer the way this module normally collects it. Once it is marked, the result and any feedback appear here.', ['lecturer' => $course->lecturer?->name ?? __('your lecturer')]) }}
                         </p>
                     </div>
                 </div>
@@ -123,17 +122,17 @@
                 <div class="space-y-5">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <p class="text-[10px] uppercase tracking-widest text-slate-400">Handed in</p>
+                            <p class="text-[10px] uppercase tracking-widest text-slate-400">{{ __('Handed in') }}</p>
                             <p class="text-sm text-slate-800 mt-1">
-                                {{ $submission->submitted_at?->format('d M Y, g:i A') ?? 'Date not recorded' }}
+                                {{ $submission->submitted_at?->format('d M Y, g:i A') ?? __('Date not recorded') }}
                             </p>
                             @if($submission->submitted_at && $due && $submission->submitted_at->gt($due))
-                                <p class="text-xs text-amber-700 mt-0.5">After the deadline</p>
+                                <p class="text-xs text-amber-700 mt-0.5">{{ __('After the deadline') }}</p>
                             @endif
                         </div>
 
                         <div>
-                            <p class="text-[10px] uppercase tracking-widest text-slate-400">Result</p>
+                            <p class="text-[10px] uppercase tracking-widest text-slate-400">{{ __('Result') }}</p>
                             @if($submission->hasScore())
                                 <p class="text-sm text-slate-800 mt-1">
                                     <span class="font-semibold">{{ $submission->scoreLabel() }}</span>
@@ -144,18 +143,18 @@
                                     @endif
                                 </p>
                             @else
-                                <p class="text-sm text-slate-500 mt-1">Not marked yet</p>
+                                <p class="text-sm text-slate-500 mt-1">{{ __('Not marked yet') }}</p>
                             @endif
                         </div>
                     </div>
 
                     <div class="pt-4 border-t border-[#E8EEF4]">
-                        <p class="text-[10px] uppercase tracking-widest text-slate-400 mb-2">Feedback</p>
+                        <p class="text-[10px] uppercase tracking-widest text-slate-400 mb-2">{{ __('Feedback') }}</p>
                         @if($submission->feedback)
                             <p class="text-base text-slate-700 leading-relaxed whitespace-pre-line">{{ $submission->feedback }}</p>
                         @else
                             <p class="text-sm text-slate-400">
-                                {{ $submission->hasScore() ? 'No written feedback was left.' : 'Feedback appears once this is marked.' }}
+                                {{ $submission->hasScore() ? __('No written feedback was left.') : __('Feedback appears once this is marked.') }}
                             </p>
                         @endif
                     </div>

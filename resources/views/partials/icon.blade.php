@@ -50,6 +50,13 @@
         'mail' => ['M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z'],
 
         'lock' => ['M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z'],
+
+        // Two paths, not one: the circle, and the meridian plus equator that
+        // make it read as a globe rather than as a clock face at 18px.
+        'globe' => [
+            'M21 12a9 9 0 11-18 0 9 9 0 0118 0z',
+            'M3.6 9h16.8M3.6 15h16.8M12 3a15 15 0 010 18 15 15 0 010-18z',
+        ],
     ];
 @endphp
 

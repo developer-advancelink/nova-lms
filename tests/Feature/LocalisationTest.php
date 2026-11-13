@@ -1,0 +1,230 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Course;
+use App\Models\Enrollment;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\App;
+use Tests\TestCase;
+
+/**
+ * Switching language.
+ *
+ * The suite runs as the 'mod' tenant (pinned in phpunit.xml), which offers
+ * one language. Every test that needs a choice therefore says so in its own
+ * config override rather than leaning on whichever profile happens to be
+ * deployed — the point of the feature is that the set of languages is a
+ * property of the institution, not of the code.
+ */
+class LocalisationTest extends TestCase
+{
+    use RefreshDatabase;
+
+    /** Two languages on offer, as the demo profile has. */
+    private function bilingual(): void
+    {
+        config(['tenant.locales' => [
+            'en' => 'English',
+            'ms' => 'Bahasa Melayu',
+        ]]);
+    }
+
+    private function student(): User
+    {
+        $student = User::factory()->student('SPT')->create();
+
+        $course = Course::create([
+            'code' => 'SPT101',
+            'name' => 'SPT101 module',
+            'department' => 'SPT',
+            'lecturer_id' => User::factory()->lecturer('SPT')->create()->id,
+            'start_date' => '2026-01-01',
+            'end_date' => '2026-12-31',
+        ]);
+        Enrollment::create(['user_id' => $student->id, 'course_id' => $course->id]);
+
+        return $student;
+    }
+
+    public function test_the_switcher_is_drawn_when_there_is_a_choice(): void
+    {
+        $this->bilingual();
+
+        $this->actingAs($this->student())
+            ->get('/dashboard')
+            ->assertOk()
+            ->assertSee('Bahasa Melayu')
+            ->assertSee(route('locale.update'), false);
+    }
+
+    public function test_the_switcher_is_absent_when_the_institution_offers_one_language(): void
+    {
+        // What the Ministry deployment actually has. A menu with a single
+        // item is furniture, and the chrome of every screen is the last
+        // place to put furniture.
+        config(['tenant.locales' => ['en' => 'English']]);
+
+        $this->actingAs($this->student())
+            ->get('/dashboard')
+            ->assertOk()
+            ->assertDontSee(route('locale.update'), false);
+    }
+
+    public function test_choosing_a_language_persists_it(): void
+    {
+        $this->bilingual();
+
+        $this->actingAs($this->student())
+            ->from('/dashboard')
+            ->post(route('locale.update'), ['locale' => 'ms'])
+            ->assertRedirect('/dashboard')
+            ->assertSessionHas('locale', 'ms');
+    }
+
+    public function test_the_chosen_language_is_what_later_pages_render_in(): void
+    {
+        $this->bilingual();
+
+        $this->actingAs($this->student())
+            ->withSession(['locale' => 'ms'])
+            ->get('/dashboard')
+            ->assertOk()
+            // The sidebar, the page title and a panel heading: chrome the
+            // every screen carries, so this covers more than one view.
+            ->assertSee('Papan Pemuka')
+            ->assertSee('Log Keluar')
+            ->assertSee('Perlu dibuat');
+    }
+
+    public function test_the_document_language_follows_the_choice(): void
+    {
+        $this->bilingual();
+
+        // Without this a screen reader announces Malay in an English voice.
+        $this->actingAs($this->student())
+            ->withSession(['locale' => 'ms'])
+            ->get('/dashboard')
+            ->assertOk()
+            ->assertSee('<html lang="ms">', false);
+    }
+
+    public function test_a_language_the_institution_does_not_offer_is_refused(): void
+    {
+        config(['tenant.locales' => ['en' => 'English']]);
+
+        $this->actingAs($this->student())
+            ->from('/dashboard')
+            ->post(route('locale.update'), ['locale' => 'ms'])
+            ->assertSessionHasErrors('locale');
+
+        $this->assertNull(session('locale'));
+    }
+
+    public function test_a_stale_choice_falls_back_rather_than_throwing(): void
+    {
+        // A session left over from when this deployment offered Malay, on a
+        // deployment that has since withdrawn it.
+        config(['tenant.locales' => ['en' => 'English']]);
+
+        $this->actingAs($this->student())
+            ->withSession(['locale' => 'ms'])
+            ->get('/dashboard')
+            ->assertOk()
+            ->assertSee('Dashboard');
+    }
+
+    public function test_a_guest_can_switch_on_the_sign_in_screen(): void
+    {
+        $this->bilingual();
+
+        // The route sits outside the auth group on purpose: somebody who
+        // cannot read the form yet is exactly who needs this.
+        $this->from('/login')
+            ->post(route('locale.update'), ['locale' => 'ms'])
+            ->assertRedirect('/login')
+            ->assertSessionHas('locale', 'ms');
+
+        $this->withSession(['locale' => 'ms'])
+            ->get('/login')
+            ->assertOk()
+            ->assertSee('Selamat kembali');
+    }
+
+    public function test_the_role_label_reorders_rather_than_concatenating(): void
+    {
+        $this->bilingual();
+        App::setLocale('ms');
+
+        // "SPT Student" in English, "Pelajar SPT" in Malay. Concatenating
+        // the two parts would have produced "SPT Pelajar", which is wrong in
+        // a way nobody reading the English would notice.
+        $this->assertSame('Pelajar SPT', $this->student()->roleLabel());
+    }
+
+    public function test_every_translated_string_has_a_malay_entry(): void
+    {
+        $catalogue = json_decode(file_get_contents(base_path('lang/ms.json')), true);
+
+        $this->assertIsArray($catalogue, 'lang/ms.json is not valid JSON.');
+
+        $missing = [];
+
+        foreach ($this->sourceFiles() as $file) {
+            $source = file_get_contents($file);
+
+            preg_match_all(
+                '/(?:__|trans_choice)\(\s*(?:\'((?:[^\'\\\\]|\\\\.)*)\'|"((?:[^"\\\\]|\\\\.)*)")/',
+                $source,
+                $matches,
+                PREG_SET_ORDER,
+            );
+
+            foreach ($matches as $match) {
+                $key = isset($match[2]) && $match[2] !== ''
+                    ? str_replace('\\"', '"', $match[2])
+                    : str_replace("\\'", "'", $match[1]);
+
+                // Laravel ships its own files for these.
+                if (str_starts_with($key, 'auth.')
+                    || str_starts_with($key, 'validation.')
+                    || str_starts_with($key, 'passwords.')) {
+                    continue;
+                }
+
+                if (! array_key_exists($key, $catalogue)) {
+                    $missing[$key] = basename($file);
+                }
+            }
+        }
+
+        // A string added to a view without a Malay entry renders in English
+        // beside Malay, which looks like a bug rather than a gap. Failing
+        // here is cheaper than finding it in front of a room.
+        $this->assertSame([], $missing, sprintf(
+            "These strings have no entry in lang/ms.json:\n  %s",
+            collect($missing)->map(fn ($file, $key) => "{$key}  ({$file})")->implode("\n  "),
+        ));
+    }
+
+    /** @return list<string> */
+    private function sourceFiles(): array
+    {
+        $files = [];
+
+        foreach ([resource_path('views'), app_path()] as $root) {
+            $iterator = new \RecursiveIteratorIterator(
+                new \RecursiveDirectoryIterator($root, \FilesystemIterator::SKIP_DOTS),
+            );
+
+            foreach ($iterator as $file) {
+                if ($file->isFile() && $file->getExtension() === 'php') {
+                    $files[] = $file->getPathname();
+                }
+            }
+        }
+
+        return $files;
+    }
+}

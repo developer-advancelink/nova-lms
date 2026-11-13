@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Dashboard — NOVA')
-@section('page-title', 'Dashboard')
+@section('title', __('Dashboard').' — NOVA')
+@section('page-title', __('Dashboard'))
 
 @section('content')
 
@@ -25,16 +25,19 @@
         {{-- WELCOME --}}
         <div class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
             <h2 class="text-2xl font-semibold text-slate-900 mb-1">
-                Welcome back, {{ Auth::user()->name }}
+                {{ __('Welcome back, :name', ['name' => Auth::user()->name]) }}
             </h2>
             <p class="text-sm text-slate-500">
-                You're enrolled in {{ $courses->count() }} course{{ $courses->count() === 1 ? '' : 's' }} this semester.
+                {{-- trans_choice rather than a ternary on an 's': Malay does
+                     not inflect for number at all, so the plural has to be a
+                     property of the translation, not of the template. --}}
+                {{ trans_choice("You're enrolled in :count course this semester.|You're enrolled in :count courses this semester.", $courses->count(), ['count' => $courses->count()]) }}
             </p>
         </div>
 
         {{-- COURSE CARDS --}}
         <div>
-            <h3 class="text-sm font-medium text-slate-200 uppercase tracking-wide mb-3">Your courses</h3>
+            <h3 class="text-sm font-medium text-slate-200 uppercase tracking-wide mb-3">{{ __('Your courses') }}</h3>
 
             <div class="grid md:grid-cols-2 gap-4">
 
@@ -66,8 +69,8 @@
                 @empty
 
                     <div class="rounded-2xl bg-white p-8 shadow-sm ring-1 ring-slate-200 col-span-2 text-center">
-                        <p class="text-sm text-slate-500">You're not enrolled in any courses yet.</p>
-                        <p class="text-xs text-slate-400 mt-1">Courses you join will show up here.</p>
+                        <p class="text-sm text-slate-500">{{ __("You're not enrolled in any courses yet.") }}</p>
+                        <p class="text-xs text-slate-400 mt-1">{{ __('Courses you join will show up here.') }}</p>
                     </div>
 
                 @endforelse
@@ -84,10 +87,10 @@
         <div class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
 
             <div class="flex items-center justify-between mb-4">
-                <h3 class="text-base font-semibold text-slate-900">To do</h3>
+                <h3 class="text-base font-semibold text-slate-900">{{ __('To do') }}</h3>
                 @if($pendingAssignments->count() > 0)
                     <span class="text-xs font-medium text-indigo-700 bg-indigo-50 ring-1 ring-indigo-200 rounded-full px-2.5 py-0.5">
-                        {{ $pendingAssignments->count() }} pending
+                        {{ __(':count pending', ['count' => $pendingAssignments->count()]) }}
                     </span>
                 @endif
             </div>
@@ -101,7 +104,7 @@
                         <div class="min-w-0">
                             <p class="font-medium text-slate-800">{{ $assignment->title }}</p>
                             <p class="text-xs text-slate-400 mt-0.5">
-                                {{ $assignment->course->code }} · Due {{ $assignment->due_date->format('d M Y') }}
+                                {{ $assignment->course->code }} · {{ __('Due :date', ['date' => $assignment->due_date->format('d M Y')]) }}
                             </p>
                         </div>
 
@@ -117,7 +120,7 @@
 
                 @empty
 
-                    <li class="text-sm text-slate-400">Nothing pending — you're all caught up.</li>
+                    <li class="text-sm text-slate-400">{{ __("Nothing pending — you're all caught up.") }}</li>
 
                 @endforelse
 
@@ -128,9 +131,9 @@
         {{-- COMING UP --}}
         <div class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
             <div class="flex justify-between items-center mb-4">
-                <h3 class="text-base font-semibold text-slate-900">Coming up</h3>
+                <h3 class="text-base font-semibold text-slate-900">{{ __('Coming up') }}</h3>
                 <a href="/calendar" class="text-xs font-medium text-indigo-600 hover:text-indigo-700">
-                    View calendar
+                    {{ __('View calendar') }}
                 </a>
             </div>
 
@@ -147,7 +150,7 @@
 
                 @empty
 
-                    <li class="text-sm text-slate-400">No upcoming classes.</li>
+                    <li class="text-sm text-slate-400">{{ __('No upcoming classes.') }}</li>
 
                 @endforelse
 
@@ -156,7 +159,7 @@
 
         {{-- RECENT FEEDBACK --}}
         <div class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
-            <h3 class="text-base font-semibold text-slate-900 mb-4">Recent feedback</h3>
+            <h3 class="text-base font-semibold text-slate-900 mb-4">{{ __('Recent feedback') }}</h3>
 
             <ul class="space-y-3 text-sm">
 
@@ -174,7 +177,7 @@
 
                 @empty
 
-                    <li class="text-sm text-slate-400">No feedback yet.</li>
+                    <li class="text-sm text-slate-400">{{ __('No feedback yet.') }}</li>
 
                 @endforelse
 
@@ -185,7 +188,7 @@
         <a href="/courses"
            class="block text-center rounded-xl bg-indigo-600 text-white py-3 text-sm font-medium
                   hover:bg-indigo-700 transition-colors">
-            View grades
+            {{ __('View grades') }}
         </a>
 
     </div>
