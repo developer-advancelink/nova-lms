@@ -54,9 +54,15 @@
                             </div>
                         </div>
 
-                        <p class="text-sm text-shell-fg leading-relaxed">
-                            {{ config('tenant.tagline') }}
-                        </p>
+                        {{-- Optional. An institution that would rather not
+                             announce itself on its own sign-in screen leaves
+                             the tagline empty in its profile, and the panel
+                             closes up rather than leaving a gap. --}}
+                        @if(filled(config('tenant.tagline')))
+                            <p class="text-sm text-shell-fg leading-relaxed">
+                                {{ config('tenant.tagline') }}
+                            </p>
+                        @endif
                     </div>
 
                     {{-- Stays at the foot of the panel on a wide screen and

@@ -26,7 +26,10 @@ $profiles = [
 
     'mod' => [
         'name' => 'Ministry of Defence, Brunei Darussalam',
-        'tagline' => 'A digital learning platform developed for the Ministry of Defence, Brunei Darussalam.',
+        // Empty on purpose: this deployment does not want to name itself
+        // on the sign-in screen or in the footer. Both sites skip the line
+        // entirely rather than rendering an empty paragraph.
+        'tagline' => '',
 
         'support' => [
             'email' => 'nova@mindef.gov.bn',

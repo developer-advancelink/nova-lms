@@ -29,9 +29,11 @@
                     Networked Online Virtual Academy
                 </p>
             </div>
-            <p class="text-xs text-shell-fg leading-relaxed">
-                {{ config('tenant.tagline') }}
-            </p>
+            @if(filled(config('tenant.tagline')))
+                <p class="text-xs text-shell-fg leading-relaxed">
+                    {{ config('tenant.tagline') }}
+                </p>
+            @endif
             <div class="rounded-lg border border-shell-line p-4 space-y-2">
                 <p class="text-[10px] font-semibold uppercase tracking-widest text-[var(--accent)] mb-3">Contact Info</p>
                 <div class="flex items-center gap-3 text-xs text-shell-fg">
