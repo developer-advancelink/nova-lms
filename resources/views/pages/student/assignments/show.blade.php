@@ -198,7 +198,23 @@
                                 {{ $submission->submitted_at?->format('d M Y, g:i A') ?? __('Date not recorded') }}
                             </p>
                             @if($submission->submitted_at && $due && $submission->submitted_at->gt($due))
-                                <p class="text-xs text-amber-700 mt-0.5">{{ __('After the deadline') }}</p>
+                                @php
+                                    // Absolute, so it reads "3 days 4 hours" rather than
+                                    // "3 days after". Two parts: days and hours is what a
+                                    // student needs, and adding minutes and seconds to a
+                                    // week-old submission only buries it.
+                                    $lateBy = $due->diffForHumans($submission->submitted_at, [
+                                        'syntax' => \Carbon\CarbonInterface::DIFF_ABSOLUTE,
+                                        'parts' => 2,
+                                    ]);
+                                @endphp
+                                {{-- Rose, not amber. A missed deadline is not a caution,
+                                     and it already shares the amber with "due today",
+                                     which is the opposite situation. --}}
+                                <p class="text-xs font-medium text-rose-700 mt-1">{{ __('Late Submission') }}</p>
+                                <p class="text-xs text-rose-600">
+                                    {{ __(':duration after the deadline', ['duration' => $lateBy]) }}
+                                </p>
                             @endif
                         </div>
 

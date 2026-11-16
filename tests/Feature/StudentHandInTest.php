@@ -138,6 +138,30 @@ class StudentHandInTest extends TestCase
         $this->assertNotNull($this->submission());
     }
 
+    public function test_a_late_submission_says_so_and_by_how_much(): void
+    {
+        $this->assignment->update(['due_date' => now()->subDays(3)->subHours(4)]);
+        $this->handIn(['report.pdf']);
+
+        $this->actingAs($this->student)
+            ->get(route('student.assignments.show', [$this->course, $this->assignment]))
+            ->assertOk()
+            ->assertSee('Late Submission')
+            // Absolute and two-part, so a student can see how far over they
+            // were without working it out from two timestamps.
+            ->assertSee('3 days 4 hours after the deadline');
+    }
+
+    public function test_work_handed_in_on_time_says_nothing_about_lateness(): void
+    {
+        $this->handIn(['report.pdf']);
+
+        $this->actingAs($this->student)
+            ->get(route('student.assignments.show', [$this->course, $this->assignment]))
+            ->assertOk()
+            ->assertDontSee('Late Submission');
+    }
+
     /*
     |--------------------------------------------------------------------------
     | Taking a file back out
