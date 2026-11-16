@@ -461,6 +461,14 @@
                                     @else
                                         <span class="text-xs text-slate-400">{{ __('Nothing handed in') }}</span>
                                     @endif
+
+                                    {{-- A marker scanning a cohort needs to spot the late
+                                         ones without comparing timestamps row by row. --}}
+                                    @if($submission?->isLate($assignment))
+                                        <p class="text-xs font-medium text-rose-600">
+                                            {{ __('Late · :duration', ['duration' => $submission->lateness($assignment)]) }}
+                                        </p>
+                                    @endif
                                 </div>
 
                                 {{-- Marks in, letter out — the letter is derived

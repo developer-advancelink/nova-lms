@@ -152,6 +152,29 @@ class StudentHandInTest extends TestCase
             ->assertSee('3 days 4 hours after the deadline');
     }
 
+    public function test_the_lecturer_sees_which_work_was_late(): void
+    {
+        $this->assignment->update(['due_date' => now()->subDays(3)->subHours(4)]);
+        $this->handIn(['report.pdf']);
+
+        // Scanning a cohort, the marker should not have to compare
+        // timestamps row by row to find the late ones.
+        $this->actingAs($this->lecturer)
+            ->get("/lecturer/courses/{$this->course->id}?section=grades")
+            ->assertOk()
+            ->assertSee('Late · 3 days 4 hours');
+    }
+
+    public function test_the_lecturer_sees_no_late_marker_on_punctual_work(): void
+    {
+        $this->handIn(['report.pdf']);
+
+        $this->actingAs($this->lecturer)
+            ->get("/lecturer/courses/{$this->course->id}?section=grades")
+            ->assertOk()
+            ->assertDontSee('Late ·');
+    }
+
     public function test_work_handed_in_on_time_says_nothing_about_lateness(): void
     {
         $this->handIn(['report.pdf']);

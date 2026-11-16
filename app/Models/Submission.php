@@ -84,6 +84,49 @@ class Submission extends Model
         return max(0, static::MAX_FILES - $this->files()->count());
     }
 
+    /*
+    |--------------------------------------------------------------------------
+    | Lateness
+    |--------------------------------------------------------------------------
+    | Both the student's own page and the lecturer's grading row ask this, so
+    | the comparison and the wording live here rather than in two views that
+    | could drift apart.
+    |
+    | The assignment can be passed in. Every caller already has it loaded, and
+    | reading it off the relation instead would be a query per row on a
+    | grading screen listing a whole cohort.
+    */
+
+    public function isLate(?Assignment $assignment = null): bool
+    {
+        $due = ($assignment ?? $this->assignment)?->due_date;
+
+        return $this->submitted_at !== null
+            && $due !== null
+            && $this->submitted_at->gt($due);
+    }
+
+    /**
+     * How far past the deadline, as a duration — "3 days 4 hours".
+     *
+     * Absolute, so it does not read "3 days after", and capped at two parts:
+     * minutes and seconds on a week-old submission only bury the number that
+     * matters. Null when the work was on time.
+     */
+    public function lateness(?Assignment $assignment = null): ?string
+    {
+        if (! $this->isLate($assignment)) {
+            return null;
+        }
+
+        $due = ($assignment ?? $this->assignment)->due_date;
+
+        return $due->diffForHumans($this->submitted_at, [
+            'syntax' => \Carbon\CarbonInterface::DIFF_ABSOLUTE,
+            'parts' => 2,
+        ]);
+    }
+
     /**
      * Whether this is still the student's to replace.
      *
