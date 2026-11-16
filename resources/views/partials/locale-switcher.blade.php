@@ -20,6 +20,13 @@
     $current = app()->getLocale();
     $variant = $variant ?? 'light';
 
+    // The two letters on the trigger, which are a label and nothing more.
+    // Malay's ISO code is 'ms' and that is what stays in the session, in
+    // the catalogue filenames and in <html lang> -- 'ml' is Malayalam, and
+    // a screen reader would act on it. This map only changes what is drawn.
+    $abbreviations = ['ms' => 'ML'];
+    $short = $abbreviations[$current] ?? $current;
+
     $trigger = $variant === 'dark'
         ? 'text-shell-fg hover:text-white hover:bg-shell-hover'
         : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100';
@@ -38,7 +45,7 @@
             {{-- The code, not the full name: the trigger sits in a crowded
                  row and "Bahasa Melayu" would push the user's name off a
                  narrow screen. The menu spells both out in full. --}}
-            <span class="uppercase tracking-wide text-xs">{{ $current }}</span>
+            <span class="uppercase tracking-wide text-xs">{{ $short }}</span>
             <span class="opacity-60">
                 @include('partials.icon', ['name' => 'chevron', 'class' => 'w-3 h-3 rotate-90'])
             </span>

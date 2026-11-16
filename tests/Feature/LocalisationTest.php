@@ -275,6 +275,26 @@ class LocalisationTest extends TestCase
             ->assertSee('Dashboard');
     }
 
+    public function test_the_trigger_reads_ml_while_the_locale_stays_ms(): void
+    {
+        $this->bilingual();
+
+        $response = $this->actingAs($this->student())
+            ->withSession(['locale' => 'ms'])
+            ->get('/dashboard')
+            ->assertOk();
+
+        // What the button shows.
+        $response->assertSee('>ML<', false);
+
+        // What everything that matters still uses. 'ml' is Malayalam, so a
+        // document claiming it would have a screen reader pronounce Malay
+        // with the wrong voice.
+        $response->assertSee('<html lang="ms">', false);
+        $this->assertSame('ms', session('locale'));
+        $this->assertSame('ms', app()->getLocale());
+    }
+
     public function test_every_translated_string_has_a_malay_entry(): void
     {
         $catalogue = json_decode(file_get_contents(base_path('lang/ms.json')), true);
