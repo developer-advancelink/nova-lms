@@ -368,11 +368,11 @@
                     </form>
                 </div>
 
-                <div class="p-6 space-y-3">
+                <div class="divide-y divide-[#E8EEF4] border-t border-[#E8EEF4]">
                     @forelse($course->announcements as $announcement)
                         @include('partials.announcement-card', ['announcement' => $announcement, 'showAudience' => false])
                     @empty
-                        <p class="py-6 text-sm text-slate-400 text-center">{{ __('No announcements posted yet.') }}</p>
+                        <p class="py-10 text-sm text-slate-400 text-center">{{ __('No announcements posted yet.') }}</p>
                     @endforelse
                 </div>
 

@@ -65,12 +65,12 @@
                     <h3 class="text-base font-semibold text-slate-900">{{ __('Announcements') }}</h3>
                     <a href="?section=announcements" class="text-xs font-medium text-[var(--brand)] hover:underline">{{ __('View all') }}</a>
                 </div>
-                <div class="p-6 space-y-3">
+                <div class="divide-y divide-[#E8EEF4]">
                     @forelse($course->announcements->take(2) as $announcement)
                         {{-- The audience badge is redundant inside a module. --}}
                         @include('partials.announcement-card', ['announcement' => $announcement, 'showAudience' => false])
                     @empty
-                        <p class="text-sm text-slate-400">{{ __('No announcements yet.') }}</p>
+                        <p class="px-6 py-6 text-sm text-slate-400">{{ __('No announcements yet.') }}</p>
                     @endforelse
                 </div>
             </div>
@@ -319,11 +319,11 @@
                     <h3 class="text-base font-semibold text-slate-900">{{ __('Announcements') }}</h3>
                 </div>
 
-                <div class="p-6 space-y-3">
+                <div class="divide-y divide-[#E8EEF4]">
                     @forelse($course->announcements as $announcement)
                         @include('partials.announcement-card', ['announcement' => $announcement, 'showAudience' => false])
                     @empty
-                        <p class="py-6 text-sm text-slate-400 text-center">{{ __('No announcements posted yet.') }}</p>
+                        <p class="py-10 text-sm text-slate-400 text-center">{{ __('No announcements posted yet.') }}</p>
                     @endforelse
                 </div>
 
