@@ -176,7 +176,7 @@
                             </div>
                         </div>
 
-                        @include('pages.lecturer.courses._dropzone', [
+                        @include('partials.dropzone', [
                             'inputId' => 'material-file',
                             'buttonLabel' => 'Upload',
                         ])
@@ -300,7 +300,7 @@
                                           placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all">
                         </div>
 
-                        @include('pages.lecturer.courses._dropzone', [
+                        @include('partials.dropzone', [
                             'inputId' => 'assignment-file',
                             'buttonLabel' => 'Create Assignment',
                             'required' => false,
@@ -446,7 +446,20 @@
                                   class="grid grid-cols-12 min-w-[620px] px-6 py-3 items-center text-sm border-b border-[#E8EEF4] last:border-0 gap-2 hover:bg-[#E8EEF4] transition-colors">
                                 @csrf
 
-                                <div class="col-span-3 font-medium text-slate-800 truncate">{{ $student->name }}</div>
+                                <div class="col-span-3 min-w-0">
+                                    <p class="font-medium text-slate-800 truncate">{{ $student->name }}</p>
+                                    {{-- The work itself, where the mark for it is
+                                         entered. A marker should not have to leave
+                                         this row to read what they are marking. --}}
+                                    @if($submission?->hasFile())
+                                        <a href="{{ route('submissions.file', $submission) }}"
+                                           class="text-xs font-medium text-[var(--brand)] hover:underline truncate block">
+                                            {{ $submission->original_name ?? __('Download') }}
+                                        </a>
+                                    @else
+                                        <span class="text-xs text-slate-400">{{ __('Nothing handed in') }}</span>
+                                    @endif
+                                </div>
 
                                 {{-- Marks in, letter out — the letter is derived
                                      server-side so it can never contradict the score. --}}

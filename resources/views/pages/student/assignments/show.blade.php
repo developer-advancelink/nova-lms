@@ -100,6 +100,21 @@
         </div>
 
         <div class="px-6 py-5">
+
+            {{-- Confirmation lands here rather than at the top of the page:
+                 this is the card the student was just looking at. --}}
+            @if(session('success'))
+                <div class="mb-5 rounded-lg bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm text-emerald-800">
+                    {{ session('success') }}
+                </div>
+            @endif
+
+            @error('file')
+                <div class="mb-5 rounded-lg bg-rose-50 border border-rose-200 px-4 py-3 text-sm text-rose-700">
+                    {{ $message }}
+                </div>
+            @enderror
+
             @if(! $submission)
                 <div class="flex items-start gap-3">
                     <span class="rounded-lg {{ $overdue ? 'bg-rose-50 text-rose-600' : 'bg-[#E8EEF4] text-slate-500' }} p-2 flex-shrink-0">
@@ -107,19 +122,39 @@
                     </span>
                     <div>
                         <p class="text-sm font-medium text-slate-800">
-                            {{ $overdue ? __('Nothing was handed in, and the deadline has passed.') : __('Nothing handed in yet.') }}
+                            {{ $overdue ? __('The deadline has passed and you have not handed anything in.') : __('Nothing handed in yet.') }}
                         </p>
-                        {{-- Says what to do rather than offering a button
-                             that does nothing: NOVA has no upload route for
-                             students, so work is handed in the way the
-                             module already does it. --}}
                         <p class="text-xs text-slate-500 mt-1">
-                            {{ __('Hand your work to :lecturer the way this module normally collects it. Once it is marked, the result and any feedback appear here.', ['lecturer' => $course->lecturer?->name ?? __('your lecturer')]) }}
+                            {{ $overdue
+                                ? __('You can still hand in. Your lecturer will see that it arrived late.')
+                                : __('Upload your work below. You can replace it as often as you like until it is marked.') }}
                         </p>
                     </div>
                 </div>
             @else
                 <div class="space-y-5">
+
+                    {{-- THE WORK ITSELF --}}
+                    @if($submission->hasFile())
+                        <div class="rounded-lg border border-[#C8D3E0] bg-[#F7FAFC] px-4 py-3 flex items-center gap-3">
+                            <span class="rounded-lg bg-[#E8EEF4] text-[var(--brand)] p-2 flex-shrink-0">
+                                @include('partials.icon', ['name' => 'modules', 'class' => 'w-4 h-4'])
+                            </span>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-sm font-medium text-slate-800 truncate">
+                                    {{ $submission->original_name ?? __('Your file') }}
+                                </p>
+                                <p class="text-xs text-slate-400">
+                                    {{ __('Handed in :when', ['when' => $submission->submitted_at?->diffForHumans() ?? __('at an unrecorded time')]) }}
+                                </p>
+                            </div>
+                            <a href="{{ route('submissions.file', $submission) }}"
+                               class="text-xs font-medium text-[var(--brand)] hover:underline flex-shrink-0">
+                                {{ __('Download') }}
+                            </a>
+                        </div>
+                    @endif
+
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <p class="text-[10px] uppercase tracking-widest text-slate-400">{{ __('Handed in') }}</p>
@@ -159,6 +194,34 @@
                         @endif
                     </div>
                 </div>
+            @endif
+
+            {{-- HAND IN, OR REPLACE WHAT IS THERE --}}
+            {{-- Closed once a mark exists: the mark refers to a particular
+                 piece of work, and swapping it out underneath would leave
+                 the two describing different things. --}}
+            @if(! $submission || $submission->isOpenToReplacement())
+                <form method="POST"
+                      action="{{ route('student.submissions.store', [$course, $assignment]) }}"
+                      enctype="multipart/form-data"
+                      class="mt-5 pt-5 border-t border-[#E8EEF4] space-y-3">
+                    @csrf
+
+                    <p class="text-[10px] uppercase tracking-widest text-slate-400">
+                        {{ $submission?->hasFile() ? __('Replace your work') : __('Hand in your work') }}
+                    </p>
+
+                    @include('partials.dropzone', [
+                        'inputId' => 'submission-file',
+                        'buttonLabel' => $submission?->hasFile() ? 'Replace' : 'Hand in',
+                        'accept' => '.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.zip,.png,.jpg,.jpeg',
+                        'hint' => __('Document, spreadsheet, slides, zip or image · up to 10 MB'),
+                    ])
+                </form>
+            @elseif($submission->hasFile())
+                <p class="mt-5 pt-5 border-t border-[#E8EEF4] text-xs text-slate-400">
+                    {{ __('This has been marked, so it can no longer be replaced. Speak to your lecturer if something is wrong with it.') }}
+                </p>
             @endif
         </div>
     </div>

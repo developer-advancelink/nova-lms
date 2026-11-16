@@ -43,13 +43,14 @@ class HelpPageTest extends TestCase
 
     public function test_a_student_is_told_how_work_is_handed_in(): void
     {
-        // NOVA takes no uploads from students, which is the single thing
-        // most likely to be mistaken for a missing feature.
         $this->actingAs(User::factory()->student('SPT')->create())
             ->get('/help')
             ->assertOk()
             ->assertSee('How do I hand work in?')
-            ->assertSee('NOVA does not take uploads from students.');
+            ->assertSee('upload your file at the bottom of the page')
+            // The page used to say NOVA took no uploads at all. It does now,
+            // and nothing about a help article breaks when that changes.
+            ->assertDontSee('NOVA does not take uploads from students.');
     }
 
     public function test_a_lecturer_is_told_they_can_name_a_type(): void
@@ -91,7 +92,7 @@ class HelpPageTest extends TestCase
             ->get('/help')
             ->assertOk()
             ->assertSee('Bagaimana saya log masuk ke NOVA?')
-            ->assertSee('NOVA tidak menerima muat naik daripada pelajar.')
+            ->assertSee('Buka tugasan itu dan muat naik fail anda')
             ->assertSee('Sembang &amp; Kalendar', false);
     }
 

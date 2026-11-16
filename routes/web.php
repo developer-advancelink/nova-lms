@@ -7,6 +7,7 @@ use App\Http\Controllers\AccountController;
 use App\Http\Controllers\CourseMaterialController;
 use App\Http\Controllers\HelpController;
 use App\Http\Controllers\LocaleController;
+use App\Http\Controllers\SubmissionFileController;
 use App\Http\Controllers\Chat;
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\Lecturer;
@@ -61,6 +62,18 @@ Route::get('/home', fn () => redirect(Auth::user()->homePath()))
 Route::get('/materials/{material}', [CourseMaterialController::class, 'show'])
     ->middleware('auth')
     ->name('materials.show');
+
+/*
+|--------------------------------------------------------------------------
+| Handed-in work
+|--------------------------------------------------------------------------
+| Read by the student who wrote it and by the staff who mark it, so it sits
+| outside both role groups. The controller does its own checking, because
+| Course::visibleTo() would also let a classmate through.
+*/
+Route::get('/submissions/{submission}/file', [SubmissionFileController::class, 'show'])
+    ->middleware('auth')
+    ->name('submissions.file');
 
 /*
 |--------------------------------------------------------------------------
@@ -130,6 +143,12 @@ Route::middleware(['auth', 'student'])->group(function () {
     Route::get('/courses/{course}/assignments/{assignment}', [Student\AssignmentController::class, 'show'])
         ->scopeBindings()
         ->name('student.assignments.show');
+
+    // Handing work in. Same two bindings, so the same 404s apply before the
+    // controller is reached.
+    Route::post('/courses/{course}/assignments/{assignment}/submission', [Student\SubmissionController::class, 'store'])
+        ->scopeBindings()
+        ->name('student.submissions.store');
 
     Route::get('/calendar', Student\CalendarController::class);
 

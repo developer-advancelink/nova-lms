@@ -164,7 +164,10 @@ class StudentAssignmentDetailTest extends TestCase
             // matches the Tailwind class w-48 on the search box, which makes
             // the assertion look meaningful while testing nothing.
             ->assertDontSee('48 / 50')
-            ->assertSee('Nothing was handed in');
+            // Their own empty state, overdue, with the form still offered:
+            // a missed deadline does not close the hand-in.
+            ->assertSee('The deadline has passed and you have not handed anything in.')
+            ->assertSee('Hand in your work');
     }
 
     public function test_the_list_links_to_each_assignment(): void

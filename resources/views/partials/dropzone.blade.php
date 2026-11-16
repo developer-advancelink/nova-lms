@@ -6,6 +6,7 @@
       $buttonLabel  submit button text
       $required     optional, defaults true
       $accept       optional, defaults to the mime list the controllers allow
+      $hint         optional, the line under the prompt naming what is allowed
 
     The real <input type="file"> is kept in the DOM and still named "file" —
     dropping a file assigns it to that input via DataTransfer, so the form posts
@@ -16,6 +17,7 @@
 @php
     $required = $required ?? true;
     $accept = $accept ?? '.pdf,.docx,.pptx';
+    $hint = $hint ?? __('PDF, DOCX or PPTX · up to 10 MB');
 @endphp
 
 <div x-data="{
@@ -61,9 +63,9 @@
                 </svg>
                 <p class="text-sm text-slate-600">
                     <span class="font-medium text-[var(--brand)]">{{ __('Drop a file here') }}</span>
-                    <span x-text="dragging ? '' : ' or click to browse'"></span>
+                    <span x-text="dragging ? '' : @js(' '.__('or click to browse'))"></span>
                 </p>
-                <p class="text-xs text-slate-400">{{ __('PDF, DOCX or PPTX · up to 10 MB') }}</p>
+                <p class="text-xs text-slate-400">{{ $hint }}</p>
             </div>
         </template>
 
@@ -96,7 +98,7 @@
         <button type="submit"
                 class="rounded-lg bg-[var(--brand)] text-white text-sm font-medium px-4 py-2.5
                        hover:bg-[var(--brand-hover)] transition-colors">
-            {{ $buttonLabel }}
+            {{ __($buttonLabel) }}
         </button>
     </div>
 </div>

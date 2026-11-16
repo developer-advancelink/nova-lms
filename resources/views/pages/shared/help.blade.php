@@ -85,7 +85,7 @@
                         @foreach([
                             ['How do I upload course materials?', 'Open a course from Courses, then the Modules tab. Give it a week and a title, choose a type, and pick a file — PDF, DOCX or PPTX, up to 10 MB. If none of Notes, Tutorial or Slides fits, choose Other… and name the type yourself; it becomes its own heading in the module outline.'],
                             ['How do I create an assignment?', 'Open the course and go to Assignments. Fill in the title, an optional description, the week, the total marks and the due date, then click Create Assignment. Students can see it straight away.'],
-                            ['How do I grade student submissions?', 'Go to the Grades tab inside a course. Each assignment lists every enrolled student with a score box and a feedback box, saved one student at a time. The cohort average appears beside the assignment once there are marks to average.'],
+                            ['How do I grade student submissions?', 'Go to the Grades tab inside a course. Each assignment lists every enrolled student with a score box and a feedback box, saved one student at a time. Whatever they handed in is linked under their name, so you can open it without leaving the row. The cohort average appears beside the assignment once there are marks to average.'],
                             ['How do I post an announcement?', 'Open a course and go to Announcements. Enter a title and the message, then post it. Everyone enrolled sees it on the course home page.'],
                         ] as $i => [$q, $a])
                         <div>
@@ -107,7 +107,7 @@
                         @foreach([
                             ['How do I find my courses?', 'Click Courses in the sidebar to see everything you are enrolled in. Star a course to keep it at the top of the list, and use the drawer beside the sidebar to jump straight into one from any screen.'],
                             ['How do I see what an assignment asks for?', 'Open a course, go to Assignments and click the one you want. The page carries the full brief, the due date, what it is marked out of and who set it, with your own submission and any feedback beside it.'],
-                            ['How do I hand work in?', 'NOVA does not take uploads from students. Hand your work to your lecturer the way your module normally collects it. Once it has been marked, the result and any feedback appear on the assignment page.'],
+                            ['How do I hand work in?', 'Open the assignment and upload your file at the bottom of the page: a document, spreadsheet, slide deck, zip or image, up to 10 MB. You can replace it as often as you like until it has been marked, after which it is fixed. Handing in after the deadline still works, and your lecturer will see that it arrived late.'],
                             ['How do I check my grades?', 'Open a course and go to Grades. Every assignment is listed with your score and whatever feedback your lecturer left. Pending means it has not been marked yet.'],
                             ['How do I download course materials?', 'Open a course and go to Modules. Materials are grouped by week and by type, and each one has a Download button.'],
                         ] as $i => [$q, $a])
