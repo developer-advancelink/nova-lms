@@ -39,6 +39,7 @@ class AssignmentController extends Controller
         // which somebody else's mark could be read.
         $submission = Submission::where('assignment_id', $assignment->id)
             ->where('user_id', $user->id)
+            ->with('files')
             ->first();
 
         return view('pages.student.assignments.show', [

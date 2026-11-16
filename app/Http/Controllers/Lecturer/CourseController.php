@@ -21,10 +21,10 @@ class CourseController extends Controller
 
     public function index(Request $request): View
     {
-        $courseList = $this->courses->visibleTo($request->user(), ['students', 'assignments.submissions']);
+        $courseList = $this->courses->visibleTo($request->user(), ['students', 'assignments.submissions.files']);
 
         $assignments = Assignment::whereIn('course_id', $courseList->pluck('id'))
-            ->with(['course.students', 'submissions'])
+            ->with(['course.students', 'submissions.files'])
             ->orderBy('due_date')
             ->get();
 
@@ -36,7 +36,7 @@ class CourseController extends Controller
 
     public function show(Request $request, Course $course): View
     {
-        $course->load(['lecturer', 'materials', 'assignments.submissions.user', 'announcements', 'students']);
+        $course->load(['lecturer', 'materials', 'assignments.submissions.user', 'assignments.submissions.files', 'announcements', 'students']);
 
         return view('pages.lecturer.courses.show', [
             'course' => $course,

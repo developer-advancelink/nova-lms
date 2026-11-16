@@ -7,11 +7,18 @@ use Illuminate\Database\Eloquent\Model;
 
 class Submission extends Model
 {
+    /**
+     * Files one student may attach to one assignment.
+     *
+     * A ceiling rather than a considered limit: coursework arrives in a few
+     * pieces, not fifty, and without one a single submission could fill the
+     * disk a megabyte at a time.
+     */
+    public const MAX_FILES = 10;
+
     protected $fillable = [
         'assignment_id',
         'user_id',
-        'file_url',
-        'original_name',
         'score',
         'max_score',
         'grade',
@@ -35,6 +42,11 @@ class Submission extends Model
         return $this->belongsTo(User::class);
     }
 
+    public function files()
+    {
+        return $this->hasMany(SubmissionFile::class);
+    }
+
     /*
     |--------------------------------------------------------------------------
     | Marks
@@ -53,23 +65,23 @@ class Submission extends Model
     | a lecturer collected in person and only recorded the mark for.
     */
 
-    public function hasFile(): bool
+    /**
+     * Whether anything at all has been handed in.
+     *
+     * A submission can exist with no files: rows that predate uploads, and
+     * work a lecturer collected in person and only recorded the mark for.
+     */
+    public function hasFiles(): bool
     {
-        return filled($this->file_url);
+        return $this->files()->exists();
     }
 
     /**
-     * Lower-case extension of the stored file, or null.
+     * How many more files this submission will take.
      */
-    public function extension(): ?string
+    public function remainingFileSlots(): int
     {
-        if (! $this->file_url) {
-            return null;
-        }
-
-        $ext = strtolower(pathinfo($this->file_url, PATHINFO_EXTENSION));
-
-        return $ext === '' ? null : $ext;
+        return max(0, static::MAX_FILES - $this->files()->count());
     }
 
     /**

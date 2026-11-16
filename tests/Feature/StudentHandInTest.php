@@ -6,6 +6,7 @@ use App\Models\Assignment;
 use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\Submission;
+use App\Models\SubmissionFile;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -13,11 +14,14 @@ use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 /**
- * Handing work in.
+ * Handing work in, as a set of files.
  *
- * The interesting half is what the download refuses. A submission is the
- * one thing in NOVA a classmate must not read, and Course::visibleTo() is
- * no help there: it returns the module, and the classmate is on it too.
+ * Two halves earn their place here. One is that adding ADDS: a report and
+ * its appendix are one submission, and an upload that quietly replaced the
+ * last one would lose half the work. The other is what the download
+ * refuses — a submission is the one thing in NOVA a classmate must not
+ * read, and Course::visibleTo() is no help there, because the classmate is
+ * on the module too.
  */
 class StudentHandInTest extends TestCase
 {
@@ -59,59 +63,68 @@ class StudentHandInTest extends TestCase
         ]);
     }
 
-    private function handIn(?User $as = null, ?UploadedFile $file = null)
+    /** @param list<string> $names */
+    private function handIn(array $names = ['my-essay.pdf'], ?User $as = null)
     {
         return $this->actingAs($as ?? $this->student)->post(
             route('student.submissions.store', [$this->course, $this->assignment]),
-            ['file' => $file ?? UploadedFile::fake()->create('my-essay.pdf', 64, 'application/pdf')],
+            ['files' => array_map(
+                fn ($n) => UploadedFile::fake()->create($n, 64, 'application/pdf'),
+                $names,
+            )],
         );
     }
 
-    public function test_a_student_can_hand_work_in(): void
+    private function submission(): ?Submission
     {
-        $this->handIn()->assertRedirect();
+        return Submission::where('user_id', $this->student->id)->first();
+    }
 
-        $submission = Submission::where('user_id', $this->student->id)->first();
+    /*
+    |--------------------------------------------------------------------------
+    | Handing in
+    |--------------------------------------------------------------------------
+    */
+
+    public function test_a_student_can_hand_in_several_files_at_once(): void
+    {
+        $this->handIn(['report.pdf', 'appendix.pdf'])->assertRedirect();
+
+        $submission = $this->submission();
 
         $this->assertNotNull($submission);
-        $this->assertSame('my-essay.pdf', $submission->original_name);
-        $this->assertNotNull($submission->submitted_at);
-        Storage::disk('public')->assertExists($submission->file_url);
-    }
-
-    public function test_handing_in_again_replaces_rather_than_adds(): void
-    {
-        $this->handIn();
-        $first = Submission::where('user_id', $this->student->id)->first();
-
-        $this->handIn(file: UploadedFile::fake()->create('second-go.pdf', 64, 'application/pdf'));
-
-        // One row, one file. Two copies would leave the lecturer guessing
-        // which to mark, and the old one would sit on disk forever.
-        $this->assertSame(1, Submission::where('user_id', $this->student->id)->count());
-
-        $second = Submission::where('user_id', $this->student->id)->first();
-        $this->assertSame('second-go.pdf', $second->original_name);
-        Storage::disk('public')->assertMissing($first->file_url);
-        Storage::disk('public')->assertExists($second->file_url);
-    }
-
-    public function test_marked_work_can_no_longer_be_replaced(): void
-    {
-        $this->handIn();
-
-        Submission::where('user_id', $this->student->id)->update([
-            'score' => 41,
-            'max_score' => 50,
-        ]);
-
-        $this->handIn(file: UploadedFile::fake()->create('sneaky.pdf', 64, 'application/pdf'))
-            ->assertForbidden();
-
-        $this->assertSame(
-            'my-essay.pdf',
-            Submission::where('user_id', $this->student->id)->value('original_name'),
+        $this->assertCount(2, $submission->files);
+        $this->assertEqualsCanonicalizing(
+            ['report.pdf', 'appendix.pdf'],
+            $submission->files->pluck('original_name')->all(),
         );
+
+        foreach ($submission->files as $file) {
+            Storage::disk('public')->assertExists($file->file_url);
+            $this->assertSame(64 * 1024, $file->size);
+        }
+    }
+
+    public function test_handing_in_again_adds_rather_than_replaces(): void
+    {
+        $this->handIn(['report.pdf']);
+        $this->handIn(['appendix.pdf']);
+
+        // One submission, two files. Replacing would have lost the report.
+        $this->assertSame(1, Submission::count());
+        $this->assertCount(2, $this->submission()->files);
+    }
+
+    public function test_the_hand_in_time_moves_with_the_latest_file(): void
+    {
+        $this->travelTo(now()->subDays(2));
+        $this->handIn(['report.pdf']);
+        $first = $this->submission()->submitted_at;
+
+        $this->travelBack();
+        $this->handIn(['appendix.pdf']);
+
+        $this->assertTrue($this->submission()->submitted_at->gt($first));
     }
 
     public function test_a_late_hand_in_is_accepted_and_said_to_be_late(): void
@@ -122,30 +135,169 @@ class StudentHandInTest extends TestCase
             ->assertRedirect()
             ->assertSessionHas('success', fn ($m) => str_contains($m, 'after the deadline'));
 
-        $this->assertNotNull(Submission::where('user_id', $this->student->id)->first());
+        $this->assertNotNull($this->submission());
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Taking a file back out
+    |--------------------------------------------------------------------------
+    */
+
+    public function test_a_student_can_remove_one_file_and_keep_the_rest(): void
+    {
+        $this->handIn(['report.pdf', 'appendix.pdf']);
+
+        $appendix = SubmissionFile::where('original_name', 'appendix.pdf')->first();
+
+        $this->actingAs($this->student)
+            ->delete(route('submissions.file.destroy', $appendix))
+            ->assertRedirect();
+
+        $this->assertCount(1, $this->submission()->fresh()->files);
+        $this->assertSame('report.pdf', $this->submission()->files->first()->original_name);
+        Storage::disk('public')->assertMissing($appendix->file_url);
+    }
+
+    public function test_removing_the_last_file_clears_the_submission(): void
+    {
+        $this->handIn(['only.pdf']);
+        $file = SubmissionFile::first();
+
+        $this->actingAs($this->student)
+            ->delete(route('submissions.file.destroy', $file))
+            ->assertRedirect();
+
+        // An empty submission row would have the page report that work was
+        // handed in when none was.
+        $this->assertNull($this->submission());
+    }
+
+    public function test_removing_the_last_file_keeps_a_row_that_carries_feedback(): void
+    {
+        $this->handIn(['only.pdf']);
+
+        $this->submission()->update(['feedback' => 'Resubmit this, please.']);
+
+        $this->actingAs($this->student)
+            ->delete(route('submissions.file.destroy', SubmissionFile::first()));
+
+        // What the lecturer wrote is not the student's to delete.
+        $this->assertNotNull($this->submission());
+        $this->assertSame('Resubmit this, please.', $this->submission()->feedback);
+    }
+
+    public function test_a_classmate_cannot_remove_your_file(): void
+    {
+        $this->handIn(['report.pdf']);
+
+        $classmate = User::factory()->student('SPT')->create();
+        Enrollment::create(['user_id' => $classmate->id, 'course_id' => $this->course->id]);
+
+        $this->actingAs($classmate)
+            ->delete(route('submissions.file.destroy', SubmissionFile::first()))
+            ->assertNotFound();
+
+        $this->assertCount(1, $this->submission()->files);
+    }
+
+    public function test_a_lecturer_cannot_remove_it_either(): void
+    {
+        $this->handIn(['report.pdf']);
+
+        // A lecturer who disagrees with a submission marks it accordingly.
+        $this->actingAs($this->lecturer)
+            ->delete(route('submissions.file.destroy', SubmissionFile::first()))
+            ->assertNotFound();
+
+        $this->assertCount(1, $this->submission()->files);
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Once it is marked
+    |--------------------------------------------------------------------------
+    */
+
+    public function test_marked_work_takes_no_more_files(): void
+    {
+        $this->handIn(['report.pdf']);
+        $this->submission()->update(['score' => 41, 'max_score' => 50]);
+
+        $this->handIn(['sneaky.pdf'])->assertForbidden();
+
+        $this->assertCount(1, $this->submission()->fresh()->files);
+    }
+
+    public function test_marked_work_cannot_have_files_removed(): void
+    {
+        $this->handIn(['report.pdf']);
+        $this->submission()->update(['score' => 41, 'max_score' => 50]);
+
+        $this->actingAs($this->student)
+            ->delete(route('submissions.file.destroy', SubmissionFile::first()))
+            ->assertForbidden();
+
+        $this->assertCount(1, $this->submission()->fresh()->files);
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Limits
+    |--------------------------------------------------------------------------
+    */
+
+    public function test_the_cap_counts_what_is_already_there(): void
+    {
+        $this->handIn(array_map(fn ($i) => "part-{$i}.pdf", range(1, Submission::MAX_FILES)));
+        $this->assertCount(Submission::MAX_FILES, $this->submission()->files);
+
+        $this->handIn(['one-too-many.pdf'])->assertSessionHasErrors('files');
+
+        $this->assertCount(Submission::MAX_FILES, $this->submission()->fresh()->files);
     }
 
     public function test_an_unacceptable_file_type_is_refused(): void
     {
-        $this->handIn(file: UploadedFile::fake()->create('payload.exe', 10))
-            ->assertSessionHasErrors('file');
+        $this->actingAs($this->student)->post(
+            route('student.submissions.store', [$this->course, $this->assignment]),
+            ['files' => [UploadedFile::fake()->create('payload.exe', 10)]],
+        )->assertSessionHasErrors('files.0');
 
         $this->assertSame(0, Submission::count());
     }
 
     public function test_a_file_over_the_limit_is_refused(): void
     {
-        $this->handIn(file: UploadedFile::fake()->create('huge.pdf', 11 * 1024, 'application/pdf'))
-            ->assertSessionHasErrors('file');
+        $this->actingAs($this->student)->post(
+            route('student.submissions.store', [$this->course, $this->assignment]),
+            ['files' => [UploadedFile::fake()->create('huge.pdf', 11 * 1024, 'application/pdf')]],
+        )->assertSessionHasErrors('files.0');
 
         $this->assertSame(0, Submission::count());
     }
 
+    public function test_a_refused_upload_leaves_no_empty_submission_behind(): void
+    {
+        $this->actingAs($this->student)->post(
+            route('student.submissions.store', [$this->course, $this->assignment]),
+            ['files' => []],
+        )->assertSessionHasErrors('files');
+
+        // The row is created only once the checks pass; otherwise the page
+        // would say work had been handed in with nothing attached.
+        $this->assertSame(0, Submission::count());
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Who may do any of this
+    |--------------------------------------------------------------------------
+    */
+
     public function test_a_student_not_on_the_module_cannot_hand_in(): void
     {
-        $outsider = User::factory()->student('SPT')->create();
-
-        $this->handIn(as: $outsider)->assertNotFound();
+        $this->handIn(as: User::factory()->student('SPT')->create())->assertNotFound();
         $this->assertSame(0, Submission::count());
     }
 
@@ -160,33 +312,32 @@ class StudentHandInTest extends TestCase
 
     /*
     |--------------------------------------------------------------------------
-    | Reading the file back
+    | Reading the files back
     |--------------------------------------------------------------------------
     */
 
     public function test_the_student_can_download_their_own_work(): void
     {
-        $this->handIn();
-        $submission = Submission::first();
+        $this->handIn(['my-essay.pdf']);
 
         $this->actingAs($this->student)
-            ->get(route('submissions.file', $submission))
+            ->get(route('submissions.file', SubmissionFile::first()))
             ->assertOk()
             ->assertDownload('my-essay.pdf');
     }
 
     public function test_the_lecturer_can_download_it(): void
     {
-        $this->handIn();
+        $this->handIn(['my-essay.pdf']);
 
         $this->actingAs($this->lecturer)
-            ->get(route('submissions.file', Submission::first()))
+            ->get(route('submissions.file', SubmissionFile::first()))
             ->assertOk();
     }
 
-    public function test_a_classmate_cannot(): void
+    public function test_a_classmate_cannot_read_it(): void
     {
-        $this->handIn();
+        $this->handIn(['my-essay.pdf']);
 
         $classmate = User::factory()->student('SPT')->create();
         Enrollment::create(['user_id' => $classmate->id, 'course_id' => $this->course->id]);
@@ -194,51 +345,67 @@ class StudentHandInTest extends TestCase
         // The module is visible to them, which is exactly why visibleTo()
         // on its own would have let this through.
         $this->actingAs($classmate)
-            ->get(route('submissions.file', Submission::first()))
+            ->get(route('submissions.file', SubmissionFile::first()))
             ->assertNotFound();
     }
 
     public function test_a_lecturer_from_another_department_cannot(): void
     {
-        $this->handIn();
+        $this->handIn(['my-essay.pdf']);
 
         $this->actingAs(User::factory()->lecturer('PE')->create())
-            ->get(route('submissions.file', Submission::first()))
+            ->get(route('submissions.file', SubmissionFile::first()))
             ->assertNotFound();
     }
 
-    public function test_the_lecturer_sees_the_file_on_the_grading_screen(): void
+    /*
+    |--------------------------------------------------------------------------
+    | What the pages show
+    |--------------------------------------------------------------------------
+    */
+
+    public function test_the_lecturer_sees_every_file_on_the_grading_screen(): void
     {
-        $this->handIn();
+        $this->handIn(['report.pdf', 'appendix.pdf']);
 
         $this->actingAs($this->lecturer)
             ->get("/lecturer/courses/{$this->course->id}?section=grades")
             ->assertOk()
-            ->assertSee('my-essay.pdf');
+            ->assertSee('report.pdf')
+            ->assertSee('appendix.pdf');
     }
 
-    public function test_the_assignment_page_offers_the_form(): void
+    public function test_the_assignment_page_lists_the_files_and_offers_removal(): void
     {
-        $this->actingAs($this->student)
-            ->get(route('student.assignments.show', [$this->course, $this->assignment]))
-            ->assertOk()
-            ->assertSee('Hand in your work')
-            ->assertSee(route('student.submissions.store', [$this->course, $this->assignment]), false);
-    }
-
-    public function test_the_form_closes_once_marked(): void
-    {
-        $this->handIn();
-
-        Submission::where('user_id', $this->student->id)->update([
-            'score' => 41,
-            'max_score' => 50,
-        ]);
+        $this->handIn(['report.pdf', 'appendix.pdf']);
 
         $this->actingAs($this->student)
             ->get(route('student.assignments.show', [$this->course, $this->assignment]))
             ->assertOk()
-            ->assertDontSee('Replace your work')
-            ->assertSee('This has been marked, so it can no longer be replaced.');
+            ->assertSee('2 files attached')
+            ->assertSee('report.pdf')
+            ->assertSee('Add another file')
+            // The confirmation this trigger carries. Not the URL: removing
+            // and downloading share it and differ only by method.
+            ->assertSee('It will no longer be part of what your lecturer marks.');
+    }
+
+    public function test_the_page_closes_once_marked(): void
+    {
+        $this->handIn(['report.pdf']);
+        $this->submission()->update(['score' => 41, 'max_score' => 50]);
+
+        $this->actingAs($this->student)
+            ->get(route('student.assignments.show', [$this->course, $this->assignment]))
+            ->assertOk()
+            ->assertDontSee('Add another file')
+            // The remove trigger is gone. Keyed on its confirmation rather
+            // than its URL, which removing and downloading share, and
+            // rather than the method field, which the always-present
+            // confirmation modal also carries.
+            ->assertDontSee('It will no longer be part of what your lecturer marks.')
+            ->assertSee('This has been marked, so it can no longer be changed.')
+            // Still readable: a student may always read their own work back.
+            ->assertSee(route('submissions.file', SubmissionFile::first()), false);
     }
 }

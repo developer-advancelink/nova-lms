@@ -451,11 +451,13 @@
                                     {{-- The work itself, where the mark for it is
                                          entered. A marker should not have to leave
                                          this row to read what they are marking. --}}
-                                    @if($submission?->hasFile())
-                                        <a href="{{ route('submissions.file', $submission) }}"
-                                           class="text-xs font-medium text-[var(--brand)] hover:underline truncate block">
-                                            {{ $submission->original_name ?? __('Download') }}
-                                        </a>
+                                    @if($submission?->hasFiles())
+                                        @foreach($submission->files as $file)
+                                            <a href="{{ route('submissions.file', $file) }}"
+                                               class="text-xs font-medium text-[var(--brand)] hover:underline truncate block">
+                                                {{ $file->original_name }}
+                                            </a>
+                                        @endforeach
                                     @else
                                         <span class="text-xs text-slate-400">{{ __('Nothing handed in') }}</span>
                                     @endif

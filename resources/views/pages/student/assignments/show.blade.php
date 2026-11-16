@@ -9,7 +9,21 @@
     $overdue = $due?->isPast() && ! $submission;
 @endphp
 
-<div class="space-y-6">
+{{-- The scope pages.admin._confirm-delete expects. A native confirm()
+     returns false wherever dialogs are blocked, and the form then silently
+     never submits, so NOVA uses an in-page modal everywhere. --}}
+<div x-data="{
+        confirmOpen: false, confirmAction: '', confirmTitle: '',
+        confirmBody: '', confirmCta: 'Remove',
+        ask(action, title, body, cta = 'Remove') {
+            this.confirmAction = action; this.confirmTitle = title;
+            this.confirmBody = body; this.confirmCta = cta;
+            this.confirmOpen = true;
+        },
+        closeConfirm() { this.confirmOpen = false; }
+     }"
+     @keydown.escape.window="closeConfirm()"
+     class="space-y-6">
 
     {{-- WHERE YOU ARE --}}
     {{-- A bordered control rather than bare text on the canvas: this is the
@@ -127,7 +141,7 @@
                         <p class="text-xs text-slate-500 mt-1">
                             {{ $overdue
                                 ? __('You can still hand in. Your lecturer will see that it arrived late.')
-                                : __('Upload your work below. You can replace it as often as you like until it is marked.') }}
+                                : __('Upload your work below. You can add or remove files freely until it is marked.') }}
                         </p>
                     </div>
                 </div>
@@ -135,23 +149,45 @@
                 <div class="space-y-5">
 
                     {{-- THE WORK ITSELF --}}
-                    @if($submission->hasFile())
-                        <div class="rounded-lg border border-[#C8D3E0] bg-[#F7FAFC] px-4 py-3 flex items-center gap-3">
-                            <span class="rounded-lg bg-[#E8EEF4] text-[var(--brand)] p-2 flex-shrink-0">
-                                @include('partials.icon', ['name' => 'modules', 'class' => 'w-4 h-4'])
-                            </span>
-                            <div class="min-w-0 flex-1">
-                                <p class="text-sm font-medium text-slate-800 truncate">
-                                    {{ $submission->original_name ?? __('Your file') }}
-                                </p>
-                                <p class="text-xs text-slate-400">
-                                    {{ __('Handed in :when', ['when' => $submission->submitted_at?->diffForHumans() ?? __('at an unrecorded time')]) }}
-                                </p>
+                    @if($submission->hasFiles())
+                        <div>
+                            <p class="text-[10px] uppercase tracking-widest text-slate-400 mb-2">
+                                {{ trans_choice(':count file attached|:count files attached', $submission->files->count(), ['count' => $submission->files->count()]) }}
+                            </p>
+
+                            <div class="space-y-2">
+                                @foreach($submission->files as $file)
+                                    <div class="rounded-lg border border-[#C8D3E0] bg-[#F7FAFC] px-4 py-3 flex items-center gap-3">
+                                        <span class="rounded-lg bg-[#E8EEF4] text-[var(--brand)] p-2 flex-shrink-0">
+                                            @include('partials.icon', ['name' => 'modules', 'class' => 'w-4 h-4'])
+                                        </span>
+                                        <div class="min-w-0 flex-1">
+                                            <p class="text-sm font-medium text-slate-800 truncate">{{ $file->original_name }}</p>
+                                            <p class="text-xs text-slate-400">
+                                                {{ $file->sizeLabel() }}{{ $file->sizeLabel() ? ' · ' : '' }}{{ $file->created_at?->diffForHumans() }}
+                                            </p>
+                                        </div>
+
+                                        <a href="{{ route('submissions.file', $file) }}"
+                                           class="text-xs font-medium text-[var(--brand)] hover:underline flex-shrink-0">
+                                            {{ __('Download') }}
+                                        </a>
+
+                                        {{-- Removing is its own deliberate act, and closes
+                                             with the rest of the submission once marked. --}}
+                                        @if($submission->isOpenToReplacement())
+                                            <button type="button"
+                                                    @click="ask(@js(route('submissions.file.destroy', $file)),
+                                                                @js(__('Remove :name from this submission?', ['name' => $file->original_name])),
+                                                                @js(__('It will no longer be part of what your lecturer marks. You can attach it again before this is marked.')),
+                                                                @js(__('Remove')))"
+                                                    class="text-xs font-medium text-slate-500 hover:text-rose-600 transition-colors flex-shrink-0">
+                                                {{ __('Remove') }}
+                                            </button>
+                                        @endif
+                                    </div>
+                                @endforeach
                             </div>
-                            <a href="{{ route('submissions.file', $submission) }}"
-                               class="text-xs font-medium text-[var(--brand)] hover:underline flex-shrink-0">
-                                {{ __('Download') }}
-                            </a>
                         </div>
                     @endif
 
@@ -196,37 +232,55 @@
                 </div>
             @endif
 
-            {{-- HAND IN, OR REPLACE WHAT IS THERE --}}
+            {{-- ADD MORE --}}
             {{-- Closed once a mark exists: the mark refers to a particular
-                 piece of work, and swapping it out underneath would leave
-                 the two describing different things. --}}
+                 set of files, and changing it underneath would leave the
+                 two describing different things. --}}
+            @php
+                $slots = $submission?->remainingFileSlots() ?? \App\Models\Submission::MAX_FILES;
+            @endphp
+
             @if(! $submission || $submission->isOpenToReplacement())
-                <form method="POST"
-                      action="{{ route('student.submissions.store', [$course, $assignment]) }}"
-                      enctype="multipart/form-data"
-                      class="mt-5 pt-5 border-t border-[#E8EEF4] space-y-3">
-                    @csrf
+                @if($slots > 0)
+                    <form method="POST"
+                          action="{{ route('student.submissions.store', [$course, $assignment]) }}"
+                          enctype="multipart/form-data"
+                          class="mt-5 pt-5 border-t border-[#E8EEF4] space-y-3">
+                        @csrf
 
-                    <p class="text-[10px] uppercase tracking-widest text-slate-400">
-                        {{ $submission?->hasFile() ? __('Replace your work') : __('Hand in your work') }}
+                        <p class="text-[10px] uppercase tracking-widest text-slate-400">
+                            {{ $submission?->hasFiles() ? __('Add another file') : __('Hand in your work') }}
+                        </p>
+
+                        @error('files')
+                            <p class="text-xs text-rose-600">{{ $message }}</p>
+                        @enderror
+
+                        @include('partials.dropzone', [
+                            'inputId' => 'submission-files',
+                            'buttonLabel' => $submission?->hasFiles() ? 'Add files' : 'Hand in',
+                            'accept' => '.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.zip,.png,.jpg,.jpeg',
+                            'hint' => __('Document, spreadsheet, slides, zip or image · up to 10 MB each'),
+                            'multiple' => true,
+                            'max' => $slots,
+                        ])
+                    </form>
+                @else
+                    <p class="mt-5 pt-5 border-t border-[#E8EEF4] text-xs text-slate-400">
+                        {{ trans_choice('That is the most this assignment will take — :count file. Remove one to attach another.|That is the most this assignment will take — :count files. Remove one to attach another.', \App\Models\Submission::MAX_FILES, ['count' => \App\Models\Submission::MAX_FILES]) }}
                     </p>
-
-                    @include('partials.dropzone', [
-                        'inputId' => 'submission-file',
-                        'buttonLabel' => $submission?->hasFile() ? 'Replace' : 'Hand in',
-                        'accept' => '.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.zip,.png,.jpg,.jpeg',
-                        'hint' => __('Document, spreadsheet, slides, zip or image · up to 10 MB'),
-                    ])
-                </form>
-            @elseif($submission->hasFile())
+                @endif
+            @elseif($submission->hasFiles())
                 <p class="mt-5 pt-5 border-t border-[#E8EEF4] text-xs text-slate-400">
-                    {{ __('This has been marked, so it can no longer be replaced. Speak to your lecturer if something is wrong with it.') }}
+                    {{ __('This has been marked, so it can no longer be changed. Speak to your lecturer if something is wrong with it.') }}
                 </p>
             @endif
         </div>
     </div>
 
     </div>{{-- /grid --}}
+
+    @include('pages.admin._confirm-delete')
 
 </div>
 @endsection

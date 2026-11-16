@@ -71,9 +71,15 @@ Route::get('/materials/{material}', [CourseMaterialController::class, 'show'])
 | outside both role groups. The controller does its own checking, because
 | Course::visibleTo() would also let a classmate through.
 */
-Route::get('/submissions/{submission}/file', [SubmissionFileController::class, 'show'])
+Route::get('/submission-files/{file}', [SubmissionFileController::class, 'show'])
     ->middleware('auth')
     ->name('submissions.file');
+
+// Taking one back out. The student's own, and only while the work is still
+// unmarked — the controller checks both.
+Route::delete('/submission-files/{file}', [SubmissionFileController::class, 'destroy'])
+    ->middleware('auth')
+    ->name('submissions.file.destroy');
 
 /*
 |--------------------------------------------------------------------------
