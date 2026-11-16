@@ -137,20 +137,43 @@
                     <form method="POST" action="/lecturer/courses/{{ $course->id }}/materials" enctype="multipart/form-data" class="space-y-3">
                         @csrf
 
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                            <input type="text" name="week" placeholder="{{ __('Week (e.g. Week 1)') }}"
-                                   class="rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-900
-                                          placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all">
-                            <input type="text" name="title" placeholder="{{ __('Title (e.g. Notes)') }}" required
-                                   class="rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-900
-                                          placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all">
-                            <select name="type"
-                                    class="rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-700
-                                           outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all">
-                                <option value="notes">{{ __('Notes') }}</option>
-                                <option value="tutorial">{{ __('Tutorial') }}</option>
-                                <option value="slides">{{ __('Slides') }}</option>
-                            </select>
+                        {{-- x-data on the row, so the "specify" field can appear
+                             beside the select the moment Other is chosen. --}}
+                        <div x-data="{ type: '{{ old('type', 'notes') }}' }" class="space-y-3">
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                                <input type="text" name="week" placeholder="{{ __('Week (e.g. Week 1)') }}" value="{{ old('week') }}"
+                                       class="rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-900
+                                              placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all">
+                                <input type="text" name="title" placeholder="{{ __('Title (e.g. Notes)') }}" value="{{ old('title') }}" required
+                                       class="rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-900
+                                              placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all">
+                                <select name="type" x-model="type"
+                                        class="rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-700
+                                               outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all">
+                                    <option value="notes">{{ __('Notes') }}</option>
+                                    <option value="tutorial">{{ __('Tutorial') }}</option>
+                                    <option value="slides">{{ __('Slides') }}</option>
+                                    {{-- Three types cover most of a module and not all of it.
+                                         A reading list or a case study should say what it is
+                                         rather than being filed under Notes. --}}
+                                    <option value="other">{{ __('Other…') }}</option>
+                                </select>
+                            </div>
+
+                            <div x-show="type === 'other'" x-cloak>
+                                <input type="text" name="custom_type" maxlength="40"
+                                       value="{{ old('custom_type') }}"
+                                       :required="type === 'other'"
+                                       placeholder="{{ __('Specify the type (e.g. Case Study)') }}"
+                                       class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-900
+                                              placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all">
+                                <p class="text-xs text-slate-400 mt-1">
+                                    {{ __('It becomes a heading in the module outline, beside Notes and Slides.') }}
+                                </p>
+                                @error('custom_type')
+                                    <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
+                                @enderror
+                            </div>
                         </div>
 
                         @include('pages.lecturer.courses._dropzone', [

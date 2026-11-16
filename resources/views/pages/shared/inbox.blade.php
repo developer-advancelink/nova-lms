@@ -56,6 +56,7 @@
     $recipientPayload = $recipients->map(fn ($r) => [
         'id'       => $r->id,
         'name'     => $r->name,
+        'email'    => $r->email,
         'role'     => ucfirst($r->role),
         'initials' => mb_strtoupper(mb_substr($r->name, 0, 2)),
     ])->values();
@@ -663,10 +664,10 @@
                     <div>
                         <label class="block text-xs font-semibold text-slate-500 uppercase tracking-widest mb-1.5">
                             <span x-show="newType === 'direct'">{{ __('Who') }}</span>
-                            <span x-show="newType === 'group'">Members (<span x-text="picked.length"></span> selected)</span>
+                            <span x-show="newType === 'group'">{{ __('Members') }} (<span x-text="picked.length"></span> {{ __('selected') }})</span>
                         </label>
 
-                        <input type="search" x-model="recipientSearch" placeholder="{{ __('Search people...') }}"
+                        <input type="search" x-model="recipientSearch" placeholder="{{ __('Search by name or email...') }}"
                                class="w-full mb-2 rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2 text-sm text-slate-900
                                       placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all">
 
@@ -693,7 +694,12 @@
                                              x-text="r.initials"></div>
                                         <div class="min-w-0 flex-1">
                                             <p class="text-sm font-medium text-slate-900 truncate" x-text="r.name"></p>
-                                            <p class="text-xs text-slate-400" x-text="r.role"></p>
+                                            {{-- The address under the name: two students can share a
+                                                 name, and the person picking needs to see which one
+                                                 they matched. --}}
+                                            <p class="text-xs text-slate-400 truncate">
+                                                <span x-text="r.role"></span> · <span x-text="r.email"></span>
+                                            </p>
                                         </div>
                                         <svg x-show="picked.includes(r.id)" class="w-5 h-5 text-[var(--brand)] flex-shrink-0"
                                              fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -975,8 +981,14 @@
             get filteredRecipients() {
                 const q = this.recipientSearch.trim().toLowerCase();
 
+                // Name, address or role. The address matters most for a
+                // roll of several hundred, where a name is rarely unique and
+                // the institutional address always is.
                 return q
-                    ? this.recipients.filter(r => r.name.toLowerCase().includes(q) || r.role.toLowerCase().includes(q))
+                    ? this.recipients.filter(r =>
+                        r.name.toLowerCase().includes(q)
+                        || r.email.toLowerCase().includes(q)
+                        || r.role.toLowerCase().includes(q))
                     : this.recipients;
             },
 

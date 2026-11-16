@@ -71,9 +71,9 @@ class ModuleOutline
         foreach ($weekKeys as $week) {
             $grouped = [];
 
-            // Iterate TYPES, not the data, so every week lists its types in the
-            // same order and empty types simply do not appear.
-            foreach (array_keys(static::TYPES) as $type) {
+            // Iterate the type ORDER, not the data, so every week lists its
+            // types the same way round and empty types simply do not appear.
+            foreach (static::typeOrder($items) as $type) {
                 $ofType = $byWeek[$week]->where('type', $type)->values();
 
                 if ($ofType->isNotEmpty()) {
@@ -113,16 +113,61 @@ class ModuleOutline
     }
 
     /**
-     * Fall back to 'notes' for any legacy or unexpected type value, so nothing
-     * silently vanishes from the outline.
+     * The key a material is grouped under.
+     *
+     * Three types ship with NOVA, and a lecturer may name a fourth: a module
+     * that is a reading list or a case study should say so rather than being
+     * filed under Notes. A named type is lower-cased and trimmed, so "Case
+     * Study" and "case study" are one group and not two.
+     *
+     * 'assignment' is reserved. Assignments are not materials, and letting a
+     * lecturer type that word would fold uploads into the week's assignment
+     * block, where nothing knows how to draw them.
      */
     public static function normaliseType(?string $type): string
     {
         $type = strtolower(trim((string) $type));
 
-        return array_key_exists($type, static::TYPES) && $type !== 'assignment'
-            ? $type
-            : 'notes';
+        if ($type === '' || $type === 'assignment') {
+            return 'notes';
+        }
+
+        if (array_key_exists($type, static::TYPES)) {
+            return $type;
+        }
+
+        // Capped: this becomes a heading, and the column it lives in is a
+        // plain string with no length of its own worth relying on.
+        return mb_substr($type, 0, 40);
+    }
+
+    /**
+     * Every type key present in a course's materials, in the order they
+     * should be drawn: the built-in ones first, in TYPES order, then any the
+     * lecturers named, alphabetically, and assignments last.
+     *
+     * @param  \Illuminate\Support\Collection<int, object>  $items
+     * @return list<string>
+     */
+    protected static function typeOrder($items): array
+    {
+        $present = $items->pluck('type')->unique();
+
+        $known = array_keys(static::TYPES);
+
+        $custom = $present->reject(fn ($t) => in_array($t, $known, true))
+            ->sort()
+            ->values()
+            ->all();
+
+        // Assignments close the week, so the named types go before them.
+        $tail = array_search('assignment', $known, true);
+
+        return array_merge(
+            array_slice($known, 0, $tail),
+            $custom,
+            ['assignment'],
+        );
     }
 
     /**
@@ -145,8 +190,15 @@ class ModuleOutline
 
     public static function label(string $type): string
     {
-        // Translated here rather than in TYPES: a const is built once, at
-        // compile time, long before a locale has been chosen.
-        return __(static::TYPES[$type] ?? ucfirst($type));
+        if (array_key_exists($type, static::TYPES)) {
+            // Translated here rather than in TYPES: a const is built once, at
+            // compile time, long before a locale has been chosen.
+            return __(static::TYPES[$type]);
+        }
+
+        // A type a lecturer named. It is their words, in whatever language
+        // they wrote them, so it is title-cased and left alone rather than
+        // run through the catalogue.
+        return \Illuminate\Support\Str::title($type);
     }
 }

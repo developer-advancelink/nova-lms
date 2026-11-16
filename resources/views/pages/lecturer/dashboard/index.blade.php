@@ -132,7 +132,7 @@
                 <a href="/lecturer/inbox"
                    class="flex items-center justify-center rounded-xl text-slate-500 py-2.5 text-sm font-medium
                           hover:bg-[#E8EEF4] transition-colors">
-                    {{ __('Open inbox') }}
+                    {{ __('Open chats') }}
                 </a>
             </div>
         </div>

@@ -48,10 +48,13 @@ $profiles = [
         // means no switcher is drawn at all -- the control only earns its
         // place in the chrome when there is a choice to make.
         //
-        // Adding 'ms' => 'Bahasa Melayu' here is all it takes to offer Malay
-        // on this deployment too; the translations are already in lang/ms.json.
+        // Bahasa Melayu is the national language of Brunei, so this
+        // deployment offers it alongside English. English stays the default:
+        // a session with no choice recorded renders in it, which is what
+        // every existing account has.
         'locales' => [
             'en' => 'English',
+            'ms' => 'Bahasa Melayu',
         ],
 
 

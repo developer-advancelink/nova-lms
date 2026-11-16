@@ -253,6 +253,28 @@ class LocalisationTest extends TestCase
         $this->assertSame('ms', session('locale'));
     }
 
+    public function test_this_deployment_ships_offering_both_languages(): void
+    {
+        // No config override: this reads the profile the suite actually runs
+        // as, which phpunit.xml pins to 'mod'. Bahasa Melayu is the national
+        // language of Brunei, so the Ministry build offers it too.
+        $this->assertSame(
+            ['en' => 'English', 'ms' => 'Bahasa Melayu'],
+            config('tenant.locales'),
+        );
+    }
+
+    public function test_the_switcher_is_drawn_without_any_override(): void
+    {
+        $this->actingAs($this->student())
+            ->get('/dashboard')
+            ->assertOk()
+            ->assertSee('Bahasa Melayu')
+            // English remains the default: an account that has never chosen
+            // sees what it has always seen.
+            ->assertSee('Dashboard');
+    }
+
     public function test_every_translated_string_has_a_malay_entry(): void
     {
         $catalogue = json_decode(file_get_contents(base_path('lang/ms.json')), true);

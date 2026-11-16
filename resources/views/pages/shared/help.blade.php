@@ -40,15 +40,20 @@
                     <h3 class="text-base font-semibold text-slate-900">{{ __('Getting Started') }}</h3>
                 </div>
                 <div x-data="{ open: null }" class="divide-y divide-[#E8EEF4]">
-                    @foreach([
-                        ['How do I log in to NOVA?', 'Navigate to the NOVA login page and enter your institutional email address and password. If you have forgotten your password, use the "Forgot Password" link on the login page. Contact your system administrator if you do not have login credentials yet.'],
-                        ['How do I update my profile information?', 'Click on "Account" in the left sidebar to open the account drawer, then select "Profile". You can update your name, email address, and bio. Note that your Staff/Student ID, Department, and Role can only be changed by an administrator.'],
-                        ['How do I change my password?', 'Go to Account → Password from the sidebar. Enter your current password, then your new password. Your new password must be at least 12 characters and include uppercase, lowercase, a number, and a symbol.'],
-                    ] as $i => [$q, $a])
+                    {{-- The language question only appears where there is a
+                         choice to make, the same rule the switcher itself
+                         follows. --}}
+                    @foreach(array_merge([
+                        ['How do I sign in to NOVA?', 'Go to the sign-in page and enter your institutional email address and password. Accounts are created by an administrator and NOVA does not send email, so if you have no password yet, or have lost it, ask your administrator rather than waiting for a reset link.'],
+                        ['How do I update my profile?', 'Click Profile in the sidebar. You can change your name, email address and bio there. Your Staff or Student ID, department and role are set by an administrator and are shown read-only.'],
+                        ['How do I change my password?', 'The password form is on the same Profile page, below your details. Enter your current password, then the new one. It must be at least 12 characters and include uppercase, lowercase, a number and a symbol, and must not contain your own name.'],
+                    ], count(config('tenant.locales', [])) > 1 ? [
+                        ['Can I use NOVA in another language?', 'Yes. The globe button in the top bar lists the languages this institution offers, and the whole interface changes as soon as you pick one. Your choice is remembered on this browser and survives signing out. Names, course titles and anything people have typed stay as they were written.'],
+                    ] : []) as $i => [$q, $a])
                     <div>
                         <button @click="open = open === {{ $i }} ? null : {{ $i }}"
                                 class="w-full flex items-center justify-between px-6 py-4 text-sm font-medium text-slate-800 hover:bg-[#E8EEF4] transition-colors text-left">
-                            <span>{{ $q }}</span>
+                            <span>{{ __($q) }}</span>
                             <svg class="w-4 h-4 text-slate-400 flex-shrink-0 ml-4 transition-transform"
                                  :class="open === {{ $i }} ? 'rotate-180' : ''"
                                  fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -56,7 +61,7 @@
                             </svg>
                         </button>
                         <div x-show="open === {{ $i }}" x-cloak class="px-6 pb-4 text-sm text-slate-500 leading-relaxed">
-                            {{ $a }}
+                            {{ __($a) }}
                         </div>
                     </div>
                     @endforeach
@@ -72,21 +77,21 @@
                         </svg>
                     </div>
                     <h3 class="text-base font-semibold text-slate-900">
-                        {{ $isLecturer ? 'Managing Courses & Students' : 'Courses & Assignments' }}
+                        {{ $isLecturer ? __('Managing Courses & Students') : __('Courses & Assignments') }}
                     </h3>
                 </div>
                 <div x-data="{ open: null }" class="divide-y divide-[#E8EEF4]">
                     @if($isLecturer)
                         @foreach([
-                            ['How do I upload course materials?', 'Open a course from the Courses page, then navigate to the Modules section. Fill in the week number, title, and type (Notes, Tutorial, or Slides), then select a file (PDF, DOCX, or PPTX up to 10MB) and click Upload.'],
-                            ['How do I create an assignment?', 'Open the course, go to the Assignments section, fill in the title, optional description, and due date, then click Create Assignment. Students will immediately be able to see the assignment.'],
-                            ['How do I grade student submissions?', 'Go to the Grades section within a course. Each assignment is listed with all enrolled students. Enter a grade and optional feedback for each student, then click Save. Grades are saved individually per student.'],
-                            ['How do I post an announcement?', 'Open a course and go to the Announcements section. Enter a title and body text, then click Post Announcement. All enrolled students will see it immediately on their course home page.'],
+                            ['How do I upload course materials?', 'Open a course from Courses, then the Modules tab. Give it a week and a title, choose a type, and pick a file — PDF, DOCX or PPTX, up to 10 MB. If none of Notes, Tutorial or Slides fits, choose Other… and name the type yourself; it becomes its own heading in the module outline.'],
+                            ['How do I create an assignment?', 'Open the course and go to Assignments. Fill in the title, an optional description, the week, the total marks and the due date, then click Create Assignment. Students can see it straight away.'],
+                            ['How do I grade student submissions?', 'Go to the Grades tab inside a course. Each assignment lists every enrolled student with a score box and a feedback box, saved one student at a time. The cohort average appears beside the assignment once there are marks to average.'],
+                            ['How do I post an announcement?', 'Open a course and go to Announcements. Enter a title and the message, then post it. Everyone enrolled sees it on the course home page.'],
                         ] as $i => [$q, $a])
                         <div>
                             <button @click="open = open === {{ $i }} ? null : {{ $i }}"
                                     class="w-full flex items-center justify-between px-6 py-4 text-sm font-medium text-slate-800 hover:bg-[#E8EEF4] transition-colors text-left">
-                                <span>{{ $q }}</span>
+                                <span>{{ __($q) }}</span>
                                 <svg class="w-4 h-4 text-slate-400 flex-shrink-0 ml-4 transition-transform"
                                      :class="open === {{ $i }} ? 'rotate-180' : ''"
                                      fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -94,21 +99,22 @@
                                 </svg>
                             </button>
                             <div x-show="open === {{ $i }}" x-cloak class="px-6 pb-4 text-sm text-slate-500 leading-relaxed">
-                                {{ $a }}
+                                {{ __($a) }}
                             </div>
                         </div>
                         @endforeach
                     @else
                         @foreach([
-                            ['How do I access my courses?', 'Click Courses in the sidebar to see all your enrolled courses. You can star a course to mark it as a favourite — starred courses appear at the top of the list and in a dedicated card view.'],
-                            ['How do I view my assignments?', 'Open a course and click Assignments in the course navigation. Each assignment shows its due date — assignments due today are highlighted in amber. Closed assignments are greyed out.'],
-                            ['How do I check my grades?', 'Open a course and go to the Grades section. You will see all your submitted assignments with the grade and any feedback your lecturer has provided. Pending means your lecturer has not graded it yet.'],
-                            ['How do I download course materials?', 'Open a course and go to Modules. Each uploaded material has a Download button. Click it to open or download the file in a new tab.'],
+                            ['How do I find my courses?', 'Click Courses in the sidebar to see everything you are enrolled in. Star a course to keep it at the top of the list, and use the drawer beside the sidebar to jump straight into one from any screen.'],
+                            ['How do I see what an assignment asks for?', 'Open a course, go to Assignments and click the one you want. The page carries the full brief, the due date, what it is marked out of and who set it, with your own submission and any feedback beside it.'],
+                            ['How do I hand work in?', 'NOVA does not take uploads from students. Hand your work to your lecturer the way your module normally collects it. Once it has been marked, the result and any feedback appear on the assignment page.'],
+                            ['How do I check my grades?', 'Open a course and go to Grades. Every assignment is listed with your score and whatever feedback your lecturer left. Pending means it has not been marked yet.'],
+                            ['How do I download course materials?', 'Open a course and go to Modules. Materials are grouped by week and by type, and each one has a Download button.'],
                         ] as $i => [$q, $a])
                         <div>
                             <button @click="open = open === {{ $i }} ? null : {{ $i }}"
                                     class="w-full flex items-center justify-between px-6 py-4 text-sm font-medium text-slate-800 hover:bg-[#E8EEF4] transition-colors text-left">
-                                <span>{{ $q }}</span>
+                                <span>{{ __($q) }}</span>
                                 <svg class="w-4 h-4 text-slate-400 flex-shrink-0 ml-4 transition-transform"
                                      :class="open === {{ $i }} ? 'rotate-180' : ''"
                                      fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -116,7 +122,7 @@
                                 </svg>
                             </button>
                             <div x-show="open === {{ $i }}" x-cloak class="px-6 pb-4 text-sm text-slate-500 leading-relaxed">
-                                {{ $a }}
+                                {{ __($a) }}
                             </div>
                         </div>
                         @endforeach
@@ -132,17 +138,19 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
                         </svg>
                     </div>
-                    <h3 class="text-base font-semibold text-slate-900">Inbox & Calendar</h3>
+                    <h3 class="text-base font-semibold text-slate-900">{{ __('Chats & Calendar') }}</h3>
                 </div>
                 <div x-data="{ open: null }" class="divide-y divide-[#E8EEF4]">
                     @foreach([
-                        ['How do I send a message?', 'Open the Inbox from the sidebar and click "+ Compose" to start a new conversation. Select the recipient, enter a subject and message body, then send. You can also reply to existing threads by opening a conversation.'],
-                        ['How do I use the Calendar?', 'The Calendar shows all assignment due dates for your courses in the current month. Use the Prev and Next buttons to navigate between months. The right panel shows upcoming due dates in chronological order.'],
+                        ['How do I start a chat?', 'Open Chats in the sidebar and click + New. Choose a direct message or a group, then search for people by name or email address. There is no subject line — type your message and send it.'],
+                        ['Can I send a file in a chat?', 'Yes. Use the paperclip beside the message box, or drop a file anywhere on the conversation. Documents and images up to 10 MB.'],
+                        ['How do I tidy up my chat list?', 'Archive a conversation to move it out of the main list; it comes back if someone sends a new message. Deleting one clears it from your list only, and the other person keeps their copy. Leaving a group is permanent — nobody can add you back.'],
+                        ['How do I use the Calendar?', 'The Calendar shows every assignment due date and class for your courses. Move between months with the arrows, or jump back with Today. You can filter by module or by type, and the panel on the right lists what is coming up.'],
                     ] as $i => [$q, $a])
                     <div>
                         <button @click="open = open === {{ $i }} ? null : {{ $i }}"
                                 class="w-full flex items-center justify-between px-6 py-4 text-sm font-medium text-slate-800 hover:bg-[#E8EEF4] transition-colors text-left">
-                            <span>{{ $q }}</span>
+                            <span>{{ __($q) }}</span>
                             <svg class="w-4 h-4 text-slate-400 flex-shrink-0 ml-4 transition-transform"
                                  :class="open === {{ $i }} ? 'rotate-180' : ''"
                                  fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -150,7 +158,7 @@
                             </svg>
                         </button>
                         <div x-show="open === {{ $i }}" x-cloak class="px-6 pb-4 text-sm text-slate-500 leading-relaxed">
-                            {{ $a }}
+                            {{ __($a) }}
                         </div>
                     </div>
                     @endforeach
@@ -221,7 +229,7 @@
                         $links = [
                             ['Dashboard',       $base . '/dashboard'],
                             ['My Courses',      $base . '/courses'],
-                            ['Inbox',           $base . '/inbox'],
+                            ['Chats',           $base . '/inbox'],
                             ['Calendar',        $base . '/calendar'],
                             ['My Profile',      $base . '/account'],
                             ['Change Password', $base . '/account/password'],
@@ -230,7 +238,7 @@
                     @foreach($links as [$label, $href])
                         <a href="{{ $href }}"
                            class="flex items-center justify-between px-4 py-2.5 rounded-lg text-sm text-slate-600 hover:bg-[#E8EEF4] hover:text-[var(--brand)] transition-colors group">
-                            <span>{{ $label }}</span>
+                            <span>{{ __($label) }}</span>
                             <svg class="w-3.5 h-3.5 text-slate-300 group-hover:text-[var(--brand)] transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                             </svg>
