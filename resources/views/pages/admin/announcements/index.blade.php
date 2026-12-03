@@ -1,12 +1,12 @@
 @extends('layouts.app')
 
-@section('title', 'Announcements')
-@section('page-title', 'Announcements')
+@section('title', __('Announcements'))
+@section('page-title', __('Announcements'))
 
 @section('content')
 @php
     $label = 'block text-xs font-medium text-slate-600 mb-1.5';
-    $input = 'w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[#1B3A5C] focus:bg-white transition-all';
+    $input = 'w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all';
 
     // One audience means no choice to offer; the form states it instead.
     $fixedAudience = count($audiences) === 1 ? $audiences[0] : null;
@@ -17,7 +17,7 @@
     @include('pages.admin._flash')
 
     <div>
-        <h2 class="text-lg font-semibold text-white">Announcements</h2>
+        <h2 class="text-lg font-semibold text-white">{{ __('Announcements') }}</h2>
         <p class="text-xs text-slate-300 mt-0.5">
             @if($fixedAudience)
                 {{ $fixedAudience['hint'] }}
@@ -35,7 +35,7 @@
         <div class="p-6 space-y-5">
 
             <div>
-                <label for="department" class="{{ $label }}">Audience</label>
+                <label for="department" class="{{ $label }}">{{ __('Audience') }}</label>
 
                 @if($fixedAudience)
                     <input type="hidden" name="department" value="{{ $fixedAudience['value'] }}">
@@ -60,7 +60,7 @@
                     role: @js(old('audience_role', $defaultRole)),
                     hints: @js(collect($roles)->pluck('hint', 'value'))
                  }">
-                <label for="audience_role" class="{{ $label }}">Who should see it</label>
+                <label for="audience_role" class="{{ $label }}">{{ __('Who should see it') }}</label>
 
                 <select id="audience_role" name="audience_role" x-model="role" class="{{ $input }}">
                     @foreach($roles as $role)
@@ -79,13 +79,13 @@
             </div>
 
             <div>
-                <label for="title" class="{{ $label }}">Title</label>
+                <label for="title" class="{{ $label }}">{{ __('Title') }}</label>
                 <input type="text" id="title" name="title" value="{{ old('title') }}" required maxlength="120"
-                       placeholder="e.g. Scheduled maintenance this Sunday" class="{{ $input }}">
+                       placeholder="{{ __('e.g. Scheduled maintenance this Sunday') }}" class="{{ $input }}">
             </div>
 
             <div>
-                <label for="body" class="{{ $label }}">Message</label>
+                <label for="body" class="{{ $label }}">{{ __('Message') }}</label>
                 <textarea id="body" name="body" rows="4" required maxlength="2000"
                           class="{{ $input }} resize-none">{{ old('body') }}</textarea>
             </div>
@@ -94,8 +94,8 @@
 
         <div class="border-t border-[#C8D3E0] px-6 py-3 flex justify-end bg-[#F2F5F9]">
             <button type="submit"
-                    class="rounded-lg bg-[#1B3A5C] text-white text-sm font-medium px-4 py-2 hover:bg-[#24507A] transition-colors">
-                Post announcement
+                    class="rounded-lg bg-[var(--brand)] text-white text-sm font-medium px-4 py-2 hover:bg-[var(--brand-hover)] transition-colors">
+                {{ __('Post announcement') }}
             </button>
         </div>
     </form>
@@ -104,9 +104,9 @@
     <div x-data="{ withdrawing: null }" class="rounded-2xl bg-white border border-[#C8D3E0] overflow-hidden">
 
         <div class="px-6 py-4 border-b border-[#E8EEF4]">
-            <h3 class="font-semibold text-slate-900">Posted</h3>
+            <h3 class="font-semibold text-slate-900">{{ __('Posted') }}</h3>
             <p class="text-xs text-slate-500 mt-0.5">
-                {{ $announcements->total() }} {{ Str::plural('announcement', $announcements->total()) }} you can withdraw.
+                {{ trans_choice(':count announcement you can withdraw.|:count announcements you can withdraw.', $announcements->total(), ['count' => $announcements->total()]) }}
             </p>
         </div>
 
@@ -119,7 +119,7 @@
                             <div class="flex flex-wrap items-center gap-2">
                                 <p class="font-medium text-slate-900">{{ $announcement->title }}</p>
                                 <span class="text-[10px] font-medium rounded-full px-2 py-0.5
-                                    {{ $announcement->isSystemWide() ? 'bg-amber-50 text-amber-700' : 'bg-[#E8EEF4] text-[#1B3A5C]' }}">
+                                    {{ $announcement->isSystemWide() ? 'bg-amber-50 text-amber-700' : 'bg-[#E8EEF4] text-[var(--brand)]' }}">
                                     {{ $announcement->audienceLabel() }}
                                 </span>
                             </div>
@@ -133,7 +133,7 @@
                         <button type="button" @click="withdrawing = {{ $announcement->id }}"
                                 x-show="withdrawing !== {{ $announcement->id }}"
                                 class="text-xs font-medium text-rose-600 border border-rose-200 rounded-lg px-3 py-1.5 hover:bg-rose-50 transition-colors flex-shrink-0">
-                            Withdraw
+                            {{ __('Withdraw') }}
                         </button>
                     </div>
 
@@ -142,19 +142,19 @@
                     <div x-show="withdrawing === {{ $announcement->id }}" x-cloak style="display:none"
                          class="mt-3 rounded-xl bg-rose-50 border border-rose-200 px-4 py-3">
                         <p class="text-sm font-medium text-rose-700 mb-3">
-                            Withdraw this announcement? It disappears for everyone who has not read it yet.
+                            {{ __('Withdraw this announcement? It disappears for everyone who has not read it yet.') }}
                         </p>
                         <div class="flex gap-2">
                             <button type="button" @click="withdrawing = null"
                                     class="text-xs font-medium text-slate-600 border border-[#C8D3E0] bg-white rounded-lg px-3 py-1.5 hover:bg-[#E8EEF4] transition-colors">
-                                Cancel
+                                {{ __('Cancel') }}
                             </button>
                             <form method="POST" action="{{ route('admin.announcements.destroy', $announcement) }}">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit"
                                         class="text-xs font-medium text-white bg-rose-600 rounded-lg px-3 py-1.5 hover:bg-rose-700 transition-colors">
-                                    Yes, withdraw
+                                    {{ __('Yes, withdraw') }}
                                 </button>
                             </form>
                         </div>
@@ -163,7 +163,7 @@
                 </div>
             @empty
                 <div class="px-6 py-10 text-sm text-slate-400 text-center">
-                    Nothing posted yet.
+                    {{ __('Nothing posted yet.') }}
                 </div>
             @endforelse
         </div>

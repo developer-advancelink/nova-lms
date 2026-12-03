@@ -23,6 +23,13 @@
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="BROADCAST_CONNECTION" value="null"/>
         <env name="CACHE_STORE" value="array"/>
+        <!-- Pinned, like the database above. Without it the suite reads
+             APP_TENANT from whatever .env the developer is on, so running
+             the demo build locally made four department tests fail with
+             what looked like a code regression. Tests assert against the
+             Ministry of Defence profile; the demo profile is exercised by
+             seeding it explicitly where that is the thing under test. -->
+        <env name="APP_TENANT" value="mod"/>
         <env name="DB_CONNECTION" value="sqlite"/>
         <env name="DB_DATABASE" value=":memory:"/>
         <env name="DB_URL" value=""/>

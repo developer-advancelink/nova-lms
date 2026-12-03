@@ -3,7 +3,7 @@
 namespace App\Models;
 
 use App\Enums\AudienceRole;
-use App\Enums\Department;
+use App\Models\Department;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
@@ -88,11 +88,13 @@ class Announcement extends Model
     public function audienceLabel(): string
     {
         if ($this->isForACourse()) {
-            return $this->course?->code ?? 'Module';
+            return $this->course?->code ?? __('Module');
         }
 
+        // A department code is the department's own name for itself and is
+        // left alone; only the words around it turn over.
         $audience = $this->isSystemWide()
-            ? 'Everyone'
+            ? __('Everyone')
             : (Department::tryFromValue($this->department)?->value ?? $this->department);
 
         $role = $this->audienceRole();
@@ -104,8 +106,8 @@ class Announcement extends Model
         // "Everyone, staff" contradicts itself: once a system-wide notice is
         // narrowed, the role IS the audience.
         return $this->isSystemWide()
-            ? 'All '.$role->shortLabel()
-            : $audience.' · '.$role->shortLabel();
+            ? __('All :role', ['role' => $role->shortLabel()])
+            : __(':audience · :role', ['audience' => $audience, 'role' => $role->shortLabel()]);
     }
 
     /**

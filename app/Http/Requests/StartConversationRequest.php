@@ -43,11 +43,11 @@ class StartConversationRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'recipient_id.in'   => 'You cannot message that person.',
-            'participants.*.in' => 'One of those people is not someone you can message.',
-            'participants.min'  => 'Add at least one other person to the group.',
-            'name.required_if'  => 'Give the group a name.',
-            'course_id.in'      => 'That module is not one of yours.',
+            'recipient_id.in'   => __('You cannot message that person.'),
+            'participants.*.in' => __('One of those people is not someone you can message.'),
+            'participants.min'  => __('Add at least one other person to the group.'),
+            'name.required_if'  => __('Give the group a name.'),
+            'course_id.in'      => __('That module is not one of yours.'),
         ];
     }
 }

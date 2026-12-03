@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Dashboard — NOVA')
-@section('page-title', 'Dashboard')
+@section('title', __('Dashboard').' — NOVA')
+@section('page-title', __('Dashboard'))
 
 @section('content')
 
@@ -17,24 +17,36 @@
 
 @include('partials.notices')
 
-<div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+{{-- The side rail is a fixed width rather than a third of the screen.
+     What it holds is short lines — a button, a time, "X submitted Y" — so a
+     proportional column spent a wide monitor setting those further apart
+     while the module cards and the marking queue, which do want the room,
+     kept the same two thirds of it.
+
+     minmax(0,1fr) rather than plain 1fr: the main column holds a table with
+     a min-width, and 1fr would refuse to shrink below it and push the rail
+     off the side. --}}
+<div class="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_20rem] gap-6">
 
     {{-- LEFT SECTION --}}
-    <div class="xl:col-span-2 space-y-6">
+    <div class="space-y-6">
 
         {{-- WELCOME --}}
         <div class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
             <h2 class="text-2xl font-semibold text-slate-900 mb-1">
-                Welcome back, {{ Auth::user()->name }}
+                {{ __('Welcome back, :name', ['name' => Auth::user()->name]) }}
             </h2>
             <p class="text-sm text-slate-500">
-                You're enrolled in {{ $courses->count() }} course{{ $courses->count() === 1 ? '' : 's' }} this semester.
+                {{-- trans_choice rather than a ternary on an 's': Malay does
+                     not inflect for number at all, so the plural has to be a
+                     property of the translation, not of the template. --}}
+                {{ trans_choice("You're enrolled in :count course this semester.|You're enrolled in :count courses this semester.", $courses->count(), ['count' => $courses->count()]) }}
             </p>
         </div>
 
         {{-- COURSE CARDS --}}
         <div>
-            <h3 class="text-sm font-medium text-slate-200 uppercase tracking-wide mb-3">Your courses</h3>
+            <h3 class="text-sm font-medium text-slate-200 uppercase tracking-wide mb-3">{{ __('Your courses') }}</h3>
 
             <div class="grid md:grid-cols-2 gap-4">
 
@@ -66,8 +78,8 @@
                 @empty
 
                     <div class="rounded-2xl bg-white p-8 shadow-sm ring-1 ring-slate-200 col-span-2 text-center">
-                        <p class="text-sm text-slate-500">You're not enrolled in any courses yet.</p>
-                        <p class="text-xs text-slate-400 mt-1">Courses you join will show up here.</p>
+                        <p class="text-sm text-slate-500">{{ __("You're not enrolled in any courses yet.") }}</p>
+                        <p class="text-xs text-slate-400 mt-1">{{ __('Courses you join will show up here.') }}</p>
                     </div>
 
                 @endforelse
@@ -77,17 +89,30 @@
 
     </div>
 
-    {{-- RIGHT SECTION --}}
-    <div class="space-y-6">
+    {{-- RIGHT SECTION
+
+         One island rather than three cards.
+
+         The rail used to be a column of white cards, which is precisely what
+         the main column is, so nothing on the screen said the two were
+         different kinds of thing — they read as one long list that happened
+         to be in two columns. A single panel with hairlines between its
+         sections says it plainly: a stack of cards on the left, one rail
+         beside it.
+
+         self-start because a grid item stretches by default, and a single
+         card that stretched would be a tall white rectangle holding a few
+         inches of content and a foot of nothing. --}}
+    <div class="rounded-2xl bg-white shadow-sm ring-1 ring-slate-200 overflow-hidden divide-y divide-[#C8D3E0] self-start">
 
         {{-- TO DO --}}
-        <div class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
+        <div class="p-6">
 
-            <div class="flex items-center justify-between mb-4">
-                <h3 class="text-base font-semibold text-slate-900">To do</h3>
+            <div class="-mx-6 -mt-6 mb-4 px-6 py-3 bg-[#E8EEF4] border-b border-[#C8D3E0] flex items-center justify-between">
+                <h3 class="text-base font-semibold text-slate-900">{{ __('To do') }}</h3>
                 @if($pendingAssignments->count() > 0)
                     <span class="text-xs font-medium text-indigo-700 bg-indigo-50 ring-1 ring-indigo-200 rounded-full px-2.5 py-0.5">
-                        {{ $pendingAssignments->count() }} pending
+                        {{ __(':count pending', ['count' => $pendingAssignments->count()]) }}
                     </span>
                 @endif
             </div>
@@ -96,28 +121,37 @@
 
                 @forelse($pendingAssignments as $assignment)
 
-                    <li class="flex justify-between items-start gap-3 {{ !$loop->last ? 'border-b border-slate-100 pb-3' : '' }}">
+                    {{-- Title across the full width, with the badges down on
+                         the line that carries the module and the date. Beside
+                         the title they took a third of a 320px rail and left
+                         "Field Plot Measurement Exercise" to come down in
+                         three pieces. --}}
+                    <li class="{{ !$loop->last ? 'border-b border-slate-100 pb-3' : '' }}">
 
-                        <div class="min-w-0">
-                            <p class="font-medium text-slate-800">{{ $assignment->title }}</p>
-                            <p class="text-xs text-slate-400 mt-0.5">
-                                {{ $assignment->course->code }} · Due {{ $assignment->due_date->format('d M Y') }}
+                        <p class="font-medium text-slate-800">{{ $assignment->title }}</p>
+
+                        {{-- Wraps rather than truncates: a due date with its
+                             tail cut off is the one thing on this panel that
+                             has to be read whole. --}}
+                        <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 mt-1">
+                            <p class="text-xs text-slate-400">
+                                {{ $assignment->course->code }} · {{ __('Due :date', ['date' => $assignment->due_date->format('d M Y')]) }}
                             </p>
-                        </div>
 
-                        {{-- The same badge the module pages show, so "Ongoing"
-                             and "Not submitted" mean one thing across NOVA.
-                             Nothing here is handed in, by the query above. --}}
-                        @include('partials.assignment-status', [
-                            'assignment' => $assignment,
-                            'submission' => null,
-                        ])
+                            {{-- The same badge the module pages show, so "Ongoing"
+                                 and "Not submitted" mean one thing across NOVA.
+                                 Nothing here is handed in, by the query above. --}}
+                            @include('partials.assignment-status', [
+                                'assignment' => $assignment,
+                                'submission' => null,
+                            ])
+                        </div>
 
                     </li>
 
                 @empty
 
-                    <li class="text-sm text-slate-400">Nothing pending — you're all caught up.</li>
+                    <li class="text-sm text-slate-400">{{ __("Nothing pending — you're all caught up.") }}</li>
 
                 @endforelse
 
@@ -126,11 +160,11 @@
         </div>
 
         {{-- COMING UP --}}
-        <div class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
-            <div class="flex justify-between items-center mb-4">
-                <h3 class="text-base font-semibold text-slate-900">Coming up</h3>
+        <div class="p-6">
+            <div class="-mx-6 -mt-6 mb-4 px-6 py-3 bg-[#E8EEF4] border-b border-[#C8D3E0] flex justify-between items-center">
+                <h3 class="text-base font-semibold text-slate-900">{{ __('Coming up') }}</h3>
                 <a href="/calendar" class="text-xs font-medium text-indigo-600 hover:text-indigo-700">
-                    View calendar
+                    {{ __('View calendar') }}
                 </a>
             </div>
 
@@ -147,7 +181,7 @@
 
                 @empty
 
-                    <li class="text-sm text-slate-400">No upcoming classes.</li>
+                    <li class="text-sm text-slate-400">{{ __('No upcoming classes.') }}</li>
 
                 @endforelse
 
@@ -155,8 +189,8 @@
         </div>
 
         {{-- RECENT FEEDBACK --}}
-        <div class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
-            <h3 class="text-base font-semibold text-slate-900 mb-4">Recent feedback</h3>
+        <div class="p-6">
+            <h3 class="-mx-6 -mt-6 mb-4 px-6 py-3 bg-[#E8EEF4] border-b border-[#C8D3E0] text-base font-semibold text-slate-900">{{ __('Recent feedback') }}</h3>
 
             <ul class="space-y-3 text-sm">
 
@@ -174,19 +208,22 @@
 
                 @empty
 
-                    <li class="text-sm text-slate-400">No feedback yet.</li>
+                    <li class="text-sm text-slate-400">{{ __('No feedback yet.') }}</li>
 
                 @endforelse
 
             </ul>
         </div>
 
-        {{-- VIEW GRADES --}}
-        <a href="/courses"
-           class="block text-center rounded-xl bg-indigo-600 text-white py-3 text-sm font-medium
-                  hover:bg-indigo-700 transition-colors">
-            View grades
-        </a>
+        {{-- VIEW GRADES — inside the island now, as its closing
+             section, rather than floating under it with nothing to sit on. --}}
+        <div class="p-6">
+            <a href="/courses"
+               class="block text-center rounded-xl bg-indigo-600 text-white py-3 text-sm font-medium
+                      hover:bg-indigo-700 transition-colors">
+                {{ __('View grades') }}
+            </a>
+        </div>
 
     </div>
 

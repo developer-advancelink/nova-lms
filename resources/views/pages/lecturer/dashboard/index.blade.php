@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Dashboard — NOVA')
-@section('page-title', 'Dashboard')
+@section('title', __('Dashboard — NOVA'))
+@section('page-title', __('Dashboard'))
 
 @section('content')
 
@@ -16,24 +16,33 @@
 
 @include('partials.notices')
 
-<div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+{{-- The side rail is a fixed width rather than a third of the screen.
+     What it holds is short lines — a button, a time, "X submitted Y" — so a
+     proportional column spent a wide monitor setting those further apart
+     while the module cards and the marking queue, which do want the room,
+     kept the same two thirds of it.
+
+     minmax(0,1fr) rather than plain 1fr: the main column holds a table with
+     a min-width, and 1fr would refuse to shrink below it and push the rail
+     off the side. --}}
+<div class="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_20rem] gap-6">
 
     {{-- LEFT SECTION --}}
-    <div class="xl:col-span-2 space-y-6">
+    <div class="space-y-6">
 
         {{-- WELCOME --}}
-        <div class="rounded-2xl bg-[#1B3A5C] p-6">
+        <div class="rounded-2xl bg-[var(--brand)] p-6">
             <h2 class="text-2xl font-semibold text-white mb-1">
-                Welcome back, {{ Auth::user()->name }}
+                {{ __('Welcome back, :name', ['name' => Auth::user()->name]) }}
             </h2>
             <p class="text-sm text-[#7C8AA0]">
-                You have {{ $courses->count() }} active course{{ $courses->count() === 1 ? '' : 's' }} this semester.
+                {{ trans_choice('You have :count active course this semester.|You have :count active courses this semester.', $courses->count(), ['count' => $courses->count()]) }}
             </p>
         </div>
 
         {{-- COURSE CARDS --}}
         <div>
-            <h3 class="text-xs font-semibold text-slate-200 uppercase tracking-wide mb-3">Your courses</h3>
+            <h3 class="text-xs font-semibold text-slate-200 uppercase tracking-wide mb-3">{{ __('Your courses') }}</h3>
 
             <div class="grid md:grid-cols-2 gap-4">
 
@@ -55,7 +64,7 @@
                                 {{ $course->name }}
                             </h3>
                             <p class="text-xs text-slate-400 mt-2">
-                                {{ $course->students->count() }} student{{ $course->students->count() === 1 ? '' : 's' }} enrolled
+                                {{ trans_choice(':count student enrolled|:count students enrolled', $course->students->count(), ['count' => $course->students->count()]) }}
                             </p>
                         </div>
 
@@ -64,8 +73,8 @@
                 @empty
 
                     <div class="rounded-2xl bg-white p-8 shadow-sm col-span-2 text-center">
-                        <p class="text-sm text-slate-500">No courses assigned yet.</p>
-                        <p class="text-xs text-slate-400 mt-1">New course assignments will appear here.</p>
+                        <p class="text-sm text-slate-500">{{ __('No courses assigned yet.') }}</p>
+                        <p class="text-xs text-slate-400 mt-1">{{ __('New course assignments will appear here.') }}</p>
                     </div>
 
                 @endforelse
@@ -77,10 +86,10 @@
         <div class="rounded-2xl bg-white shadow-sm overflow-x-auto">
 
             <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-                <h3 class="text-base font-semibold text-slate-900">Pending submissions</h3>
+                <h3 class="text-base font-semibold text-slate-900">{{ __('Pending submissions') }}</h3>
                 @if($pendingSubmissions->count() > 0)
                     <span class="text-xs font-medium text-amber-700 bg-amber-50 ring-1 ring-amber-200 rounded-full px-2.5 py-0.5">
-                        {{ $pendingSubmissions->count() }} to grade
+                        {{ __(':count to grade', ['count' => $pendingSubmissions->count()]) }}
                     </span>
                 @endif
             </div>
@@ -94,15 +103,15 @@
                         <div class="col-span-2 text-xs text-slate-400">{{ $submission->assignment->course->code }}</div>
                         <div class="col-span-2 text-right">
                             <a href="/lecturer/courses/{{ $submission->assignment->course_id }}?section=grades"
-                               class="inline-block text-xs font-medium text-white bg-[#1B3A5C] rounded-lg px-3 py-1.5
-                                      hover:bg-[#24507A] transition-colors">
-                                Grade
+                               class="inline-block text-xs font-medium text-white bg-[var(--brand)] rounded-lg px-3 py-1.5
+                                      hover:bg-[var(--brand-hover)] transition-colors">
+                                {{ __('Grade') }}
                             </a>
                         </div>
                     </div>
                 @empty
                     <div class="px-6 py-10 text-sm text-slate-400 text-center">
-                        Nothing waiting on you — all caught up.
+                        {{ __('Nothing waiting on you — all caught up.') }}
                     </div>
                 @endforelse
 
@@ -112,37 +121,50 @@
 
     </div>
 
-    {{-- RIGHT SECTION --}}
-    <div class="space-y-6">
+    {{-- RIGHT SECTION
+
+         One island rather than three cards.
+
+         The rail used to be a column of white cards, which is precisely what
+         the main column is, so nothing on the screen said the two were
+         different kinds of thing — they read as one long list that happened
+         to be in two columns. A single panel with hairlines between its
+         sections says it plainly: a stack of cards on the left, one rail
+         beside it.
+
+         self-start because a grid item stretches by default, and a single
+         card that stretched would be a tall white rectangle holding a few
+         inches of content and a foot of nothing. --}}
+    <div class="rounded-2xl bg-white shadow-sm overflow-hidden divide-y divide-[#C8D3E0] self-start">
 
         {{-- QUICK ACTIONS --}}
-        <div class="rounded-2xl bg-white p-6 shadow-sm">
-            <h3 class="text-base font-semibold text-slate-900 mb-4">Quick actions</h3>
+        <div class="p-6">
+            <h3 class="-mx-6 -mt-6 mb-4 px-6 py-3 bg-[#E8EEF4] border-b border-[#C8D3E0] text-base font-semibold text-slate-900">{{ __('Quick actions') }}</h3>
             <div class="space-y-2">
                 <a href="/lecturer/courses"
-                   class="flex items-center justify-center rounded-xl bg-[#1B3A5C] text-white py-2.5 text-sm font-medium
-                          hover:bg-[#24507A] transition-colors">
-                    New assignment
+                   class="flex items-center justify-center rounded-xl bg-[var(--brand)] text-white py-2.5 text-sm font-medium
+                          hover:bg-[var(--brand-hover)] transition-colors">
+                    {{ __('New assignment') }}
                 </a>
                 <a href="/lecturer/courses"
                    class="flex items-center justify-center rounded-xl bg-[#E8EEF4] text-slate-700 py-2.5 text-sm font-medium
                           hover:bg-slate-200 transition-colors">
-                    Post announcement
+                    {{ __('Post announcement') }}
                 </a>
                 <a href="/lecturer/inbox"
                    class="flex items-center justify-center rounded-xl text-slate-500 py-2.5 text-sm font-medium
                           hover:bg-[#E8EEF4] transition-colors">
-                    Open inbox
+                    {{ __('Open chats') }}
                 </a>
             </div>
         </div>
 
         {{-- COMING UP --}}
-        <div class="rounded-2xl bg-white p-6 shadow-sm">
-            <div class="flex justify-between items-center mb-4">
-                <h3 class="text-base font-semibold text-slate-900">Coming up</h3>
+        <div class="p-6">
+            <div class="-mx-6 -mt-6 mb-4 px-6 py-3 bg-[#E8EEF4] border-b border-[#C8D3E0] flex justify-between items-center">
+                <h3 class="text-base font-semibold text-slate-900">{{ __('Coming up') }}</h3>
                 <a href="/lecturer/calendar" class="text-xs font-medium text-sky-700 hover:text-sky-800">
-                    View calendar
+                    {{ __('View calendar') }}
                 </a>
             </div>
             <ul class="space-y-3 text-sm">
@@ -152,14 +174,14 @@
                         <p class="text-xs text-slate-400 mt-0.5">{{ $item->subtitle }}</p>
                     </li>
                 @empty
-                    <li class="text-sm text-slate-400">Nothing coming up.</li>
+                    <li class="text-sm text-slate-400">{{ __('Nothing coming up.') }}</li>
                 @endforelse
             </ul>
         </div>
 
         {{-- RECENT ACTIVITY --}}
-        <div class="rounded-2xl bg-white p-6 shadow-sm">
-            <h3 class="text-base font-semibold text-slate-900 mb-4">Recent activity</h3>
+        <div class="p-6">
+            <h3 class="-mx-6 -mt-6 mb-4 px-6 py-3 bg-[#E8EEF4] border-b border-[#C8D3E0] text-base font-semibold text-slate-900">{{ __('Recent activity') }}</h3>
             <ul class="space-y-3 text-sm">
                 @forelse($recentActivity as $submission)
                     <li class="{{ !$loop->last ? 'border-b border-slate-100 pb-3' : '' }}">
@@ -172,7 +194,7 @@
                         </p>
                     </li>
                 @empty
-                    <li class="text-sm text-slate-400">No recent activity.</li>
+                    <li class="text-sm text-slate-400">{{ __('No recent activity.') }}</li>
                 @endforelse
             </ul>
         </div>

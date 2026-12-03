@@ -11,15 +11,17 @@
       $title  optional; browser tab title, suffixed with " — NOVA"
 --}}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ $title ? $title . ' — NOVA' : 'NOVA' }}</title>
     @vite('resources/css/app.css')
+
+    @include('partials.theme')
 </head>
 
-<body class="min-h-screen flex flex-col overflow-y-auto bg-[#0F1B2D]">
+<body class="min-h-screen flex flex-col overflow-y-auto bg-[var(--ink)]">
 
     <div class="flex-1 flex items-center justify-center px-4 py-10">
         <div class="w-full max-w-sm">

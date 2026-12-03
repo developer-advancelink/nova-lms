@@ -36,9 +36,9 @@ enum AdminScope: string
     public function label(): string
     {
         return match ($this) {
-            self::System => 'System administrator',
-            self::AllDepartments => 'Central administrator',
-            self::OwnDepartment => 'One department',
+            self::System => __('System administrator'),
+            self::AllDepartments => __('Central administrator'),
+            self::OwnDepartment => __('One department'),
         };
     }
 
@@ -49,9 +49,9 @@ enum AdminScope: string
     public function description(): string
     {
         return match ($this) {
-            self::System => 'Manages admin accounts and sees system totals. No students, lecturers or modules.',
-            self::AllDepartments => 'Full management of every department — accounts, modules and rosters.',
-            self::OwnDepartment => 'Full management of one department only.',
+            self::System => __('Manages admin accounts and sees system totals. No students, lecturers or modules.'),
+            self::AllDepartments => __('Full management of every department — accounts, modules and rosters.'),
+            self::OwnDepartment => __('Full management of one department only.'),
         };
     }
 
@@ -66,9 +66,9 @@ enum AdminScope: string
     public function shortLabel(): string
     {
         return match ($this) {
-            self::System => 'System',
-            self::AllDepartments => 'Central',
-            self::OwnDepartment => 'Department',
+            self::System => __('System'),
+            self::AllDepartments => __('Central'),
+            self::OwnDepartment => __('Department'),
         };
     }
 

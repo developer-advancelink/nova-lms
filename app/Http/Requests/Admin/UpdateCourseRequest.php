@@ -44,8 +44,8 @@ class UpdateCourseRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'lecturer_id.exists' => 'That lecturer is not in the selected department.',
-            'department.in'      => 'You can only manage modules in your own department.',
+            'lecturer_id.exists' => __('That lecturer is not in the selected department.'),
+            'department.in'      => __('You can only manage modules in your own department.'),
         ];
     }
 

@@ -21,10 +21,10 @@ class CourseController extends Controller
 
     public function index(Request $request): View
     {
-        $courseList = $this->courses->visibleTo($request->user(), ['students', 'assignments.submissions']);
+        $courseList = $this->courses->visibleTo($request->user(), ['students', 'assignments.submissions.files']);
 
         $assignments = Assignment::whereIn('course_id', $courseList->pluck('id'))
-            ->with(['course.students', 'submissions'])
+            ->with(['course.students', 'submissions.files'])
             ->orderBy('due_date')
             ->get();
 
@@ -36,7 +36,7 @@ class CourseController extends Controller
 
     public function show(Request $request, Course $course): View
     {
-        $course->load(['lecturer', 'materials', 'assignments.submissions.user', 'announcements', 'students']);
+        $course->load(['lecturer', 'materials', 'assignments.submissions.user', 'assignments.submissions.files', 'announcements', 'students']);
 
         return view('pages.lecturer.courses.show', [
             'course' => $course,
@@ -44,12 +44,20 @@ class CourseController extends Controller
             // Weeks in teaching order, each split by item type. Materials and
             // assignments are merged into one outline.
             'outline' => ModuleOutline::forCourse($course),
-            // The marking tables order themselves by this; it is read per
+            // The marking table orders itself by this; it is read per
             // assignment, since a score order differs between them.
             'gradeSort' => GradeSort::from(
                 $request->query('sort'),
                 GradeSort::LECTURER_OPTIONS,
                 GradeSort::LECTURER_DEFAULT
+            ),
+            // Which assignment the gradebook is open on, or null for the list
+            // of them. Taken from the module's own loaded assignments, so an
+            // id belonging to someone else's module resolves to null and the
+            // lecturer simply sees the list.
+            'gradeAssignment' => $course->assignments->firstWhere(
+                'id',
+                (int) $request->query('assignment')
             ),
         ]);
     }
@@ -62,6 +70,6 @@ class CourseController extends Controller
     {
         $course->update($request->validated());
 
-        return redirect()->back()->with('success', 'Course updated successfully.');
+        return redirect()->back()->with('success', __('Course updated successfully.'));
     }
 }

@@ -93,6 +93,10 @@ class UserController extends Controller
             'admin_scope' => $data['admin_scope'] ?? null,
             'department'  => $data['department'] ?? null,
             'id_number'   => $data['id_number'] ?? null,
+            // Empty string from the "Not set" option means no portrait, not
+            // an empty one: the column is nullable and the views branch on
+            // null, so it has to arrive as null rather than ''.
+            'gender'      => $data['gender'] ?? null,
             'password'    => Hash::make($data['password']),
         ]);
 
@@ -107,7 +111,7 @@ class UserController extends Controller
         // Deliberately not stored or emailed anywhere.
         return redirect()
             ->route('admin.users.index')
-            ->with('success', "Account created for {$user->name}.")
+            ->with('success', __('Account created for :name.', ['name' => $user->name]))
             ->with('new_account_email', $user->email);
     }
 
@@ -131,12 +135,13 @@ class UserController extends Controller
             'admin_scope' => $data['admin_scope'] ?? null,
             'department'  => $data['department'] ?? null,
             'id_number'   => $data['id_number'] ?? null,
+            'gender'      => $data['gender'] ?? null,
             'bio'         => $data['bio'] ?? null,
         ]);
 
         return redirect()
             ->route('admin.users.index')
-            ->with('success', "{$user->name} updated.");
+            ->with('success', __(':name updated.', ['name' => $user->name]));
     }
 
     /**
@@ -156,7 +161,7 @@ class UserController extends Controller
 
         return redirect()
             ->route('admin.users.index')
-            ->with('success', "Password reset for {$user->name}.");
+            ->with('success', __('Password reset for :name.', ['name' => $user->name]));
     }
 
     public function destroy(Request $request, User $user): RedirectResponse
@@ -165,7 +170,7 @@ class UserController extends Controller
 
         // Deleting yourself would be unrecoverable if you are the last admin.
         if ($user->is($request->user())) {
-            return back()->withErrors(['user' => 'You cannot delete your own account.']);
+            return back()->withErrors(['user' => __('You cannot delete your own account.')]);
         }
 
         // courses.lecturer_id is ON DELETE CASCADE, so removing a lecturer
@@ -185,7 +190,7 @@ class UserController extends Controller
 
         return redirect()
             ->route('admin.users.index')
-            ->with('success', "{$name} deleted.");
+            ->with('success', __(':name deleted.', ['name' => $name]));
     }
 
     /**

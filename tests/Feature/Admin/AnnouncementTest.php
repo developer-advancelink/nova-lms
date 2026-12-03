@@ -228,13 +228,16 @@ class AnnouncementTest extends TestCase
             ->assertSee('EVERYONE')
             ->assertSee('SPTONLY')
             ->assertDontSee('PEONLY')
-            // Course announcements keep their place on the course page.
-            ->assertDontSee('COURSEONLY');
+            // A module notice reaches the dashboard too, for the people on
+            // the module. It used to be left on the course page, which put a
+            // lecturer's notice two clicks from the screen a student opens.
+            ->assertSee('COURSEONLY');
 
         $this->actingAs($this->sptLecturer)
             ->get('/lecturer/dashboard')
             ->assertOk()
             ->assertSee('SPTONLY')
+            ->assertSee('COURSEONLY')
             ->assertDontSee('PEONLY');
     }
 

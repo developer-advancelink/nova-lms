@@ -24,6 +24,6 @@ class AssignmentController extends Controller
             $request->only('title', 'description', 'week', 'total_marks', 'due_date')
         );
 
-        return redirect()->back()->with('success', 'Assignment created successfully.');
+        return redirect()->back()->with('success', __('Assignment created successfully.'));
     }
 }

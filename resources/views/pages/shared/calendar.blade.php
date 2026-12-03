@@ -41,9 +41,8 @@
         return $palette[($i === false ? 0 : $i) % count($palette)];
     };
 
-    // Deadlines are solid, classes are outlined — the kind is readable in the
-    // grid without opening anything, and without spending a second colour axis
-    // on it when module already owns colour.
+    // The kind is carried by weight, and by the time a class is given — not by
+    // a second colour axis, because module already owns colour.
     $typeIcon = [
         'assignment' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />',
         'class'      => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />',
@@ -58,11 +57,11 @@
         <div class="flex flex-wrap items-center gap-3 px-4 sm:px-6 py-4 border-b border-[#C8D3E0]">
 
             <div class="flex items-center gap-2">
-                <svg class="w-4 h-4 text-[#1B3A5C]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg class="w-4 h-4 text-[var(--brand)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                           d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
                 </svg>
-                <span class="text-sm font-semibold text-slate-900">Filters</span>
+                <span class="text-sm font-semibold text-slate-900">{{ __('Filters') }}</span>
             </div>
 
             {{-- SEARCH — a GET form; the rest of the state rides along hidden --}}
@@ -80,21 +79,21 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                     </svg>
                     <input type="search" name="q" value="{{ $filter->search }}"
-                           placeholder="Search by title..."
+                           placeholder="{{ __('Search by title...') }}"
                            class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] pl-9 pr-3 py-1.5 text-xs text-slate-900
-                                  placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[#1B3A5C] focus:bg-white transition-all">
+                                  placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all">
                 </div>
 
                 <button type="submit"
-                        class="rounded-lg bg-[#1B3A5C] text-white text-xs font-medium px-3 py-1.5 hover:bg-[#24507A] transition-colors flex-shrink-0">
-                    Search
+                        class="rounded-lg bg-[var(--brand)] text-white text-xs font-medium px-3 py-1.5 hover:bg-[var(--brand-hover)] transition-colors flex-shrink-0">
+                    {{ __('Search') }}
                 </button>
             </form>
 
             @if($filter->isActive())
                 <a href="{{ $filter->clearUrl() }}"
                    class="text-xs font-medium text-slate-500 hover:text-rose-600 transition-colors flex-shrink-0">
-                    Clear filters
+                    {{ __('Clear filters') }}
                 </a>
             @endif
 
@@ -104,14 +103,14 @@
         <div class="px-4 sm:px-6 py-3.5 bg-[#F2F5F9] space-y-2.5">
 
             <div class="flex flex-wrap items-center gap-2">
-                <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-widest w-16 flex-shrink-0">Modules</span>
+                <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-widest w-16 flex-shrink-0">{{ __('Modules') }}</span>
 
                 <a href="{{ $filter->url(['courses' => []]) }}"
                    class="text-xs rounded-full border px-3 py-1 transition-colors
                           {{ $filter->courseIds === []
-                              ? 'bg-[#1B3A5C] text-white border-[#1B3A5C] font-medium'
+                              ? 'bg-[var(--brand)] text-white border-[var(--brand)] font-medium'
                               : 'bg-white text-slate-600 border-[#C8D3E0] hover:bg-[#E8EEF4]' }}">
-                    All modules
+                    {{ __('All modules') }}
                 </a>
 
                 @forelse($filterCourses as $c)
@@ -120,7 +119,7 @@
                        title="{{ $c->name }}"
                        class="inline-flex items-center gap-1.5 text-xs rounded-full border px-3 py-1 transition-colors
                               {{ $filter->hasCourse($c->id)
-                                  ? 'bg-[#1B3A5C] text-white border-[#1B3A5C] font-medium'
+                                  ? 'bg-[var(--brand)] text-white border-[var(--brand)] font-medium'
                                   : 'bg-white text-slate-600 border-[#C8D3E0] hover:bg-[#E8EEF4]' }}">
                         <span class="w-1.5 h-1.5 rounded-full flex-shrink-0 {{ $filter->hasCourse($c->id) ? 'bg-white' : $colour['dot'] }}"></span>
                         {{ $c->code }}
@@ -129,34 +128,36 @@
                         @endif
                     </a>
                 @empty
-                    <span class="text-xs text-slate-400">No modules to filter.</span>
+                    <span class="text-xs text-slate-400">{{ __('No modules to filter.') }}</span>
                 @endforelse
             </div>
 
+            {{-- One of three, not two checkboxes and a reset. The grid has a
+                 default now, and a row where nothing is ticked could not say
+                 which default was in force. --}}
             <div class="flex flex-wrap items-center gap-2">
-                <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-widest w-16 flex-shrink-0">Type</span>
+                <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-widest w-16 flex-shrink-0">{{ __('Type') }}</span>
 
-                <a href="{{ $filter->url(['types' => []]) }}"
-                   class="text-xs rounded-full border px-3 py-1 transition-colors
-                          {{ $filter->types === []
-                              ? 'bg-[#1B3A5C] text-white border-[#1B3A5C] font-medium'
-                              : 'bg-white text-slate-600 border-[#C8D3E0] hover:bg-[#E8EEF4]' }}">
-                    Everything
-                </a>
+                @php
+                    $typeChoices = [
+                        ['label' => __('Deadlines'), 'types' => [],                      'icon' => 'assignment', 'on' => $filter->isOnlyType('assignment')],
+                        ['label' => __('Classes'),   'types' => ['class'],               'icon' => 'class',      'on' => $filter->isOnlyType('class')],
+                        ['label' => __('Both'),      'types' => array_keys(CalendarFilter::TYPES), 'icon' => null, 'on' => $filter->showsEveryType()],
+                    ];
+                @endphp
 
-                @foreach(CalendarFilter::TYPES as $key => $label)
-                    <a href="{{ $filter->toggleTypeUrl($key) }}"
+                @foreach($typeChoices as $choice)
+                    <a href="{{ $filter->url(['types' => $choice['types']]) }}"
                        class="inline-flex items-center gap-1.5 text-xs rounded-full border px-3 py-1 transition-colors
-                              {{ $filter->isTypeSelected($key)
-                                  ? 'bg-[#1B3A5C] text-white border-[#1B3A5C] font-medium'
+                              {{ $choice['on']
+                                  ? 'bg-[var(--brand)] text-white border-[var(--brand)] font-medium'
                                   : 'bg-white text-slate-600 border-[#C8D3E0] hover:bg-[#E8EEF4]' }}">
-                        <svg class="w-3 h-3 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            {!! $typeIcon[$key] !!}
-                        </svg>
-                        {{ $label }}
-                        @if($filter->isTypeSelected($key))
-                            <span class="leading-none opacity-70">&times;</span>
+                        @if($choice['icon'])
+                            <svg class="w-3 h-3 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                {!! $typeIcon[$choice['icon']] !!}
+                            </svg>
                         @endif
+                        {{ $choice['label'] }}
                     </a>
                 @endforeach
             </div>
@@ -178,7 +179,7 @@
                     <p class="text-xs text-slate-400 mt-0.5">
                         {{ $events->count() }} {{ Str::plural('event', $events->count()) }}
                         @if($filter->isActive())
-                            <span class="text-[#1B3A5C] font-medium">· filtered</span>
+                            <span class="text-[var(--brand)] font-medium">· filtered</span>
                         @endif
                     </p>
                 </div>
@@ -189,8 +190,8 @@
                         &larr; Prev
                     </a>
                     <a href="{{ $filter->monthUrl(Carbon::today()) }}"
-                       class="rounded-lg bg-[#1B3A5C] text-white px-3 py-1.5 font-medium hover:bg-[#24507A] transition-colors">
-                        Today
+                       class="rounded-lg bg-[var(--brand)] text-white px-3 py-1.5 font-medium hover:bg-[var(--brand-hover)] transition-colors">
+                        {{ __('Today') }}
                     </a>
                     <a href="{{ $filter->monthUrl($month->copy()->addMonth()) }}"
                        class="rounded-lg border border-[#C8D3E0] px-3 py-1.5 text-slate-600 hover:bg-[#E8EEF4] transition-colors">
@@ -215,24 +216,33 @@
             <div class="grid grid-cols-7 rounded-xl overflow-hidden border border-[#C8D3E0]">
 
                 @for($i = 0; $i < $startWeekday; $i++)
-                    <div class="h-20 sm:h-28 bg-[#E8EEF4] border-r border-b border-[#C8D3E0]"></div>
+                    <div class="min-h-[5rem] sm:min-h-[7rem] bg-[#E8EEF4] border-r border-b border-[#C8D3E0]"></div>
                 @endfor
 
                 @for($day = 1; $day <= $daysInMonth; $day++)
 
                     @php
                         $isToday = $today->isSameDay($month->copy()->day($day));
-                        $dayEvents = $eventsByDay->get($day, collect());
+
+                        // Deadlines first, each kind still in time order — the
+                        // month arrives sorted and PHP's sort is stable. The
+                        // three lines a cell has room for must never be spent
+                        // on classes while something due that day sits behind
+                        // a "+1 more".
+                        $dayEvents = $eventsByDay->get($day, collect())
+                            ->sortBy(fn (CalendarEvent $e) => $e->isAssignment() ? 0 : 1)
+                            ->values();
+
                         $isLastCol = (($startWeekday + $day - 1) % 7) === 6;
                     @endphp
 
-                    <div class="h-20 sm:h-28 p-1.5 sm:p-2 text-sm overflow-hidden border-b border-[#C8D3E0] transition-colors
+                    <div class="min-h-[5rem] sm:min-h-[7rem] p-1.5 sm:p-2 text-sm overflow-hidden border-b border-[#C8D3E0] transition-colors
                         {{ !$isLastCol ? 'border-r border-[#C8D3E0]' : '' }}
                         {{ $isToday ? 'bg-[#E8EEF4]' : 'bg-white hover:bg-[#F2F5F9]' }}">
 
                         <div class="mb-1">
                             @if($isToday)
-                                <span class="inline-flex items-center justify-center w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-[#1B3A5C] text-white text-[10px] sm:text-xs font-semibold">
+                                <span class="inline-flex items-center justify-center w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-[var(--brand)] text-white text-[10px] sm:text-xs font-semibold">
                                     {{ $day }}
                                 </span>
                             @else
@@ -240,22 +250,33 @@
                             @endif
                         </div>
 
-                        {{-- Module owns colour, so the kind is carried by the
-                             border instead: a deadline is solid, a class is
-                             dashed. Readable without opening anything. --}}
-                        @foreach($dayEvents->take(2) as $event)
+                        {{-- No pill. A tinted box, a border and a coloured dot
+                             were three drawings of one fact in a ten-pixel
+                             font, and between them they left about eleven
+                             characters for the title — which is why every
+                             chip used to read "Workshop ...". The dot carries
+                             the module, weight carries the kind, and a class
+                             takes a time, since two workshops in a week differ
+                             by nothing else. --}}
+                        @foreach($dayEvents->take(3) as $event)
                             @php $colour = $colourFor($event->courseId); @endphp
-                            <div class="mt-0.5 text-[10px] sm:text-xs font-medium rounded-md px-1 sm:px-1.5 py-0.5 truncate
-                                        {{ $event->isAssignment()
-                                            ? 'border '.$colour['chip']
-                                            : 'border border-dashed border-slate-300 bg-white text-slate-600' }}"
+                            <div class="mt-1 flex items-start gap-1 text-[10px] sm:text-xs leading-tight
+                                        {{ $event->isAssignment() ? 'font-medium text-slate-700' : 'text-slate-500' }}"
                                  title="{{ $event->typeLabel() }} · {{ $event->title }} — {{ $event->courseCode }} · {{ $event->at->format('D, d M, g:i A') }}">
-                                <span class="inline-block w-1.5 h-1.5 rounded-full align-middle mr-1 {{ $colour['dot'] }}"></span>{{ $event->title }}
+                                <span class="w-1.5 h-1.5 mt-1 rounded-full flex-shrink-0 {{ $colour['dot'] }}"></span>
+                                @unless($event->isAssignment())
+                                    <span class="tabular-nums text-slate-400 flex-shrink-0">{{ $event->at->format('H:i') }}</span>
+                                @endunless
+                                {{-- Two lines rather than one: a cell is about
+                                     fourteen characters wide, and "Timber
+                                     Selection Case Study" cut at that is the
+                                     same nothing the old pill gave. --}}
+                                <span class="min-w-0 line-clamp-2">{{ $event->title }}</span>
                             </div>
                         @endforeach
 
-                        @if($dayEvents->count() > 2)
-                            <div class="text-[10px] sm:text-xs text-slate-400 mt-0.5">+{{ $dayEvents->count() - 2 }} more</div>
+                        @if($dayEvents->count() > 3)
+                            <div class="text-[10px] sm:text-xs text-slate-400 mt-1">+{{ $dayEvents->count() - 3 }} more</div>
                         @endif
 
                     </div>
@@ -267,9 +288,13 @@
             {{-- Only shown when the filters are what emptied the month --}}
             @if($events->isEmpty() && $filter->isActive())
                 <p class="mt-4 text-xs text-slate-400">
-                    Nothing matches these filters in {{ $month->format('F Y') }}.
-                    <a href="{{ $filter->clearUrl() }}" class="text-[#1B3A5C] font-medium hover:underline">Clear them</a>
-                    or try another month.
+                    {{-- Three keys rather than one sentence with markup in
+                         it: __() escapes what it returns, so a link inside a
+                         translation would reach the page as text. Each part
+                         stands on its own in Malay. --}}
+                    {{ __('Nothing matches these filters in :month.', ['month' => $month->format('F Y')]) }}
+                    <a href="{{ $filter->clearUrl() }}" class="text-[var(--brand)] font-medium hover:underline">{{ __('Clear them') }}</a>
+                    {{ __('or try another month.') }}
                 </p>
             @endif
 
@@ -296,15 +321,15 @@
                                     </p>
                                     @if(! $event->isAssignment())
                                         <span class="inline-block mt-1.5 text-xs font-medium text-slate-600 bg-[#E8EEF4] ring-1 ring-[#C8D3E0] rounded-full px-2 py-0.5">
-                                            Class
+                                            {{ __('Class') }}
                                         </span>
                                     @elseif($event->at->isToday())
                                         <span class="inline-block mt-1.5 text-xs font-medium text-amber-700 bg-amber-50 ring-1 ring-amber-200 rounded-full px-2 py-0.5">
-                                            Due today
+                                            {{ __('Due today') }}
                                         </span>
                                     @elseif($event->at->isTomorrow())
                                         <span class="inline-block mt-1.5 text-xs font-medium text-rose-700 bg-rose-50 ring-1 ring-rose-200 rounded-full px-2 py-0.5">
-                                            Due tomorrow
+                                            {{ __('Due tomorrow') }}
                                         </span>
                                     @endif
                                 </div>
@@ -313,9 +338,9 @@
                     @empty
                         <li class="text-sm text-slate-400">
                             @if($filter->isActive())
-                                Nothing matches these filters.
+                                {{ __('Nothing matches these filters.') }}
                             @else
-                                Nothing coming up.
+                                {{ __('Nothing coming up.') }}
                             @endif
                         </li>
                     @endforelse

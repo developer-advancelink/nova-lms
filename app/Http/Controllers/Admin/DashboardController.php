@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Enums\Department;
+use App\Models\Department;
 use App\Http\Controllers\Controller;
 use App\Models\Course;
 use App\Models\User;

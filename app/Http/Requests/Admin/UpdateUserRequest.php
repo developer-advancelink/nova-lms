@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin;
 
 use App\Enums\AdminScope;
+use App\Enums\Gender;
 use App\Services\AdminDirectory;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
@@ -52,6 +53,11 @@ class UpdateUserRequest extends FormRequest
             ],
 
             'id_number' => ['nullable', 'string', 'max:50'],
+
+            // Drives which portrait the account shows and nothing else,
+            // so it stays optional: an account without one falls back to
+            // the drawn placeholder rather than being refused.
+            'gender' => ['nullable', Rule::in(Gender::values())],
             'bio'       => ['nullable', 'string', 'max:255'],
         ];
     }
@@ -59,11 +65,11 @@ class UpdateUserRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'department.required'    => 'Choose a department for this account.',
-            'department.in'          => 'You cannot move accounts into that department.',
-            'role.in'                => 'You cannot give an account that role.',
-            'admin_scope.required_if' => 'Choose how far this admin\'s authority reaches.',
-            'admin_scope.in'          => 'You cannot give an admin more reach than your own.',
+            'department.required'    => __('Choose a department for this account.'),
+            'department.in'          => __('You cannot move accounts into that department.'),
+            'role.in'                => __('You cannot give an account that role.'),
+            'admin_scope.required_if' => __('Choose how far this admin\'s authority reaches.'),
+            'admin_scope.in'          => __('You cannot give an admin more reach than your own.'),
         ];
     }
 
@@ -85,6 +91,9 @@ class UpdateUserRequest extends FormRequest
         // Select elements post an empty string rather than omitting the field.
         $this->merge([
             'department'  => $this->input('department') ?: null,
+            // "Not set" posts an empty string; the column is nullable and
+            // every view branches on null, so it has to arrive as null.
+            'gender'      => $this->input('gender') ?: null,
             // Scope means nothing for a student or lecturer; clearing it keeps
             // a stale value from a switched role out of the database.
             'admin_scope' => $this->input('role') === 'admin'

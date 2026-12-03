@@ -52,7 +52,7 @@ class ConversationController extends Controller
 
         $pinned = $conversation->togglePinFor($user);
 
-        return back()->with('success', $pinned ? 'Chat pinned.' : 'Chat unpinned.');
+        return back()->with('success', $pinned ? __('Chat pinned.') : __('Chat unpinned.'));
     }
 
     public function archive(Request $request, Conversation $conversation): RedirectResponse
@@ -61,7 +61,7 @@ class ConversationController extends Controller
 
         $archived = $conversation->toggleArchiveFor($user);
 
-        return back()->with('success', $archived ? 'Chat archived.' : 'Chat moved back to your chats.');
+        return back()->with('success', $archived ? __('Chat archived.') : __('Chat moved back to your chats.'));
     }
 
     /**
@@ -75,7 +75,7 @@ class ConversationController extends Controller
         $conversation->clearFor($user);
 
         // Back to the list, not to ?c= — the chat that was open is now gone.
-        return redirect()->to($user->inboxPath())->with('success', 'Chat deleted from your list.');
+        return redirect()->to($user->inboxPath())->with('success', __('Chat deleted from your list.'));
     }
 
     /**
@@ -94,7 +94,7 @@ class ConversationController extends Controller
 
         $conversation->leaveFor($user);
 
-        return redirect()->to($user->inboxPath())->with('success', "You left {$name}.");
+        return redirect()->to($user->inboxPath())->with('success', __('You left :name.', ['name' => $name]));
     }
 
     /**

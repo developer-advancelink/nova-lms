@@ -32,7 +32,7 @@ class AccountController extends Controller
     {
         $request->user()->update($request->validated());
 
-        return redirect()->back()->with('success', 'Profile updated successfully.');
+        return redirect()->back()->with('success', __('Profile updated successfully.'));
     }
 
     /**
@@ -51,7 +51,7 @@ class AccountController extends Controller
             'password' => Hash::make($request->validated()['password']),
         ]);
 
-        return redirect()->back()->with('success', 'Password updated successfully.');
+        return redirect()->back()->with('success', __('Password updated successfully.'));
     }
 
     private function view(string $page): string

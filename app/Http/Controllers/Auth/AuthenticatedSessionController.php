@@ -36,11 +36,21 @@ class AuthenticatedSessionController extends Controller
      */
     public function destroy(Request $request): RedirectResponse
     {
+        // Carried across the invalidation below. The language someone picked
+        // is a property of the browser in front of them, not of the session
+        // being thrown away: signing out should not hand the sign-in screen
+        // back in a language they have just said they do not read.
+        $locale = $request->session()->get('locale');
+
         Auth::guard('web')->logout();
 
         $request->session()->invalidate();
 
         $request->session()->regenerateToken();
+
+        if ($locale) {
+            $request->session()->put('locale', $locale);
+        }
 
         return redirect('/');
     }

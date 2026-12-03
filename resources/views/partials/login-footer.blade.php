@@ -17,35 +17,35 @@
 
         {{-- The lifeline: you are on this page because you cannot get in. --}}
         <div class="flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 order-1">
-            <a href="mailto:nova@mindef.gov.bn"
+            <a href="mailto:{{ config('tenant.support.email') }}"
                class="flex items-center gap-2 text-[11px] text-[#A8B3C4] hover:text-white transition-colors">
-                <svg class="w-3.5 h-3.5 text-[#C9A227] flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg class="w-3.5 h-3.5 text-[var(--accent)] flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                           d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                 </svg>
-                nova@mindef.gov.bn
+                {{ config('tenant.support.email') }}
             </a>
-            <a href="tel:+6732382323"
+            <a href="tel:{{ config('tenant.support.phone_href') }}"
                class="flex items-center gap-2 text-[11px] text-[#A8B3C4] hover:text-white transition-colors">
-                <svg class="w-3.5 h-3.5 text-[#C9A227] flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg class="w-3.5 h-3.5 text-[var(--accent)] flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                           d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
                 </svg>
-                +673 238 2323
+                {{ config('tenant.support.phone') }}
             </a>
         </div>
 
         {{-- Legal links sit last in the markup but read right on desktop. --}}
         <div class="flex items-center gap-1 text-[#7C8AA0] order-3 sm:order-2">
-            <a href="/privacy"  class="text-[10px] hover:text-white transition-colors">Privacy Policy</a>
+            <a href="/privacy"  class="text-[10px] hover:text-white transition-colors">{{ __('Privacy Policy') }}</a>
             <span class="text-[#1A2D45] mx-1">&middot;</span>
-            <a href="/terms"    class="text-[10px] hover:text-white transition-colors">Terms of Use</a>
+            <a href="/terms"    class="text-[10px] hover:text-white transition-colors">{{ __('Terms of Use') }}</a>
             <span class="text-[#1A2D45] mx-1">&middot;</span>
-            <a href="/security" class="text-[10px] hover:text-white transition-colors">Security</a>
+            <a href="/security" class="text-[10px] hover:text-white transition-colors">{{ __('Security') }}</a>
         </div>
 
         <p class="text-[10px] text-[#7C8AA0] text-center order-2 sm:order-3 w-full sm:w-auto">
-            &copy; {{ date('Y') }} AdvancelinkCompany. All Rights Reserved.
+            Copyright &copy; {{ date('Y') }} Advancelink Company. All Rights Reserved.
         </p>
 
     </div>

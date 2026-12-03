@@ -70,9 +70,9 @@ class PasswordPolicy
     public static function messages(string $field = 'password'): array
     {
         return [
-            "{$field}.min"       => 'Password must be at least 12 characters.',
-            "{$field}.regex"     => 'Password must include uppercase, lowercase, a number, and a symbol.',
-            "{$field}.confirmed" => 'Passwords do not match.',
+            "{$field}.min"       => __('Password must be at least 12 characters.'),
+            "{$field}.regex"     => __('Password must include uppercase, lowercase, a number, and a symbol.'),
+            "{$field}.confirmed" => __('Passwords do not match.'),
         ];
     }
 }

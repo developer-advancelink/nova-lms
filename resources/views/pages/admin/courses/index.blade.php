@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Modules')
-@section('page-title', 'Modules')
+@section('title', __('Modules'))
+@section('page-title', __('Modules'))
 
 @section('content')
 <div class="space-y-6">
@@ -11,30 +11,30 @@
     {{-- HEADER --}}
     <div class="flex items-center justify-between">
         <div>
-            <h2 class="text-lg font-semibold text-white">Modules</h2>
+            <h2 class="text-lg font-semibold text-white">{{ __('Modules') }}</h2>
             @php
                 // The count describes whatever is on screen, so an active
                 // department filter outranks the admin's own scope — the same
                 // order the account list settled on. Reachable now that the
                 // dashboard links straight to a filtered module list.
-                $filtered = \App\Enums\Department::tryFromValue(request('department'));
+                $filtered = \App\Models\Department::tryFromValue(request('department'));
             @endphp
             <p class="text-xs text-slate-300 mt-0.5">
-                {{ $courses->total() }} {{ Str::plural('module', $courses->total()) }}
+                {{ trans_choice(':count module|:count modules', $courses->total(), ['count' => $courses->total()]) }}
                 {{-- The central admin belongs to no department, so "your
                      department" would be wrong rather than merely vague. --}}
                 @if($filtered)
-                    in {{ $filtered->label() }}
+                    {{ __('in :department', ['department' => $filtered->label()]) }}
                 @elseif($dept = Auth::user()->departmentEnum())
-                    in {{ $dept->label() }}
+                    {{ __('in :department', ['department' => $dept->label()]) }}
                 @else
-                    across every department
+                    {{ __('across every department') }}
                 @endif
             </p>
         </div>
         <a href="{{ route('admin.courses.create') }}"
-           class="rounded-lg bg-[#C9A227] text-[#0F1B2D] text-sm font-semibold px-4 py-2 hover:bg-[#D9B437] transition-colors">
-            New module
+           class="rounded-lg bg-[var(--accent)] text-[var(--ink)] text-sm font-semibold px-4 py-2 hover:bg-[var(--accent-hover)] transition-colors">
+            {{ __('New module') }}
         </a>
     </div>
 
@@ -43,9 +43,9 @@
           class="rounded-2xl bg-white border border-[#C8D3E0] px-6 py-4 flex flex-wrap items-end gap-4">
 
         <div class="flex-1 min-w-full sm:min-w-48">
-            <label for="q" class="block text-xs font-medium text-slate-600 mb-1.5">Search</label>
-            <input type="text" id="q" name="q" value="{{ request('q') }}" placeholder="Code or name"
-                   class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[#1B3A5C] focus:bg-white transition-all">
+            <label for="q" class="block text-xs font-medium text-slate-600 mb-1.5">{{ __('Search') }}</label>
+            <input type="text" id="q" name="q" value="{{ request('q') }}" placeholder="{{ __('Code or name') }}"
+                   class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all">
         </div>
 
 
@@ -55,10 +55,10 @@
              admitted to having. --}}
         @if($spansDepartments)
             <div class="w-full sm:w-48">
-                <label for="department" class="block text-xs font-medium text-slate-600 mb-1.5">Department</label>
+                <label for="department" class="block text-xs font-medium text-slate-600 mb-1.5">{{ __('Department') }}</label>
                 <select id="department" name="department"
-                        class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-900 outline-none focus:ring-2 focus:ring-[#1B3A5C] focus:bg-white transition-all">
-                    <option value="">All departments</option>
+                        class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-900 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all">
+                    <option value="">{{ __('All departments') }}</option>
                     @foreach($departments as $department)
                         <option value="{{ $department->value }}" @selected(request('department') === $department->value)>
                             {{ $department->label() }}
@@ -69,14 +69,14 @@
         @endif
 
         <button type="submit"
-                class="rounded-lg bg-[#1B3A5C] text-white text-sm font-medium px-4 py-2.5 hover:bg-[#24507A] transition-colors">
-            Filter
+                class="rounded-lg bg-[var(--brand)] text-white text-sm font-medium px-4 py-2.5 hover:bg-[var(--brand-hover)] transition-colors">
+            {{ __('Filter') }}
         </button>
 
         @if(request()->hasAny(['q', 'department']))
             <a href="{{ route('admin.courses.index') }}"
                class="rounded-lg border border-[#C8D3E0] text-slate-600 text-sm font-medium px-4 py-2.5 hover:bg-[#E8EEF4] transition-colors">
-                Clear
+                {{ __('Clear') }}
             </a>
         @endif
     </form>
@@ -88,14 +88,14 @@
              department's name on every row. The freed width goes to the
              module title, which is what people actually scan for. --}}
         <div class="grid grid-cols-12 min-w-[620px] px-6 py-3 text-[10px] font-semibold text-slate-400 uppercase tracking-widest bg-[#E8EEF4] border-b border-[#C8D3E0]">
-            <div class="col-span-2">Code</div>
-            <div class="{{ $spansDepartments ? 'col-span-3' : 'col-span-4' }}">Module</div>
+            <div class="col-span-2">{{ __('Code') }}</div>
+            <div class="{{ $spansDepartments ? 'col-span-3' : 'col-span-4' }}">{{ __('Module') }}</div>
             @if($spansDepartments)
-                <div class="col-span-2">Department</div>
+                <div class="col-span-2">{{ __('Department') }}</div>
             @endif
-            <div class="col-span-2">Lecturer</div>
-            <div class="{{ $spansDepartments ? 'col-span-1' : 'col-span-2' }}">Students</div>
-            <div class="col-span-2 text-right">Actions</div>
+            <div class="col-span-2">{{ __('Lecturer') }}</div>
+            <div class="{{ $spansDepartments ? 'col-span-1' : 'col-span-2' }}">{{ __('Students') }}</div>
+            <div class="col-span-2 text-right">{{ __('Actions') }}</div>
         </div>
 
         <div class="divide-y divide-[#E8EEF4]">
@@ -128,18 +128,18 @@
 
                     <div class="col-span-2 flex justify-end gap-2">
                         <a href="{{ route('admin.courses.show', $course) }}"
-                           class="text-xs font-medium text-white bg-[#1B3A5C] rounded-lg px-3 py-1.5 hover:bg-[#24507A] transition-colors">
-                            Manage
+                           class="text-xs font-medium text-white bg-[var(--brand)] rounded-lg px-3 py-1.5 hover:bg-[var(--brand-hover)] transition-colors">
+                            {{ __('Manage') }}
                         </a>
                         <a href="{{ route('admin.courses.edit', $course) }}"
                            class="text-xs font-medium text-slate-600 border border-[#C8D3E0] rounded-lg px-3 py-1.5 hover:bg-[#E8EEF4] transition-colors">
-                            Edit
+                            {{ __('Edit') }}
                         </a>
                     </div>
 
                 </div>
             @empty
-                <p class="px-6 py-10 text-sm text-slate-400 text-center">No modules match these filters.</p>
+                <p class="px-6 py-10 text-sm text-slate-400 text-center">{{ __('No modules match these filters.') }}</p>
             @endforelse
         </div>
     </div>

@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Chats')
-@section('page-title', 'Chats')
+@section('title', __('Chats'))
+@section('page-title', __('Chats'))
 
 @section('content')
     @include('pages.shared.inbox')

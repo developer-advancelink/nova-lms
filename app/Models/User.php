@@ -18,6 +18,7 @@ class User extends Authenticatable
         'bio',
         'id_number',
         'department',
+        'gender',
         'admin_scope',
     ];
 
@@ -178,9 +179,21 @@ class User extends Authenticatable
      * The department as an enum case, or null for admins (and for any row that
      * predates the department column).
      */
-    public function departmentEnum(): ?\App\Enums\Department
+    public function departmentEnum(): ?\App\Models\Department
     {
-        return \App\Enums\Department::tryFromValue($this->department);
+        return \App\Models\Department::tryFromValue($this->department);
+    }
+
+    /**
+     * The portrait for this account, or null when nobody has said which.
+     *
+     * Null is an ordinary state — most of the app's accounts will be created
+     * without one — so partials/avatar.blade.php draws a placeholder rather
+     * than treating this as missing data.
+     */
+    public function genderEnum(): ?\App\Enums\Gender
+    {
+        return \App\Enums\Gender::tryFromValue($this->gender);
     }
 
     /**
@@ -205,22 +218,31 @@ class User extends Authenticatable
         $department = $this->departmentEnum()?->value ?? $this->department;
 
         if (! $this->isAdmin()) {
-            $role = ucfirst($this->role);
+            $role = __(ucfirst($this->role));
 
             // "SPT Lecturer", "PE Student". An account belonging to no
             // department has nothing to add, so the bare role stands.
-            return $department ? $department.' '.$role : $role;
+            //
+            // Composed through a pattern rather than concatenated: Malay puts
+            // the qualifier after the noun ("Pelajar SPT"), so the order has
+            // to be something a translation can change.
+            return $department
+                ? __(':department :role', ['department' => $department, 'role' => $role])
+                : $role;
         }
 
         if ($this->isDepartmentAdmin()) {
-            return $department.' Admin';
+            return __(':department :role', [
+                'department' => $department,
+                'role' => __('Admin'),
+            ]);
         }
 
         return match ($this->adminScope()) {
-            \App\Enums\AdminScope::System => 'System Admin',
-            \App\Enums\AdminScope::AllDepartments => 'Central Admin',
+            \App\Enums\AdminScope::System => __('System Admin'),
+            \App\Enums\AdminScope::AllDepartments => __('Central Admin'),
             // An admin row with no scope at all: say the least that is true.
-            default => 'Admin',
+            default => __('Admin'),
         };
     }
 
@@ -231,9 +253,9 @@ class User extends Authenticatable
     public function roleGroupLabel(): string
     {
         return match ($this->role) {
-            'admin'    => 'Administrators',
-            'lecturer' => 'Lecturers',
-            default    => 'Students',
+            'admin'    => __('Administrators'),
+            'lecturer' => __('Lecturers'),
+            default    => __('Students'),
         };
     }
 

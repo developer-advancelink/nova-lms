@@ -6,10 +6,21 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\CourseMaterialController;
 use App\Http\Controllers\HelpController;
+use App\Http\Controllers\LocaleController;
+use App\Http\Controllers\SubmissionFileController;
 use App\Http\Controllers\Chat;
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\Lecturer;
 use App\Http\Controllers\Student;
+
+/*
+|--------------------------------------------------------------------------
+| Language
+|--------------------------------------------------------------------------
+| Outside the auth group: the sign-in screen carries the switcher too, and
+| a visitor who cannot read the form yet is exactly who needs it.
+*/
+Route::post('/locale', [LocaleController::class, 'update'])->name('locale.update');
 
 /*
 |--------------------------------------------------------------------------
@@ -51,6 +62,24 @@ Route::get('/home', fn () => redirect(Auth::user()->homePath()))
 Route::get('/materials/{material}', [CourseMaterialController::class, 'show'])
     ->middleware('auth')
     ->name('materials.show');
+
+/*
+|--------------------------------------------------------------------------
+| Handed-in work
+|--------------------------------------------------------------------------
+| Read by the student who wrote it and by the staff who mark it, so it sits
+| outside both role groups. The controller does its own checking, because
+| Course::visibleTo() would also let a classmate through.
+*/
+Route::get('/submission-files/{file}', [SubmissionFileController::class, 'show'])
+    ->middleware('auth')
+    ->name('submissions.file');
+
+// Taking one back out. The student's own, and only while the work is still
+// unmarked — the controller checks both.
+Route::delete('/submission-files/{file}', [SubmissionFileController::class, 'destroy'])
+    ->middleware('auth')
+    ->name('submissions.file.destroy');
 
 /*
 |--------------------------------------------------------------------------
@@ -113,6 +142,20 @@ Route::middleware(['auth', 'student'])->group(function () {
     // enrolled in — 404s before the controller runs.
     Route::get('/courses/{course}', [Student\CourseController::class, 'show']);
 
+    // scopeBindings(), so {assignment} is looked up through the module's own
+    // assignments rather than globally: an id belonging to another module —
+    // or another department — 404s rather than rendering somebody else's
+    // brief under this course's heading.
+    Route::get('/courses/{course}/assignments/{assignment}', [Student\AssignmentController::class, 'show'])
+        ->scopeBindings()
+        ->name('student.assignments.show');
+
+    // Handing work in. Same two bindings, so the same 404s apply before the
+    // controller is reached.
+    Route::post('/courses/{course}/assignments/{assignment}/submission', [Student\SubmissionController::class, 'store'])
+        ->scopeBindings()
+        ->name('student.submissions.store');
+
     Route::get('/calendar', Student\CalendarController::class);
 
     Route::get('/inbox', Student\InboxController::class);
@@ -159,6 +202,9 @@ Route::middleware(['auth', 'lecturer'])->prefix('lecturer')->group(function () {
             ->can('update', 'course');
 
         Route::post('/courses/{course}/announcements', [Lecturer\AnnouncementController::class, 'store'])
+            ->can('update', 'course');
+
+        Route::delete('/courses/{course}/announcements/{announcement}', [Lecturer\AnnouncementController::class, 'destroy'])
             ->can('update', 'course');
 
         // {studentId} stays a plain id on purpose — see GradeController.

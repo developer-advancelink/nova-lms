@@ -50,9 +50,9 @@ class StoreAnnouncementRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'department.present' => 'Choose who this announcement is for.',
-            'department.in'      => 'You cannot announce to that audience.',
-            'audience_role.in'   => 'That is not a group you can narrow this to.',
+            'department.present' => __('Choose who this announcement is for.'),
+            'department.in'      => __('You cannot announce to that audience.'),
+            'audience_role.in'   => __('That is not a group you can narrow this to.'),
         ];
     }
 

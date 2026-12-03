@@ -35,7 +35,7 @@ class EnrollmentController extends Controller
             'course_id' => $course->id,
         ]);
 
-        return back()->with('success', 'Student enrolled.');
+        return back()->with('success', __('Student enrolled.'));
     }
 
     public function destroy(Course $course, User $student): RedirectResponse
@@ -44,6 +44,6 @@ class EnrollmentController extends Controller
             ->where('user_id', $student->id)
             ->delete();
 
-        return back()->with('success', "{$student->name} removed from {$course->code}.");
+        return back()->with('success', __(':name removed from :code.', ['name' => $student->name, 'code' => $course->code]));
     }
 }

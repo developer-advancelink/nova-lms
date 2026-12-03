@@ -41,11 +41,20 @@ class DashboardController extends Controller
 
         $schedules = Schedule::whereIn('course_id', $courseIds)->with('course')->get();
 
-        // The department and system-wide notices. Course announcements stay
-        // on the course page, so these are the ones with no course.
+        // Everything aimed at this person: system-wide, their department's,
+        // and their modules'.
+        //
+        // Module notices used to be left on the module page, on the reasoning
+        // that is where they belong. In practice it meant a lecturer could
+        // post "the practical moves to Thursday" and the one screen a student
+        // opens first said nothing about it — the notice was sitting two
+        // clicks away, behind the module they had no reason to open.
+        //
+        // The card already tells the three kinds apart by its stripe and its
+        // badge, and a module notice carries the module's code, so mixing
+        // them into one list stays readable.
         $notices = Announcement::visibleTo($user)
-            ->whereNull('course_id')
-            ->with('poster')
+            ->with(['poster', 'course'])
             ->latest()
             ->take(5)
             ->get();

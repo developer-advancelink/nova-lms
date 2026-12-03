@@ -15,8 +15,8 @@
         @include('partials.icon', ['name' => 'alert'])
     </span>
     <div class="min-w-0">
-        <h3 class="font-semibold text-slate-900">{{ $title }}</h3>
-        <p class="text-xs text-slate-600 mt-0.5">{{ $hint }}</p>
+        <h3 class="font-semibold text-slate-900">{{ __($title) }}</h3>
+        <p class="text-xs text-slate-600 mt-0.5">{{ __($hint) }}</p>
     </div>
     <span class="ml-auto text-xs font-semibold text-amber-800 flex-shrink-0">{{ $count }}</span>
 </div>

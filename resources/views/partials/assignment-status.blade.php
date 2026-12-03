@@ -35,7 +35,7 @@
          loudly than "Ongoing" on its own does. --}}
     @if($status === \App\Enums\AssignmentStatus::Ongoing && $assignment->due_date?->isToday())
         <span class="text-xs font-medium text-amber-800 bg-amber-100 border border-amber-300 rounded-full px-2.5 py-0.5">
-            Due today
+            {{ __('Due today') }}
         </span>
     @endif
 

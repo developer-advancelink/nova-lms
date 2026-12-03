@@ -42,7 +42,7 @@
      x-transition:leave-start="opacity-100"
      x-transition:leave-end="opacity-0"
      @click="closeConfirm()"
-     class="fixed inset-0 bg-[#0F1B2D] bg-opacity-60 z-40"
+     class="fixed inset-0 bg-black/60 z-40"
      style="display:none;"></div>
 
 {{-- PANEL --}}
@@ -72,7 +72,7 @@
             <button type="button"
                     @click="closeConfirm()"
                     class="rounded-lg border border-[#C8D3E0] text-slate-600 text-sm font-medium px-4 py-2 hover:bg-[#E8EEF4] transition-colors">
-                Cancel
+                {{ __('Cancel') }}
             </button>
 
             <form method="POST" :action="confirmAction">

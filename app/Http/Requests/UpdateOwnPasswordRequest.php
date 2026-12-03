@@ -33,7 +33,7 @@ class UpdateOwnPasswordRequest extends FormRequest
     public function messages(): array
     {
         return PasswordPolicy::messages() + [
-            'current_password.current_password' => 'The current password is incorrect.',
+            'current_password.current_password' => __('The current password is incorrect.'),
         ];
     }
 }

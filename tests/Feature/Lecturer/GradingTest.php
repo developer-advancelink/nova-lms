@@ -221,13 +221,59 @@ class GradingTest extends TestCase
         $this->assertSame(['Week 1', 'Week 2', 'Week 10'], array_keys($outline));
     }
 
-    public function test_an_unknown_material_type_is_not_dropped_from_the_outline(): void
+    public function test_a_type_the_lecturer_named_gets_its_own_group(): void
     {
+        // This used to be folded into 'notes' so that nothing vanished from
+        // the outline. Lecturers can name their own type now, so a type NOVA
+        // does not ship keeps its name and heads its own block instead.
         CourseMaterial::create(['course_id' => $this->course->id, 'title' => 'Mystery', 'type' => 'podcast', 'week' => '1']);
 
         $outline = ModuleOutline::forCourse($this->course->fresh()->load(['materials', 'assignments']));
 
-        $this->assertArrayHasKey('notes', $outline['Week 1']);
-        $this->assertSame('Mystery', $outline['Week 1']['notes'][0]->model->title);
+        $this->assertArrayHasKey('podcast', $outline['Week 1']);
+        $this->assertSame('Mystery', $outline['Week 1']['podcast'][0]->model->title);
+        $this->assertSame('Podcast', ModuleOutline::label('podcast'));
+    }
+
+    public function test_a_named_type_sorts_after_the_built_in_ones_and_before_assignments(): void
+    {
+        CourseMaterial::create(['course_id' => $this->course->id, 'title' => 'Deck', 'type' => 'slides', 'week' => '1']);
+        CourseMaterial::create(['course_id' => $this->course->id, 'title' => 'Reading', 'type' => 'case study', 'week' => '1']);
+        Assignment::create([
+            'course_id' => $this->course->id,
+            'title' => 'Week one task',
+            'week' => '1',
+            'due_date' => now()->addWeek(),
+        ]);
+
+        $outline = ModuleOutline::forCourse($this->course->fresh()->load(['materials', 'assignments']));
+
+        // Materials first in their shipped order, then anything named, then
+        // the week's assignments, which always close it.
+        $this->assertSame(
+            ['slides', 'case study', 'assignment'],
+            array_values(array_filter(
+                array_keys($outline['Week 1']),
+                fn ($k) => in_array($k, ['slides', 'case study', 'assignment'], true),
+            )),
+        );
+    }
+
+    public function test_assignment_is_refused_as_a_named_type(): void
+    {
+        // Assignments are not materials. A module filed under that word would
+        // land in the week's assignment block, which cannot draw it.
+        $this->assertSame('notes', ModuleOutline::normaliseType('assignment'));
+        $this->assertSame('notes', ModuleOutline::normaliseType('  '));
+    }
+
+    public function test_a_named_type_is_case_folded_so_it_groups_once(): void
+    {
+        CourseMaterial::create(['course_id' => $this->course->id, 'title' => 'One', 'type' => 'Case Study', 'week' => '1']);
+        CourseMaterial::create(['course_id' => $this->course->id, 'title' => 'Two', 'type' => 'case study', 'week' => '1']);
+
+        $outline = ModuleOutline::forCourse($this->course->fresh()->load(['materials', 'assignments']));
+
+        $this->assertCount(2, $outline['Week 1']['case study']);
     }
 }
