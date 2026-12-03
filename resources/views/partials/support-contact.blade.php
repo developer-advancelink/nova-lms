@@ -7,7 +7,8 @@
     anyone else meant editing all five and hoping none were missed.
 
     Reads config('tenant.support'), so it says whatever the current
-    institution's profile says.
+    institution's profile says — including saying nothing: a profile with no
+    office set drops that row instead of printing a blank one.
 --}}
 @php
     $support = config('tenant.support');
@@ -39,14 +40,16 @@
         </div>
     </div>
 
-    <div class="flex items-start gap-3">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 mt-0.5 text-[var(--ink)] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 6.75V15m6-6v8.25m.503 3.498l4.875-2.437c.381-.19.622-.58.622-1.006V4.82c0-.836-.88-1.38-1.628-1.006l-3.869 1.934c-.317.159-.69.159-1.006 0L9.503 3.804a1.125 1.125 0 00-1.006 0L3.622 6.24C3.24 6.43 3 6.822 3 7.247v10.006c0 .836.88 1.38 1.628 1.006l3.869-1.934c.317-.159.69-.159 1.006 0l4.994 2.497c.317.158.69.158 1.006 0z" />
-        </svg>
-        <div class="min-w-0">
-            <p class="text-[11px] font-semibold tracking-wide uppercase text-slate-500">{{ __('Office') }}</p>
-            <p class="text-sm text-slate-800">{{ $support['office_short'] }}</p>
+    @if(filled($support['office_short'] ?? null))
+        <div class="flex items-start gap-3">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 mt-0.5 text-[var(--ink)] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 6.75V15m6-6v8.25m.503 3.498l4.875-2.437c.381-.19.622-.58.622-1.006V4.82c0-.836-.88-1.38-1.628-1.006l-3.869 1.934c-.317.159-.69.159-1.006 0L9.503 3.804a1.125 1.125 0 00-1.006 0L3.622 6.24C3.24 6.43 3 6.822 3 7.247v10.006c0 .836.88 1.38 1.628 1.006l3.869-1.934c.317-.159.69-.159 1.006 0l4.994 2.497c.317.158.69.158 1.006 0z" />
+            </svg>
+            <div class="min-w-0">
+                <p class="text-[11px] font-semibold tracking-wide uppercase text-slate-500">{{ __('Office') }}</p>
+                <p class="text-sm text-slate-800">{{ $support['office_short'] }}</p>
+            </div>
         </div>
-    </div>
+    @endif
 
 </div>

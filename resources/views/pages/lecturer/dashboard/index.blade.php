@@ -16,10 +16,19 @@
 
 @include('partials.notices')
 
-<div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+{{-- The side rail is a fixed width rather than a third of the screen.
+     What it holds is short lines — a button, a time, "X submitted Y" — so a
+     proportional column spent a wide monitor setting those further apart
+     while the module cards and the marking queue, which do want the room,
+     kept the same two thirds of it.
+
+     minmax(0,1fr) rather than plain 1fr: the main column holds a table with
+     a min-width, and 1fr would refuse to shrink below it and push the rail
+     off the side. --}}
+<div class="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_20rem] gap-6">
 
     {{-- LEFT SECTION --}}
-    <div class="xl:col-span-2 space-y-6">
+    <div class="space-y-6">
 
         {{-- WELCOME --}}
         <div class="rounded-2xl bg-[var(--brand)] p-6">
@@ -112,12 +121,25 @@
 
     </div>
 
-    {{-- RIGHT SECTION --}}
-    <div class="space-y-6">
+    {{-- RIGHT SECTION
+
+         One island rather than three cards.
+
+         The rail used to be a column of white cards, which is precisely what
+         the main column is, so nothing on the screen said the two were
+         different kinds of thing — they read as one long list that happened
+         to be in two columns. A single panel with hairlines between its
+         sections says it plainly: a stack of cards on the left, one rail
+         beside it.
+
+         self-start because a grid item stretches by default, and a single
+         card that stretched would be a tall white rectangle holding a few
+         inches of content and a foot of nothing. --}}
+    <div class="rounded-2xl bg-white shadow-sm overflow-hidden divide-y divide-[#C8D3E0] self-start">
 
         {{-- QUICK ACTIONS --}}
-        <div class="rounded-2xl bg-white p-6 shadow-sm">
-            <h3 class="text-base font-semibold text-slate-900 mb-4">{{ __('Quick actions') }}</h3>
+        <div class="p-6">
+            <h3 class="-mx-6 -mt-6 mb-4 px-6 py-3 bg-[#E8EEF4] border-b border-[#C8D3E0] text-base font-semibold text-slate-900">{{ __('Quick actions') }}</h3>
             <div class="space-y-2">
                 <a href="/lecturer/courses"
                    class="flex items-center justify-center rounded-xl bg-[var(--brand)] text-white py-2.5 text-sm font-medium
@@ -138,8 +160,8 @@
         </div>
 
         {{-- COMING UP --}}
-        <div class="rounded-2xl bg-white p-6 shadow-sm">
-            <div class="flex justify-between items-center mb-4">
+        <div class="p-6">
+            <div class="-mx-6 -mt-6 mb-4 px-6 py-3 bg-[#E8EEF4] border-b border-[#C8D3E0] flex justify-between items-center">
                 <h3 class="text-base font-semibold text-slate-900">{{ __('Coming up') }}</h3>
                 <a href="/lecturer/calendar" class="text-xs font-medium text-sky-700 hover:text-sky-800">
                     {{ __('View calendar') }}
@@ -158,8 +180,8 @@
         </div>
 
         {{-- RECENT ACTIVITY --}}
-        <div class="rounded-2xl bg-white p-6 shadow-sm">
-            <h3 class="text-base font-semibold text-slate-900 mb-4">{{ __('Recent activity') }}</h3>
+        <div class="p-6">
+            <h3 class="-mx-6 -mt-6 mb-4 px-6 py-3 bg-[#E8EEF4] border-b border-[#C8D3E0] text-base font-semibold text-slate-900">{{ __('Recent activity') }}</h3>
             <ul class="space-y-3 text-sm">
                 @forelse($recentActivity as $submission)
                     <li class="{{ !$loop->last ? 'border-b border-slate-100 pb-3' : '' }}">

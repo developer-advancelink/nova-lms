@@ -370,7 +370,11 @@
 
                 <div class="divide-y divide-[#E8EEF4] border-t border-[#E8EEF4]">
                     @forelse($course->announcements as $announcement)
-                        @include('partials.announcement-card', ['announcement' => $announcement, 'showAudience' => false])
+                        @include('partials.announcement-card', [
+                            'announcement' => $announcement,
+                            'showAudience' => false,
+                            'deleteAction' => "/lecturer/courses/{$course->id}/announcements/{$announcement->id}",
+                        ])
                     @empty
                         <p class="py-10 text-sm text-slate-400 text-center">{{ __('No announcements posted yet.') }}</p>
                     @endforelse
@@ -378,160 +382,265 @@
 
             </div>
 
-        {{-- GRADES --}}
+        {{-- GRADES
+
+             A list of the assignments, and one of them open at a time.
+
+             Every cohort stacked on one page meant a module with a term of
+             work behind it answered "who still needs marking?" with several
+             screens of scrolling and a form per student per assignment. The
+             list carries the answer instead — how much of each cohort is
+             done, and how many are still waiting — and the marking table is
+             rendered for the one assignment that was picked.
+
+             The choice lives in the URL beside `section`, so it survives
+             saving a mark (the form posts and comes back here), reordering
+             the cohort, a refresh, and being sent to somebody. --}}
         @elseif($section === 'grades')
 
-            <div class="space-y-4">
+            @if($course->assignments->isEmpty())
 
-                @if($course->assignments->isNotEmpty())
-                    <div class="rounded-2xl bg-white border border-[#C8D3E0] px-6 py-3 flex flex-wrap gap-3 justify-between items-center">
-                        <p class="text-xs text-slate-500">
+                <div class="rounded-2xl bg-white border border-[#C8D3E0] px-6 py-10 text-sm text-slate-400 text-center">
+                    {{ __('No assignments to grade yet.') }}
+                </div>
+
+            @elseif($gradeAssignment === null)
+
+                <div class="rounded-2xl bg-white border border-[#C8D3E0] overflow-hidden">
+
+                    <div class="px-6 py-4 border-b border-[#E8EEF4]">
+                        <h3 class="text-base font-semibold text-slate-900">{{ __('Grades') }}</h3>
+                        <p class="text-xs text-slate-400 mt-0.5">
+                            {{ __('Pick an assignment to mark.') }}
                             {{ trans_choice(':count student in this module|:count students in this module', $course->students->count(), ['count' => $course->students->count()]) }}
                         </p>
+                    </div>
+
+                    <ul class="divide-y divide-[#E8EEF4]">
+                        @foreach($course->assignments as $assignment)
+
+                            @php
+                                $maxMarks = $assignment->marksTotal();
+                                $cohort = $course->students->count();
+                                $graded = $assignment->submissions->filter(fn ($s) => $s->hasScore())->count();
+                                $outstanding = max(0, $cohort - $graded);
+                                $average = $assignment->averagePercentage();
+                            @endphp
+
+                            <li>
+                                <a href="?section=grades&assignment={{ $assignment->id }}"
+                                   class="flex items-center gap-4 px-6 py-4 hover:bg-[#E8EEF4] transition-colors">
+
+                                    <div class="min-w-0 flex-1">
+                                        <p class="text-sm font-medium text-slate-800 truncate">{{ $assignment->title }}</p>
+                                        <p class="text-xs text-slate-400 mt-0.5">
+                                            {{ __('Out of :count marks', ['count' => $maxMarks]) }}
+                                            @if($assignment->due_date)
+                                                &middot; {{ __('Due :date', ['date' => $assignment->due_date->format('d M Y')]) }}
+                                            @endif
+                                        </p>
+                                    </div>
+
+                                    {{-- How far through the cohort this one is, which
+                                         is the question the screen is opened with. --}}
+                                    <div class="hidden sm:block w-32 flex-shrink-0">
+                                        <div class="h-1.5 rounded-full bg-[#E8EEF4] overflow-hidden">
+                                            <div class="h-full rounded-full bg-[var(--brand)]"
+                                                 style="width: {{ $cohort > 0 ? round($graded / $cohort * 100) : 0 }}%"></div>
+                                        </div>
+                                        <p class="text-[10px] text-slate-400 mt-1">
+                                            {{ __(':graded of :total graded', ['graded' => $graded, 'total' => $cohort]) }}
+                                        </p>
+                                    </div>
+
+                                    <div class="hidden md:block w-28 flex-shrink-0 text-right text-xs text-slate-500">
+                                        @if($average !== null)
+                                            {{ __('Average') }}
+                                            <span class="font-semibold text-slate-800">{{ $average }}%</span>
+                                        @else
+                                            <span class="text-slate-300">&mdash;</span>
+                                        @endif
+                                    </div>
+
+                                    @if($outstanding > 0)
+                                        <span class="text-[11px] font-medium rounded-full px-2 py-0.5 border bg-amber-50 text-amber-700 border-amber-200 flex-shrink-0">
+                                            {{ __(':count to mark', ['count' => $outstanding]) }}
+                                        </span>
+                                    @else
+                                        <span class="text-[11px] font-medium rounded-full px-2 py-0.5 border bg-emerald-50 text-emerald-700 border-emerald-200 flex-shrink-0">
+                                            {{ __('All marked') }}
+                                        </span>
+                                    @endif
+
+                                    <svg class="w-4 h-4 text-slate-300 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                                    </svg>
+
+                                </a>
+                            </li>
+
+                        @endforeach
+                    </ul>
+
+                </div>
+
+            @else
+
+                {{-- The marking card below is written against $assignment,
+                     which is what it was called inside the loop this screen
+                     used to be. --}}
+                @php $assignment = $gradeAssignment; @endphp
+
+                <div class="space-y-4">
+
+                    <div class="rounded-2xl bg-white border border-[#C8D3E0] px-6 py-3 flex flex-wrap gap-3 justify-between items-center">
+                        <a href="?section=grades"
+                           class="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--brand)] hover:underline">
+                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                            </svg>
+                            {{ __('All assignments') }}
+                        </a>
+
                         @include('partials.list-sort', [
                             'options' => \App\Support\GradeSort::LECTURER_OPTIONS,
                             'current' => $gradeSort,
                             'section' => 'grades',
+                            'hidden' => ['assignment' => $assignment->id],
                         ])
                     </div>
-                @endif
 
-                @forelse($course->assignments as $assignment)
+                <div class="rounded-2xl bg-white border border-[#C8D3E0] overflow-x-auto">
 
-                    <div class="rounded-2xl bg-white border border-[#C8D3E0] overflow-x-auto">
+                    @php
+                        $maxMarks = $assignment->marksTotal();
+                        $graded = $assignment->submissions->filter(fn ($s) => $s->hasScore());
+                        $average = $assignment->averagePercentage();
+                    @endphp
 
-                        @php
-                            $maxMarks = $assignment->marksTotal();
-                            $graded = $assignment->submissions->filter(fn ($s) => $s->hasScore());
-                            $average = $assignment->averagePercentage();
-                        @endphp
-
-                        <div class="px-6 py-3 bg-[#E8EEF4] border-b border-[#C8D3E0] flex flex-wrap items-center justify-between gap-2">
-                            <div>
-                                <p class="text-sm font-semibold text-slate-900">{{ $assignment->title }}</p>
-                                <p class="text-xs text-slate-500 mt-0.5">
-                                    {{ __('Out of :count marks', ['count' => $maxMarks]) }}
-                                    @unless($assignment->total_marks)
-                                        <span class="text-amber-700">{{ __('(no total set — assumed 100)') }}</span>
-                                    @endunless
-                                </p>
-                            </div>
-                            <div class="flex items-center gap-4 text-xs">
+                    <div class="px-6 py-3 bg-[#E8EEF4] border-b border-[#C8D3E0] flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <p class="text-sm font-semibold text-slate-900">{{ $assignment->title }}</p>
+                            <p class="text-xs text-slate-500 mt-0.5">
+                                {{ __('Out of :count marks', ['count' => $maxMarks]) }}
+                                @unless($assignment->total_marks)
+                                    <span class="text-amber-700">{{ __('(no total set — assumed 100)') }}</span>
+                                @endunless
+                            </p>
+                        </div>
+                        <div class="flex items-center gap-4 text-xs">
+                            <span class="text-slate-500">
+                                {{ __(':graded of :total graded', ['graded' => $graded->count(), 'total' => $course->students->count()]) }}
+                            </span>
+                            @if($average !== null)
+                                {{-- Cohort average: the quickest check that a set of marks looks sane. --}}
                                 <span class="text-slate-500">
-                                    {{ __(':graded of :total graded', ['graded' => $graded->count(), 'total' => $course->students->count()]) }}
+                                    {{ __('Average') }} <span class="font-semibold text-slate-800">{{ $average }}%</span>
+                                    <span class="font-medium">({{ \App\Support\GradeScale::letterFor($average) }})</span>
                                 </span>
-                                @if($average !== null)
-                                    {{-- Cohort average: the quickest check that a set of marks looks sane. --}}
-                                    <span class="text-slate-500">
-                                        {{ __('Average') }} <span class="font-semibold text-slate-800">{{ $average }}%</span>
-                                        <span class="font-medium">({{ \App\Support\GradeScale::letterFor($average) }})</span>
-                                    </span>
+                            @endif
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-12 min-w-[620px] px-6 py-3 text-[10px] font-semibold text-slate-400 uppercase tracking-widest bg-[#E8EEF4] border-b border-[#C8D3E0]">
+                        <div class="col-span-3">{{ __('Student') }}</div>
+                        <div class="col-span-2">{{ __('Score') }}</div>
+                        <div class="col-span-2">{{ __('Breakdown') }}</div>
+                        <div class="col-span-4">{{ __('Feedback') }}</div>
+                        <div class="col-span-1"></div>
+                    </div>
+
+                    @foreach(\App\Support\GradeSort::students($course->students, $assignment, $gradeSort) as $student)
+                        @php $submission = $assignment->submissions->firstWhere('user_id', $student->id); @endphp
+
+                        <form method="POST"
+                              action="/lecturer/courses/{{ $course->id }}/assignments/{{ $assignment->id }}/grade/{{ $student->id }}"
+                              class="grid grid-cols-12 min-w-[620px] px-6 py-3 items-center text-sm border-b border-[#E8EEF4] last:border-0 gap-2 hover:bg-[#E8EEF4] transition-colors">
+                            @csrf
+
+                            <div class="col-span-3 min-w-0">
+                                <p class="font-medium text-slate-800 truncate">{{ $student->name }}</p>
+                                {{-- The work itself, where the mark for it is
+                                     entered. A marker should not have to leave
+                                     this row to read what they are marking. --}}
+                                @if($submission?->hasFiles())
+                                    @foreach($submission->files as $file)
+                                        <a href="{{ route('submissions.file', $file) }}"
+                                           class="text-xs font-medium text-[var(--brand)] hover:underline truncate block">
+                                            {{ $file->original_name }}
+                                        </a>
+                                    @endforeach
+                                @else
+                                    <span class="text-xs text-slate-400">{{ __('Nothing handed in') }}</span>
+                                @endif
+
+                                {{-- A marker scanning a cohort needs to spot the late
+                                     ones without comparing timestamps row by row. --}}
+                                @if($submission?->isLate($assignment))
+                                    <p class="text-xs font-medium text-rose-600">
+                                        {{ __('Late · :duration', ['duration' => $submission->lateness($assignment)]) }}
+                                    </p>
                                 @endif
                             </div>
-                        </div>
 
-                        <div class="grid grid-cols-12 min-w-[620px] px-6 py-3 text-[10px] font-semibold text-slate-400 uppercase tracking-widest bg-[#E8EEF4] border-b border-[#C8D3E0]">
-                            <div class="col-span-3">{{ __('Student') }}</div>
-                            <div class="col-span-2">{{ __('Score') }}</div>
-                            <div class="col-span-2">{{ __('Breakdown') }}</div>
-                            <div class="col-span-4">{{ __('Feedback') }}</div>
-                            <div class="col-span-1"></div>
-                        </div>
+                            {{-- Marks in, letter out — the letter is derived
+                                 server-side so it can never contradict the score. --}}
+                            <div class="col-span-2 flex items-center gap-1">
+                                <input type="number" name="score" step="0.5" min="0" max="{{ $maxMarks }}"
+                                       value="{{ $submission?->hasScore() ? rtrim(rtrim(number_format((float) $submission->score, 2, '.', ''), '0'), '.') : '' }}"
+                                       placeholder="—"
+                                       class="w-16 rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-2 py-1.5 text-xs text-slate-900
+                                              outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all">
+                                <span class="text-xs text-slate-400">/ {{ $maxMarks }}</span>
+                            </div>
 
-                        @foreach(\App\Support\GradeSort::students($course->students, $assignment, $gradeSort) as $student)
-                            @php $submission = $assignment->submissions->firstWhere('user_id', $student->id); @endphp
+                            <div class="col-span-2">
+                                @if($submission?->hasScore())
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="text-xs font-medium rounded-full px-2 py-0.5 {{ $submission->gradePillClasses() }}">
+                                            {{ $submission->letterGrade() }}
+                                        </span>
+                                        <span class="text-xs text-slate-500">{{ $submission->percentage() }}%</span>
+                                    </div>
+                                @elseif($submission?->grade)
+                                    {{-- Marked before scores existed: letter only, flagged as unverifiable. --}}
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="text-xs font-medium rounded-full px-2 py-0.5 {{ $submission->gradePillClasses() }}">
+                                            {{ $submission->grade }}
+                                        </span>
+                                        <span class="text-[10px] text-amber-700">{{ __('no score') }}</span>
+                                    </div>
+                                @else
+                                    <span class="text-xs text-slate-400">{{ __('Not graded') }}</span>
+                                @endif
+                            </div>
 
-                            <form method="POST"
-                                  action="/lecturer/courses/{{ $course->id }}/assignments/{{ $assignment->id }}/grade/{{ $student->id }}"
-                                  class="grid grid-cols-12 min-w-[620px] px-6 py-3 items-center text-sm border-b border-[#E8EEF4] last:border-0 gap-2 hover:bg-[#E8EEF4] transition-colors">
-                                @csrf
+                            <div class="col-span-4">
+                                <input type="text" name="feedback" value="{{ $submission->feedback ?? '' }}"
+                                       placeholder="{{ __('Add feedback') }}"
+                                       class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-2.5 py-1.5 text-xs text-slate-900
+                                              outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all">
+                            </div>
 
-                                <div class="col-span-3 min-w-0">
-                                    <p class="font-medium text-slate-800 truncate">{{ $student->name }}</p>
-                                    {{-- The work itself, where the mark for it is
-                                         entered. A marker should not have to leave
-                                         this row to read what they are marking. --}}
-                                    @if($submission?->hasFiles())
-                                        @foreach($submission->files as $file)
-                                            <a href="{{ route('submissions.file', $file) }}"
-                                               class="text-xs font-medium text-[var(--brand)] hover:underline truncate block">
-                                                {{ $file->original_name }}
-                                            </a>
-                                        @endforeach
-                                    @else
-                                        <span class="text-xs text-slate-400">{{ __('Nothing handed in') }}</span>
-                                    @endif
+                            <div class="col-span-1 text-right">
+                                <button type="submit"
+                                        class="text-xs font-medium text-white bg-[var(--brand)] rounded-lg px-2.5 py-1.5 hover:bg-[var(--brand-hover)] transition-colors">
+                                    {{ __('Save') }}
+                                </button>
+                            </div>
 
-                                    {{-- A marker scanning a cohort needs to spot the late
-                                         ones without comparing timestamps row by row. --}}
-                                    @if($submission?->isLate($assignment))
-                                        <p class="text-xs font-medium text-rose-600">
-                                            {{ __('Late · :duration', ['duration' => $submission->lateness($assignment)]) }}
-                                        </p>
-                                    @endif
-                                </div>
+                        </form>
+                    @endforeach
 
-                                {{-- Marks in, letter out — the letter is derived
-                                     server-side so it can never contradict the score. --}}
-                                <div class="col-span-2 flex items-center gap-1">
-                                    <input type="number" name="score" step="0.5" min="0" max="{{ $maxMarks }}"
-                                           value="{{ $submission?->hasScore() ? rtrim(rtrim(number_format((float) $submission->score, 2, '.', ''), '0'), '.') : '' }}"
-                                           placeholder="—"
-                                           class="w-16 rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-2 py-1.5 text-xs text-slate-900
-                                                  outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all">
-                                    <span class="text-xs text-slate-400">/ {{ $maxMarks }}</span>
-                                </div>
-
-                                <div class="col-span-2">
-                                    @if($submission?->hasScore())
-                                        <div class="flex items-center gap-1.5">
-                                            <span class="text-xs font-medium rounded-full px-2 py-0.5 {{ $submission->gradePillClasses() }}">
-                                                {{ $submission->letterGrade() }}
-                                            </span>
-                                            <span class="text-xs text-slate-500">{{ $submission->percentage() }}%</span>
-                                        </div>
-                                    @elseif($submission?->grade)
-                                        {{-- Marked before scores existed: letter only, flagged as unverifiable. --}}
-                                        <div class="flex items-center gap-1.5">
-                                            <span class="text-xs font-medium rounded-full px-2 py-0.5 {{ $submission->gradePillClasses() }}">
-                                                {{ $submission->grade }}
-                                            </span>
-                                            <span class="text-[10px] text-amber-700">{{ __('no score') }}</span>
-                                        </div>
-                                    @else
-                                        <span class="text-xs text-slate-400">{{ __('Not graded') }}</span>
-                                    @endif
-                                </div>
-
-                                <div class="col-span-4">
-                                    <input type="text" name="feedback" value="{{ $submission->feedback ?? '' }}"
-                                           placeholder="{{ __('Add feedback') }}"
-                                           class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-2.5 py-1.5 text-xs text-slate-900
-                                                  outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all">
-                                </div>
-
-                                <div class="col-span-1 text-right">
-                                    <button type="submit"
-                                            class="text-xs font-medium text-white bg-[var(--brand)] rounded-lg px-2.5 py-1.5 hover:bg-[var(--brand-hover)] transition-colors">
-                                        {{ __('Save') }}
-                                    </button>
-                                </div>
-
-                            </form>
-                        @endforeach
-
-                        <div class="px-6 py-2.5 bg-[#E8EEF4] border-t border-[#C8D3E0]">
-                            <p class="text-[10px] text-slate-500">{{ \App\Support\GradeScale::legend() }}</p>
-                        </div>
-
+                    <div class="px-6 py-2.5 bg-[#E8EEF4] border-t border-[#C8D3E0]">
+                        <p class="text-[10px] text-slate-500">{{ \App\Support\GradeScale::legend() }}</p>
                     </div>
 
-                @empty
-                    <div class="rounded-2xl bg-white border border-[#C8D3E0] px-6 py-10 text-sm text-slate-400 text-center">
-                        {{ __('No assignments to grade yet.') }}
-                    </div>
-                @endforelse
-            </div>
+                </div>
+
+                </div>
+
+            @endif
 
         {{-- PEOPLE --}}
         @elseif($section === 'people')

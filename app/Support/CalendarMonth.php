@@ -23,7 +23,11 @@ class CalendarMonth
     }
 
     /**
-     * Everything falling inside the filter's month.
+     * Everything falling inside the filter's month, for the grid.
+     *
+     * The grid and the agenda ask for different kinds when the user has
+     * chosen none, so each says which it wants rather than both reading one
+     * answer off the filter.
      *
      * @return Collection<int, CalendarEvent>
      */
@@ -31,9 +35,10 @@ class CalendarMonth
     {
         $start = $this->filter->month->copy()->startOfMonth();
         $end = $this->filter->month->copy()->endOfMonth();
+        $types = $this->filter->gridTypes();
 
-        return $this->assignmentsBetween($start, $end)
-            ->concat($this->classesBetween($start, $end))
+        return $this->assignmentsBetween($start, $end, $types)
+            ->concat($this->classesBetween($start, $end, $types))
             ->sortBy(fn (CalendarEvent $e) => $e->at->getTimestamp())
             ->values();
     }
@@ -55,12 +60,13 @@ class CalendarMonth
         // Far enough ahead to fill the panel with weekly classes, and bounded
         // so an empty calendar cannot loop forever.
         $to = $from->copy()->addDays(60);
+        $types = $this->filter->agendaTypes();
 
-        $deadlines = $this->assignmentsBetween($from, $to)
+        $deadlines = $this->assignmentsBetween($from, $to, $types)
             ->sortBy(fn (CalendarEvent $e) => $e->at->getTimestamp())
             ->take($limit);
 
-        $classes = $this->classesBetween($from, $to)
+        $classes = $this->classesBetween($from, $to, $types)
             ->sortBy(fn (CalendarEvent $e) => $e->at->getTimestamp())
             ->take(max(0, $limit - $deadlines->count()));
 
@@ -70,11 +76,12 @@ class CalendarMonth
     }
 
     /**
+     * @param  array<int, string>  $types  the kinds the calling view wants
      * @return Collection<int, CalendarEvent>
      */
-    private function assignmentsBetween(Carbon $start, Carbon $end): Collection
+    private function assignmentsBetween(Carbon $start, Carbon $end, array $types): Collection
     {
-        if (! $this->filter->hasType('assignment')) {
+        if (! in_array('assignment', $types, true)) {
             return collect();
         }
 
@@ -99,11 +106,12 @@ class CalendarMonth
      * months when the module was not running. Assignments need no equivalent:
      * a due date is a date somebody chose, not a rule.
      *
+     * @param  array<int, string>  $types  the kinds the calling view wants
      * @return Collection<int, CalendarEvent>
      */
-    private function classesBetween(Carbon $start, Carbon $end): Collection
+    private function classesBetween(Carbon $start, Carbon $end, array $types): Collection
     {
-        if (! $this->filter->hasType('class')) {
+        if (! in_array('class', $types, true)) {
             return collect();
         }
 

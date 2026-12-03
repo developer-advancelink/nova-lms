@@ -3,6 +3,7 @@
      Expects:
        $announcement
        $showAudience  optional, defaults true — the badge saying who it reached
+       $deleteAction  optional — a URL; given one, the row offers Delete
 
      This was a card: its own border, its own background, and for system-wide
      notices an amber fill with amber body text. One looked deliberate. Four
@@ -95,6 +96,18 @@
                         <span x-show="open" x-cloak>{{ __('Show less') }}</span>
                     </button>
                 @endif
+
+                {{-- Only where the caller passed an action, so the same row
+                     stays read-only everywhere a student meets it. --}}
+                @isset($deleteAction)
+                    <form method="POST" action="{{ $deleteAction }}" class="ml-auto">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="text-xs font-medium text-rose-600 hover:underline">
+                            {{ __('Delete') }}
+                        </button>
+                    </form>
+                @endisset
             </div>
 
         </div>

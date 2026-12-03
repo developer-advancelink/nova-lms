@@ -41,9 +41,8 @@
         return $palette[($i === false ? 0 : $i) % count($palette)];
     };
 
-    // Deadlines are solid, classes are outlined — the kind is readable in the
-    // grid without opening anything, and without spending a second colour axis
-    // on it when module already owns colour.
+    // The kind is carried by weight, and by the time a class is given — not by
+    // a second colour axis, because module already owns colour.
     $typeIcon = [
         'assignment' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />',
         'class'      => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />',
@@ -133,30 +132,32 @@
                 @endforelse
             </div>
 
+            {{-- One of three, not two checkboxes and a reset. The grid has a
+                 default now, and a row where nothing is ticked could not say
+                 which default was in force. --}}
             <div class="flex flex-wrap items-center gap-2">
                 <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-widest w-16 flex-shrink-0">{{ __('Type') }}</span>
 
-                <a href="{{ $filter->url(['types' => []]) }}"
-                   class="text-xs rounded-full border px-3 py-1 transition-colors
-                          {{ $filter->types === []
-                              ? 'bg-[var(--brand)] text-white border-[var(--brand)] font-medium'
-                              : 'bg-white text-slate-600 border-[#C8D3E0] hover:bg-[#E8EEF4]' }}">
-                    {{ __('Everything') }}
-                </a>
+                @php
+                    $typeChoices = [
+                        ['label' => __('Deadlines'), 'types' => [],                      'icon' => 'assignment', 'on' => $filter->isOnlyType('assignment')],
+                        ['label' => __('Classes'),   'types' => ['class'],               'icon' => 'class',      'on' => $filter->isOnlyType('class')],
+                        ['label' => __('Both'),      'types' => array_keys(CalendarFilter::TYPES), 'icon' => null, 'on' => $filter->showsEveryType()],
+                    ];
+                @endphp
 
-                @foreach(CalendarFilter::TYPES as $key => $label)
-                    <a href="{{ $filter->toggleTypeUrl($key) }}"
+                @foreach($typeChoices as $choice)
+                    <a href="{{ $filter->url(['types' => $choice['types']]) }}"
                        class="inline-flex items-center gap-1.5 text-xs rounded-full border px-3 py-1 transition-colors
-                              {{ $filter->isTypeSelected($key)
+                              {{ $choice['on']
                                   ? 'bg-[var(--brand)] text-white border-[var(--brand)] font-medium'
                                   : 'bg-white text-slate-600 border-[#C8D3E0] hover:bg-[#E8EEF4]' }}">
-                        <svg class="w-3 h-3 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            {!! $typeIcon[$key] !!}
-                        </svg>
-                        {{ $label }}
-                        @if($filter->isTypeSelected($key))
-                            <span class="leading-none opacity-70">&times;</span>
+                        @if($choice['icon'])
+                            <svg class="w-3 h-3 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                {!! $typeIcon[$choice['icon']] !!}
+                            </svg>
                         @endif
+                        {{ $choice['label'] }}
                     </a>
                 @endforeach
             </div>
@@ -215,18 +216,27 @@
             <div class="grid grid-cols-7 rounded-xl overflow-hidden border border-[#C8D3E0]">
 
                 @for($i = 0; $i < $startWeekday; $i++)
-                    <div class="h-20 sm:h-28 bg-[#E8EEF4] border-r border-b border-[#C8D3E0]"></div>
+                    <div class="min-h-[5rem] sm:min-h-[7rem] bg-[#E8EEF4] border-r border-b border-[#C8D3E0]"></div>
                 @endfor
 
                 @for($day = 1; $day <= $daysInMonth; $day++)
 
                     @php
                         $isToday = $today->isSameDay($month->copy()->day($day));
-                        $dayEvents = $eventsByDay->get($day, collect());
+
+                        // Deadlines first, each kind still in time order — the
+                        // month arrives sorted and PHP's sort is stable. The
+                        // three lines a cell has room for must never be spent
+                        // on classes while something due that day sits behind
+                        // a "+1 more".
+                        $dayEvents = $eventsByDay->get($day, collect())
+                            ->sortBy(fn (CalendarEvent $e) => $e->isAssignment() ? 0 : 1)
+                            ->values();
+
                         $isLastCol = (($startWeekday + $day - 1) % 7) === 6;
                     @endphp
 
-                    <div class="h-20 sm:h-28 p-1.5 sm:p-2 text-sm overflow-hidden border-b border-[#C8D3E0] transition-colors
+                    <div class="min-h-[5rem] sm:min-h-[7rem] p-1.5 sm:p-2 text-sm overflow-hidden border-b border-[#C8D3E0] transition-colors
                         {{ !$isLastCol ? 'border-r border-[#C8D3E0]' : '' }}
                         {{ $isToday ? 'bg-[#E8EEF4]' : 'bg-white hover:bg-[#F2F5F9]' }}">
 
@@ -240,22 +250,33 @@
                             @endif
                         </div>
 
-                        {{-- Module owns colour, so the kind is carried by the
-                             border instead: a deadline is solid, a class is
-                             dashed. Readable without opening anything. --}}
-                        @foreach($dayEvents->take(2) as $event)
+                        {{-- No pill. A tinted box, a border and a coloured dot
+                             were three drawings of one fact in a ten-pixel
+                             font, and between them they left about eleven
+                             characters for the title — which is why every
+                             chip used to read "Workshop ...". The dot carries
+                             the module, weight carries the kind, and a class
+                             takes a time, since two workshops in a week differ
+                             by nothing else. --}}
+                        @foreach($dayEvents->take(3) as $event)
                             @php $colour = $colourFor($event->courseId); @endphp
-                            <div class="mt-0.5 text-[10px] sm:text-xs font-medium rounded-md px-1 sm:px-1.5 py-0.5 truncate
-                                        {{ $event->isAssignment()
-                                            ? 'border '.$colour['chip']
-                                            : 'border border-dashed border-slate-300 bg-white text-slate-600' }}"
+                            <div class="mt-1 flex items-start gap-1 text-[10px] sm:text-xs leading-tight
+                                        {{ $event->isAssignment() ? 'font-medium text-slate-700' : 'text-slate-500' }}"
                                  title="{{ $event->typeLabel() }} · {{ $event->title }} — {{ $event->courseCode }} · {{ $event->at->format('D, d M, g:i A') }}">
-                                <span class="inline-block w-1.5 h-1.5 rounded-full align-middle mr-1 {{ $colour['dot'] }}"></span>{{ $event->title }}
+                                <span class="w-1.5 h-1.5 mt-1 rounded-full flex-shrink-0 {{ $colour['dot'] }}"></span>
+                                @unless($event->isAssignment())
+                                    <span class="tabular-nums text-slate-400 flex-shrink-0">{{ $event->at->format('H:i') }}</span>
+                                @endunless
+                                {{-- Two lines rather than one: a cell is about
+                                     fourteen characters wide, and "Timber
+                                     Selection Case Study" cut at that is the
+                                     same nothing the old pill gave. --}}
+                                <span class="min-w-0 line-clamp-2">{{ $event->title }}</span>
                             </div>
                         @endforeach
 
-                        @if($dayEvents->count() > 2)
-                            <div class="text-[10px] sm:text-xs text-slate-400 mt-0.5">+{{ $dayEvents->count() - 2 }} more</div>
+                        @if($dayEvents->count() > 3)
+                            <div class="text-[10px] sm:text-xs text-slate-400 mt-1">+{{ $dayEvents->count() - 3 }} more</div>
                         @endif
 
                     </div>

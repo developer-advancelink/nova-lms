@@ -160,7 +160,7 @@ class StudentHandInTest extends TestCase
         // Scanning a cohort, the marker should not have to compare
         // timestamps row by row to find the late ones.
         $this->actingAs($this->lecturer)
-            ->get("/lecturer/courses/{$this->course->id}?section=grades")
+            ->get("/lecturer/courses/{$this->course->id}?section=grades&assignment={$this->assignment->id}")
             ->assertOk()
             ->assertSee('Late · 3 days 4 hours');
     }
@@ -170,7 +170,7 @@ class StudentHandInTest extends TestCase
         $this->handIn(['report.pdf']);
 
         $this->actingAs($this->lecturer)
-            ->get("/lecturer/courses/{$this->course->id}?section=grades")
+            ->get("/lecturer/courses/{$this->course->id}?section=grades&assignment={$this->assignment->id}")
             ->assertOk()
             ->assertDontSee('Late ·');
     }
@@ -416,7 +416,7 @@ class StudentHandInTest extends TestCase
         $this->handIn(['report.pdf', 'appendix.pdf']);
 
         $this->actingAs($this->lecturer)
-            ->get("/lecturer/courses/{$this->course->id}?section=grades")
+            ->get("/lecturer/courses/{$this->course->id}?section=grades&assignment={$this->assignment->id}")
             ->assertOk()
             ->assertSee('report.pdf')
             ->assertSee('appendix.pdf');

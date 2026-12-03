@@ -33,16 +33,21 @@ $profiles = [
         'tagline' => 'A digital learning platform.',
 
         'support' => [
-            'email' => 'nova@mindef.gov.bn',
-            'admin_email' => 'admin@nova.mindef.gov.bn',
+            'email' => 'support@nova.edu',
+            'admin_email' => 'admin@nova.edu',
             'phone' => '+673 238 2323',
             'phone_href' => '+6732382323',
-            'office' => 'Ministry of Defence, Berakas, Brunei',
-            'office_short' => 'MINDEF, Bandar Seri Begawan',
+            // Empty, so no address is shown at all. The rows that would
+            // carry it drop out rather than standing there holding a gap,
+            // the same way an empty tagline does. This deployment would
+            // rather not put the Ministry's street address on a sign-in
+            // screen that anybody can reach.
+            'office' => '',
+            'office_short' => '',
         ],
 
         // Only ever a placeholder in the sign-in field.
-        'email_domain' => 'mindef.gov.bn',
+        'email_domain' => 'nova.edu',
 
         // The languages this institution offers, keyed by locale. One entry
         // means no switcher is drawn at all -- the control only earns its

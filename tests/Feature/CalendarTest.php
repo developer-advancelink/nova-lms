@@ -89,7 +89,7 @@ class CalendarTest extends TestCase
             'time' => '10:00:00',
         ]);
 
-        $classes = $this->calendarFor($this->student)->events();
+        $classes = $this->calendarFor($this->student, ['types' => ['class']])->events();
 
         // 1 Oct 2026 is a Thursday, so the month's Mondays are 5, 12, 19 and
         // 26 — nothing before the 5th.
@@ -107,7 +107,7 @@ class CalendarTest extends TestCase
             'time' => '09:00:00',
         ]);
 
-        $this->assertCount(4, $this->calendarFor($this->student)->events());
+        $this->assertCount(4, $this->calendarFor($this->student, ['types' => ['class']])->events());
     }
 
     public function test_a_class_does_not_repeat_outside_the_modules_run(): void
@@ -123,7 +123,7 @@ class CalendarTest extends TestCase
             'time' => '10:00:00',
         ]);
 
-        $days = $this->calendarFor($this->student)->events()->map(fn ($e) => $e->at->day)->all();
+        $days = $this->calendarFor($this->student, ['types' => ['class']])->events()->map(fn ($e) => $e->at->day)->all();
 
         // A schedule is a rule with no end of its own, so only the Mondays
         // inside 10–20 October count: the 5th and the 26th are outside it.
@@ -145,7 +145,7 @@ class CalendarTest extends TestCase
             'time' => '10:00:00',
         ]);
 
-        $events = $this->calendarFor($this->student)->events();
+        $events = $this->calendarFor($this->student, ['types' => ['assignment', 'class']])->events();
 
         // The Monday class on the 5th sorts before the deadline on the 6th.
         $this->assertSame('class', $events->first()->type);
@@ -182,7 +182,7 @@ class CalendarTest extends TestCase
         $this->assertTrue($onlyClasses->every(fn ($e) => $e->type === 'class'));
     }
 
-    public function test_no_type_selected_means_every_type(): void
+    public function test_the_grid_opens_on_deadlines_while_the_agenda_keeps_both(): void
     {
         Assignment::create([
             'course_id' => $this->cs101->id,
@@ -197,7 +197,34 @@ class CalendarTest extends TestCase
             'time' => '10:00:00',
         ]);
 
-        $this->assertCount(5, $this->calendarFor($this->student)->events());
+        $calendar = $this->calendarFor($this->student);
+
+        // One weekly class is four chips in this month against the deadline's
+        // one, which is how a grid ends up three quarters timetable.
+        $this->assertSame(['assignment'], $calendar->events()->map->type->unique()->values()->all());
+        $this->assertCount(1, $calendar->events());
+
+        // The panel has no such problem: a class appears there once, at its
+        // next occurrence, so it still carries both.
+        $this->assertTrue($calendar->agenda()->contains(fn ($e) => $e->type === 'class'));
+    }
+
+    public function test_asking_for_both_kinds_puts_the_classes_back(): void
+    {
+        Assignment::create([
+            'course_id' => $this->cs101->id,
+            'title' => 'Assignment 1',
+            'due_date' => '2026-10-06 23:59:00',
+        ]);
+
+        Schedule::create([
+            'course_id' => $this->cs101->id,
+            'title' => 'Class',
+            'day' => 'Monday',
+            'time' => '10:00:00',
+        ]);
+
+        $this->assertCount(5, $this->calendarFor($this->student, ['types' => ['assignment', 'class']])->events());
     }
 
     public function test_the_module_filter_applies_to_both_kinds(): void
@@ -222,7 +249,10 @@ class CalendarTest extends TestCase
             'time' => '10:00:00',
         ]);
 
-        $events = $this->calendarFor($this->student, ['courses' => [$this->cs101->id]])->events();
+        $events = $this->calendarFor($this->student, [
+            'courses' => [$this->cs101->id],
+            'types' => ['assignment', 'class'],
+        ])->events();
 
         $this->assertTrue($events->every(fn ($e) => $e->courseCode === 'CS101'));
     }
@@ -249,7 +279,10 @@ class CalendarTest extends TestCase
             'time' => '10:00:00',
         ]);
 
-        $events = $this->calendarFor($this->student, ['q' => 'database'])->events();
+        $events = $this->calendarFor($this->student, [
+            'q' => 'database',
+            'types' => ['assignment', 'class'],
+        ])->events();
 
         $this->assertTrue($events->every(fn ($e) => str_contains(strtolower($e->title), 'database')));
         $this->assertSame(['assignment', 'class', 'class', 'class', 'class'], $events->map->type->sort()->values()->all());
@@ -303,7 +336,10 @@ class CalendarTest extends TestCase
         ]);
 
         // Hand-edited ?courses[]= pointing at another department's module.
-        $events = $this->calendarFor($this->student, ['courses' => [$pe101->id]])->events();
+        $events = $this->calendarFor($this->student, [
+            'courses' => [$pe101->id],
+            'types' => ['assignment', 'class'],
+        ])->events();
 
         $this->assertTrue($events->every(fn ($e) => $e->courseCode !== 'PE101'));
     }
@@ -378,14 +414,60 @@ class CalendarTest extends TestCase
             'time' => '10:00:00',
         ]);
 
-        $this->actingAs($this->student)->get('/calendar')
+        $query = '?'.http_build_query(['types' => ['class']]);
+
+        $this->actingAs($this->student)->get('/calendar'.$query)
             ->assertOk()
             ->assertSee('Web Development Class')
             ->assertSee('Classes');
 
-        $this->actingAs($this->lecturer)->get('/lecturer/calendar')
+        $this->actingAs($this->lecturer)->get('/lecturer/calendar'.$query)
             ->assertOk()
             ->assertSee('Web Development Class');
+    }
+
+    public function test_a_deadline_is_never_pushed_out_of_a_cell_by_that_days_classes(): void
+    {
+        // Monday the 5th: three classes and something due at the end of it.
+        // The cell has room for three lines, and sorting by time alone would
+        // spend all three on the classes and leave the deadline behind a
+        // "+1 more" — on the one day it could still be done something about.
+        foreach ([['Morning class', '09:00:00'], ['Midday class', '11:00:00'], ['Afternoon class', '15:00:00']] as [$title, $time]) {
+            Schedule::create([
+                'course_id' => $this->cs101->id,
+                'title' => $title,
+                'day' => 'Monday',
+                'time' => $time,
+            ]);
+        }
+
+        Assignment::create([
+            'course_id' => $this->cs101->id,
+            'title' => 'Due that night',
+            'due_date' => '2026-10-05 23:59:00',
+        ]);
+
+        $query = '?'.http_build_query(['month' => '2026-10', 'types' => ['assignment', 'class']]);
+
+        $html = $this->actingAs($this->student)->get('/calendar'.$query)
+            ->assertOk()
+            ->getContent();
+
+        $deadlineAt = strpos($html, 'Due that night');
+        $classAt = strpos($html, 'Morning class');
+
+        $this->assertNotFalse($deadlineAt, 'The deadline never reached the page.');
+        $this->assertNotFalse($classAt, 'The morning class never reached the page.');
+
+        // Position rather than presence: both titles are on the page either
+        // way, because the agenda panel further down lists the deadline
+        // whatever the grid did with it. The deadline arriving before that
+        // morning's class is what says the cell itself drew it.
+        $this->assertLessThan(
+            $classAt,
+            $deadlineAt,
+            'The deadline was pushed out of its cell by the classes that day.'
+        );
     }
 
     public function test_a_malformed_month_falls_back_to_this_month(): void

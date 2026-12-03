@@ -13,6 +13,9 @@
       $navGroups         optional; ['Group label' => [ item, ... ]] where an item is
                             ['label' => 'Dashboard', 'icon' => 'dashboard', 'href' => '/x', 'active' => bool]
                             or ['label' => 'Courses', 'icon' => 'modules', 'drawer' => 'openCourses', 'active' => bool]
+                         A link item may also carry 'badge' => int; anything
+                         above zero draws a count on the right of the row.
+      $unreadChats       supplied by a view composer, not by the caller
                          Defaults below reproduce the original student/lecturer nav exactly.
                          'icon' names a glyph in partials/icon.blade.php; an item
                          without one still renders, just without a glyph.
@@ -43,7 +46,9 @@
             ['label' => 'Dashboard', 'icon' => 'dashboard', 'href' => "{$basePath}/dashboard", 'active' => $isActive('dashboard')],
             ['label' => 'Courses',   'icon' => 'modules',   'drawer' => 'openCourses',         'active' => $isSection('courses')],
             ['label' => 'Calendar',  'icon' => 'calendar',  'href' => "{$basePath}/calendar",  'active' => $isActive('calendar')],
-            ['label' => 'Chats',     'icon' => 'chats',     'href' => "{$basePath}/inbox",     'active' => $isActive('inbox')],
+            // The count comes from a composer on this partial, so every
+            // screen carries it and no controller has to know about it.
+            ['label' => 'Chats',     'icon' => 'chats',     'href' => "{$basePath}/inbox",     'active' => $isActive('inbox'), 'badge' => $unreadChats ?? 0],
         ],
         'System' => [
             // Links straight to the profile page, which now carries the
@@ -134,6 +139,20 @@
                                     </span>
                                 @endisset
                                 <span>{{ __($item['label']) }}</span>
+
+                                {{-- Unread, in the accent this theme already
+                                     uses for the row you are on — so it reads
+                                     as something waiting rather than as one
+                                     more piece of decoration on the rail. It
+                                     is rendered with the page, so it is right
+                                     as of the last load rather than live. --}}
+                                @if(($item['badge'] ?? 0) > 0)
+                                    <span class="ml-auto flex-shrink-0 rounded-full bg-[var(--accent)] text-[var(--ink)]
+                                                 text-[11px] font-semibold leading-none min-w-[1.25rem] text-center px-1.5 py-1"
+                                          aria-label="{{ trans_choice(':count unread message|:count unread messages', $item['badge'], ['count' => $item['badge']]) }}">
+                                        {{ $item['badge'] > 99 ? '99+' : $item['badge'] }}
+                                    </span>
+                                @endif
                             </a>
                         @endif
                     @endforeach

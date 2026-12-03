@@ -52,7 +52,10 @@ class ProfilePortraitTest extends TestCase
         $this->actingAs($user)
             ->get('/account')
             ->assertOk()
-            ->assertSee('Placeholder portrait for '.$user->name, false)
+            // Escaped, unlike the file paths either side of it: the name
+            // is a person's and Faker hands out apostrophes, which reach the
+            // page as &#039; and used to fail this at random.
+            ->assertSee('Placeholder portrait for '.$user->name)
             ->assertDontSee('avatar-female.png', false)
             ->assertDontSee('avatar-male.png', false);
     }
@@ -64,7 +67,7 @@ class ProfilePortraitTest extends TestCase
         $this->actingAs($admin)
             ->post(route('admin.users.store'), [
                 'name' => 'Portrait Example',
-                'email' => 'portrait.example@university.edu',
+                'email' => 'portrait.example@nova.edu',
                 'role' => 'student',
                 'department' => 'SPT',
                 'gender' => 'female',
@@ -73,7 +76,7 @@ class ProfilePortraitTest extends TestCase
             ])
             ->assertRedirect();
 
-        $this->assertSame('female', User::where('email', 'portrait.example@university.edu')->first()?->gender);
+        $this->assertSame('female', User::where('email', 'portrait.example@nova.edu')->first()?->gender);
     }
 
     public function test_an_admin_can_change_it_later(): void
@@ -103,7 +106,7 @@ class ProfilePortraitTest extends TestCase
         $this->actingAs($admin)
             ->post(route('admin.users.store'), [
                 'name' => 'No Portrait',
-                'email' => 'no.portrait@university.edu',
+                'email' => 'no.portrait@nova.edu',
                 'role' => 'student',
                 'department' => 'SPT',
                 'gender' => '',
@@ -112,7 +115,7 @@ class ProfilePortraitTest extends TestCase
             ])
             ->assertRedirect();
 
-        $this->assertNull(User::where('email', 'no.portrait@university.edu')->first()?->gender);
+        $this->assertNull(User::where('email', 'no.portrait@nova.edu')->first()?->gender);
     }
 
     public function test_a_value_that_is_not_one_of_the_two_is_refused(): void
@@ -122,7 +125,7 @@ class ProfilePortraitTest extends TestCase
         $this->actingAs($admin)
             ->post(route('admin.users.store'), [
                 'name' => 'Bad Portrait',
-                'email' => 'bad.portrait@university.edu',
+                'email' => 'bad.portrait@nova.edu',
                 'role' => 'student',
                 'department' => 'SPT',
                 'gender' => 'wizard',
@@ -131,26 +134,26 @@ class ProfilePortraitTest extends TestCase
             ])
             ->assertSessionHasErrors('gender');
 
-        $this->assertDatabaseMissing('users', ['email' => 'bad.portrait@university.edu']);
+        $this->assertDatabaseMissing('users', ['email' => 'bad.portrait@nova.edu']);
     }
 
     public function test_the_list_fills_blanks_but_never_overwrites_a_correction(): void
     {
         // The list says female for this address.
         $blank = User::factory()->student('SPT')->create([
-            'email' => 'siti@university.edu',
+            'email' => 'siti@nova.edu',
             'gender' => null,
         ]);
 
         // And male for this one — but somebody has already said otherwise
         // through the admin screen, which has to win.
         $corrected = User::factory()->student('SPT')->create([
-            'email' => 'rashid@university.edu',
+            'email' => 'rashid@nova.edu',
             'gender' => 'female',
         ]);
 
         $stranger = User::factory()->student('SPT')->create([
-            'email' => 'not.on.the.list@university.edu',
+            'email' => 'not.on.the.list@nova.edu',
             'gender' => null,
         ]);
 

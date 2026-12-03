@@ -20,8 +20,9 @@ use Illuminate\Support\Str;
  * That leaves two departments of two modules apiece, which is too thin to
  * judge a listing, a filter, a roster or a gradebook by.
  *
- * This tops both departments up to five modules and ten students. It counts
- * what is already there rather than assuming, and it only ever adds, so:
+ * This tops each department up to the size it should run at — three modules
+ * for SPT, five for PE — and ten students apiece. It counts what is already
+ * there rather than assuming, and it only ever adds, so:
  *
  *   - running it twice does nothing the second time;
  *   - accounts renamed or added by hand keep their names and their rosters;
@@ -36,7 +37,22 @@ use Illuminate\Support\Str;
  */
 class DemoCohortSeeder extends Seeder
 {
-    private const MODULES_PER_DEPARTMENT = 5;
+    /**
+     * How many modules a department is filled out to.
+     *
+     * Per department rather than one number for all: SPT runs three trades
+     * and PE five, and a single constant quietly invented modules for
+     * whichever department was smaller.
+     *
+     * @var array<string, int>
+     */
+    private const MODULES_PER_DEPARTMENT = [
+        'SPT' => 3,
+        'PE' => 5,
+    ];
+
+    /** For a department this seeder has no size on record for. */
+    private const MODULES_PER_DEPARTMENT_DEFAULT = 5;
 
     private const STUDENTS_PER_DEPARTMENT = 10;
 
@@ -55,7 +71,7 @@ class DemoCohortSeeder extends Seeder
      * @var array<int, string>
      */
     private const UNENROLLED_ON_PURPOSE = [
-        'amin@university.edu',
+        'amin@nova.edu',
     ];
 
     private const TERM_START = '2026-05-20';
@@ -70,11 +86,9 @@ class DemoCohortSeeder extends Seeder
      */
     private const MODULES = [
         'SPT' => [
-            ['WSH101', 'Workshop Safety & Practice', 'Safe working, tool control and workshop discipline.'],
-            ['WLD101', 'Welding & Fabrication', 'Arc, MIG and TIG practice to military workshop standards.'],
-            ['ELE101', 'Electrical Systems', 'Wiring, fault-finding and safe isolation on installed equipment.'],
-            ['MEC101', 'Vehicle Maintenance', 'Servicing and diagnostics for light and heavy vehicles.'],
-            ['TDR101', 'Technical Drawing', 'Reading and producing engineering drawings to specification.'],
+            ['AGR101', 'Padi Cultivation', 'Nursery, transplanting, water control and harvest of wet padi.'],
+            ['WWK101', 'Woodwork Workshop', 'Hand and machine work in timber, from stock preparation to joints.'],
+            ['MWK101', 'Metalwork Workshop', 'Marking out, cutting, forming and welding to workshop standards.'],
         ],
         'PE' => [
             ['PE103', 'Operational Planning', 'The planning cycle from mission analysis through to orders.'],
@@ -132,7 +146,9 @@ class DemoCohortSeeder extends Seeder
      */
     private function topUpModules(string $department): Collection
     {
-        $short = self::MODULES_PER_DEPARTMENT - Course::where('department', $department)->count();
+        $target = self::MODULES_PER_DEPARTMENT[$department] ?? self::MODULES_PER_DEPARTMENT_DEFAULT;
+
+        $short = $target - Course::where('department', $department)->count();
 
         if ($short > 0) {
             $lecturer = $this->lecturerFor($department);
@@ -156,7 +172,7 @@ class DemoCohortSeeder extends Seeder
             if ($candidates->count() < $short) {
                 $this->command?->warn(
                     "{$department}: ran out of candidate modules, ".
-                    ($short - $candidates->count()).' short of '.self::MODULES_PER_DEPARTMENT.'.'
+                    ($short - $candidates->count()).' short of '.$target.'.'
                 );
             }
         }
@@ -257,7 +273,7 @@ class DemoCohortSeeder extends Seeder
             ->first();
 
         return $existing ?? User::firstOrCreate(
-            ['email' => 'lecturer.'.Str::lower($department).'@university.edu'],
+            ['email' => 'lecturer.'.Str::lower($department).'@nova.edu'],
             [
                 'name' => $department.' Lecturer',
                 'password' => Hash::make('password'),
@@ -267,9 +283,9 @@ class DemoCohortSeeder extends Seeder
         );
     }
 
-    /** "Hakim Danial" becomes hakim.danial@university.edu. */
+    /** "Hakim Danial" becomes hakim.danial@nova.edu. */
     private function emailFor(string $name): string
     {
-        return Str::slug($name, '.').'@university.edu';
+        return Str::slug($name, '.').'@nova.edu';
     }
 }

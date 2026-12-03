@@ -178,7 +178,7 @@ class GradeSortTest extends TestCase
     public function test_the_lecturer_gradebook_reorders_from_the_url(): void
     {
         $response = $this->actingAs($this->lecturer)
-            ->get("/lecturer/courses/{$this->course->id}?section=grades&sort=ungraded")
+            ->get("/lecturer/courses/{$this->course->id}?section=grades&assignment={$this->assignment->id}&sort=ungraded")
             ->assertOk();
 
         $html = $response->getContent();

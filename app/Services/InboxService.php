@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Conversation;
 use App\Models\Message;
 use App\Models\User;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -89,26 +90,52 @@ class InboxService
             return [];
         }
 
+        return $this->unreadMessages($user)
+            ->whereIn('messages.conversation_id', $ids)
+            ->groupBy('messages.conversation_id')
+            ->selectRaw('messages.conversation_id as conversation_id, count(*) as total')
+            ->pluck('total', 'conversation_id')
+            ->all();
+    }
+
+    /**
+     * Everything unread, across every chat this person is in.
+     *
+     * What the sidebar's Chats badge counts, on every screen rather than only
+     * on the inbox. Archived chats are in it: archiving tidies the list, it
+     * does not mark anything read, and a badge that skipped them would be
+     * pointing at a screen the person has already decided to put away.
+     */
+    public function unreadTotal(User $user): int
+    {
+        return $this->unreadMessages($user)->count();
+    }
+
+    /**
+     * Every message this person has not read, left as a query to count or
+     * group as the caller needs.
+     *
+     * Shared on purpose. The badge in the rail and the badges on the rows are
+     * the same claim at two scales, so they are the same rules in one place:
+     * your own messages are never unread, and messages you cleared away are
+     * gone rather than waiting.
+     */
+    private function unreadMessages(User $user): QueryBuilder
+    {
         return DB::table('messages')
             ->join('conversation_user', function ($join) use ($user) {
                 $join->on('conversation_user.conversation_id', '=', 'messages.conversation_id')
                     ->where('conversation_user.user_id', '=', $user->id);
             })
-            ->whereIn('messages.conversation_id', $ids)
             ->where('messages.sender_id', '!=', $user->id)
             ->where(function ($q) {
                 $q->whereNull('conversation_user.last_read_at')
                     ->orWhereColumn('messages.created_at', '>', 'conversation_user.last_read_at');
             })
-            // Messages cleared away are not unread, they are gone.
             ->where(function ($q) {
                 $q->whereNull('conversation_user.cleared_before_id')
                     ->orWhereColumn('messages.id', '>', 'conversation_user.cleared_before_id');
-            })
-            ->groupBy('messages.conversation_id')
-            ->selectRaw('messages.conversation_id as conversation_id, count(*) as total')
-            ->pluck('total', 'conversation_id')
-            ->all();
+            });
     }
 
     /**

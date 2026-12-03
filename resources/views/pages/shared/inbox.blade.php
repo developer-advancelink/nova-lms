@@ -642,7 +642,7 @@
                     <div x-show="newType === 'group'" x-cloak style="display:none">
                         <label class="block text-xs font-semibold text-slate-500 uppercase tracking-widest mb-1.5">{{ __('Group name') }}</label>
                         <input type="text" name="name" x-model="newName" maxlength="80"
-                               placeholder="{{ __('e.g. CS101 Study Group') }}"
+                               placeholder="{{ __('e.g. AGR101 Study Group') }}"
                                class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2 text-sm text-slate-900
                                       placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all">
                     </div>

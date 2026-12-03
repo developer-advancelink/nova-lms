@@ -13,6 +13,7 @@ use App\Models\Schedule;
 use App\Models\Submission;
 use App\Models\SubmissionFile;
 use App\Models\User;
+use App\Support\GradeScale;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -41,7 +42,23 @@ class ShowcaseSeeder extends Seeder
     /** Everyone's password, including the admins. */
     private const PASSWORD = 'password';
 
-    private const DOMAIN = 'mindef.gov.bn';
+    private const DOMAIN = 'nova.edu';
+
+    /**
+     * Where this deployment's accounts used to live.
+     *
+     * An account is matched on its local part across these as well as the
+     * current domain, so moving the institution to a new one carries the
+     * people already there across instead of creating a second Dr. Rashid
+     * beside the first. Costs one query and saves a demo.
+     *
+     * @var list<string>
+     */
+    private const LEGACY_DOMAINS = [
+        'university.edu',
+        'mindef.gov.bn',
+        'nova.mindef.gov.bn',
+    ];
 
     /** @var array<string, User> keyed by email local part */
     private array $people = [];
@@ -105,9 +122,9 @@ class ShowcaseSeeder extends Seeder
     | People
     |--------------------------------------------------------------------------
     | Matched on the email local part, so running this twice does not create
-    | a second Dr. Rashid. Everyone is moved onto the institution's own
-    | domain: the sign-in screen says you@mindef.gov.bn, and accounts reading
-    | @university.edu made the whole thing look like a template.
+    | a second Dr. Rashid. Everyone sits on the institution's own domain, the
+    | one the sign-in screen offers: accounts reading @university.edu made the
+    | whole thing look like a template.
     */
     private function people(): void
     {
@@ -149,15 +166,17 @@ class ShowcaseSeeder extends Seeder
         ];
 
         foreach ($roster as [$handle, $name, $role, $department, $gender, $scope]) {
-            // Admins keep the nova. subdomain they already had; everyone else
-            // sits on the plain institutional domain.
-            $email = $role === 'admin'
-                ? $handle.'@nova.'.self::DOMAIN
-                : $handle.'@'.self::DOMAIN;
+            // One domain for everybody. Admins used to sit on a nova.
+            // subdomain of it, which only ever told a room that the product
+            // and the institution were two different things.
+            $email = $handle.'@'.self::DOMAIN;
 
             $existing = User::where('email', $email)
-                ->orWhere('email', $handle.'@university.edu')
-                ->orWhere('email', $handle.'@nova.'.self::DOMAIN)
+                ->orWhere(function ($query) use ($handle) {
+                    foreach (self::LEGACY_DOMAINS as $domain) {
+                        $query->orWhere('email', $handle.'@'.$domain);
+                    }
+                })
                 ->first();
 
             $attributes = [
@@ -189,17 +208,18 @@ class ShowcaseSeeder extends Seeder
     |--------------------------------------------------------------------------
     | Modules
     |--------------------------------------------------------------------------
-    | Spread across six lecturers rather than two. One person teaching every
-    | module in a department is the first thing an audience notices.
+    | SPT's three are all Dr. Rashid's, so the lecturer half of the
+    | walkthrough can be done from one login: three modules, three rosters and
+    | three gradebooks, without signing out between them. PE is spread across
+    | its three lecturers, which is what keeps the admin screens looking like
+    | an institution rather than a department of one.
     */
     private function modules(): void
     {
         $catalogue = [
-            ['CS101',   'Information Systems Support',  'SPT', 'rashid'],
-            ['MGMT101', 'Management for Logistics',     'SPT', 'rashid'],
-            ['WLD101',  'Welding & Fabrication',        'SPT', 'mohd.sufian'],
-            ['WSH101',  'Workshop Safety & Practice',   'SPT', 'mohd.sufian'],
-            ['ELE101',  'Electrical Systems',           'SPT', 'noorain.abdullah'],
+            ['AGR101',  'Padi Cultivation',             'SPT', 'rashid'],
+            ['WWK101',  'Woodwork Workshop',            'SPT', 'rashid'],
+            ['MWK101',  'Metalwork Workshop',           'SPT', 'rashid'],
             ['PE101',   'Doctrine & Evolution Studies', 'PE',  'hanafi'],
             ['PE102',   'Strategic Assessment',         'PE',  'hanafi'],
             ['PE103',   'Operational Planning',         'PE',  'shahrin.latif'],
@@ -230,7 +250,7 @@ class ShowcaseSeeder extends Seeder
         Enrollment::query()->delete();
 
         $byDepartment = [
-            'SPT' => ['CS101', 'MGMT101', 'WLD101', 'WSH101', 'ELE101'],
+            'SPT' => ['AGR101', 'WWK101', 'MWK101'],
             'PE' => ['PE101', 'PE102', 'PE103', 'PE104', 'PE105'],
         ];
 
@@ -259,7 +279,7 @@ class ShowcaseSeeder extends Seeder
         // The account most likely to be demonstrated, with a tidy set.
         $amin = $this->people['amin'];
         Enrollment::where('user_id', $amin->id)->delete();
-        foreach (['CS101' => true, 'WLD101' => true, 'MGMT101' => false, 'ELE101' => false] as $code => $starred) {
+        foreach (['AGR101' => true, 'MWK101' => true, 'WWK101' => false] as $code => $starred) {
             Enrollment::create([
                 'user_id' => $amin->id,
                 'course_id' => $this->modules[$code]->id,
@@ -274,11 +294,9 @@ class ShowcaseSeeder extends Seeder
     private function timetable(): void
     {
         $pattern = [
-            'CS101' => [['Monday', '09:00', 'Lecture — Block C'], ['Thursday', '14:00', 'Lab — IT Suite']],
-            'MGMT101' => [['Tuesday', '11:00', 'Lecture — Block A']],
-            'WLD101' => [['Monday', '13:00', 'Workshop — Bay 2'], ['Friday', '08:30', 'Workshop — Bay 2']],
-            'WSH101' => [['Wednesday', '08:30', 'Safety Briefing — Bay 1']],
-            'ELE101' => [['Tuesday', '14:00', 'Lab — Electrical Shop'], ['Thursday', '09:00', 'Lecture — Block C']],
+            'AGR101' => [['Monday', '09:00', 'Lecture — Block C'], ['Thursday', '14:00', 'Field Practical — Plot A']],
+            'WWK101' => [['Tuesday', '11:00', 'Workshop — Bay 1'], ['Friday', '08:30', 'Workshop — Bay 1']],
+            'MWK101' => [['Monday', '13:00', 'Workshop — Bay 2'], ['Wednesday', '08:30', 'Workshop — Bay 2']],
             'PE101' => [['Monday', '10:00', 'Seminar — Hall 1']],
             'PE102' => [['Wednesday', '10:00', 'Seminar — Hall 2']],
             'PE103' => [['Tuesday', '09:00', 'Planning Exercise — Map Room']],
@@ -308,34 +326,26 @@ class ShowcaseSeeder extends Seeder
     private function materials(): void
     {
         $plan = [
-            'CS101' => [
+            'AGR101' => [
                 ['Week 1', 'Course Handbook', 'notes'],
-                ['Week 1', 'Introduction to Support Systems', 'slides'],
-                ['Week 2', 'Hardware Fault Finding', 'slides'],
+                ['Week 1', 'Introduction to Padi Cultivation', 'slides'],
+                ['Week 2', 'Soil Preparation and Land Levelling', 'slides'],
                 ['Week 2', 'Tutorial Sheet 1', 'tutorial'],
-                ['Week 3', 'Network Basics', 'slides'],
-                ['Week 3', 'Field Repair Log — Worked Example', 'case study'],
+                ['Week 3', 'Irrigation and Water Control', 'slides'],
+                ['Week 3', 'Field Record — Worked Example', 'case study'],
                 ['Week 4', 'Tutorial Sheet 2', 'tutorial'],
             ],
-            'MGMT101' => [
-                ['Week 1', 'Supply Chain Fundamentals', 'slides'],
-                ['Week 2', 'Stock Control Exercise', 'tutorial'],
-                ['Week 3', 'Depot Study — Tutong', 'case study'],
+            'WWK101' => [
+                ['Week 1', 'Workshop Rules and Tool Control', 'notes'],
+                ['Week 1', 'Hand Tools and Sharpening', 'slides'],
+                ['Week 2', 'Timber Selection and Seasoning', 'notes'],
+                ['Week 3', 'Joint Making Practice', 'workshop brief'],
             ],
-            'WLD101' => [
+            'MWK101' => [
                 ['Week 1', 'Arc Welding Safety', 'slides'],
                 ['Week 1', 'PPE Checklist', 'workshop brief'],
-                ['Week 2', 'Joint Preparation', 'notes'],
+                ['Week 2', 'Marking Out and Joint Preparation', 'notes'],
                 ['Week 3', 'Fillet Weld Practice', 'workshop brief'],
-            ],
-            'WSH101' => [
-                ['Week 1', 'Workshop Rules', 'notes'],
-                ['Week 2', 'Machine Guarding', 'slides'],
-            ],
-            'ELE101' => [
-                ['Week 1', 'Circuit Theory Refresher', 'slides'],
-                ['Week 2', 'Tutorial — Ohm\'s Law', 'tutorial'],
-                ['Week 3', 'Generator Maintenance', 'notes'],
             ],
             'PE101' => [
                 ['Week 1', 'Doctrine: An Introduction', 'slides'],
@@ -392,22 +402,30 @@ class ShowcaseSeeder extends Seeder
     | Between them these cover every state the app can draw: still open, due
     | today, closed with nothing handed in, handed in and waiting, marked
     | with feedback, handed in late, and a submission of more than one file.
+    |
+    | Every state once, and once is enough. A second module repeating a state
+    | the walkthrough has already shown adds a row to the student's calendar
+    | and their to-do queue without adding anything to say about the product,
+    | and a demonstration is judged on what it makes clear, not on how full it
+    | looks. So the module the walkthrough opens carries the four states it
+    | walks through, and the other two carry one apiece.
     */
     private function coursework(): void
     {
         $plan = [
             // code, title, week, marks, due (days from today), pattern
-            ['CS101', 'Portfolio Review', 'Week 1', 50, +6, 'open'],
-            ['CS101', 'Responsive Layout Exercise', 'Week 2', 30, 0, 'due-today'],
-            ['CS101', 'Database Design Report', 'Week 3', 40, -3, 'awaiting-marks'],
-            ['CS101', 'Problem Set 2', 'Week 4', 100, -12, 'marked'],
-            ['MGMT101', 'Stock Control Case Study', 'Week 2', 60, -8, 'marked'],
-            ['MGMT101', 'Depot Visit Report', 'Week 4', 40, +10, 'open'],
-            ['WLD101', 'Fillet Weld Assessment', 'Week 3', 100, -5, 'mixed'],
-            ['WLD101', 'Workshop Logbook', 'Week 4', 20, +3, 'open'],
-            ['WSH101', 'Risk Assessment Exercise', 'Week 2', 40, -6, 'marked'],
-            ['ELE101', 'Circuit Build Practical', 'Week 3', 80, -4, 'mixed'],
-            ['ELE101', 'Generator Fault Report', 'Week 5', 50, +8, 'open'],
+            // The module the walkthrough opens, and the only one that needs
+            // more than one: these four are the four states, side by side on
+            // one Assignments tab.
+            ['AGR101', 'Portfolio Review', 'Week 1', 50, +6, 'open'],
+            ['AGR101', 'Field Plot Measurement Exercise', 'Week 2', 30, 0, 'due-today'],
+            ['AGR101', 'Irrigation Schedule Report', 'Week 3', 40, -3, 'awaiting-marks'],
+            ['AGR101', 'Problem Set 2 — Pests and Disease', 'Week 4', 100, -12, 'marked'],
+
+            // One each. The practical is the 'mixed' one, so a gradebook with
+            // students who handed in nothing still has somewhere to be shown.
+            ['WWK101', 'Joint Making Practical', 'Week 3', 80, -4, 'mixed'],
+            ['MWK101', 'Workshop Logbook', 'Week 4', 20, +3, 'open'],
             ['PE101', 'Doctrine Essay', 'Week 3', 100, -9, 'marked'],
             ['PE102', 'Regional Assessment Brief', 'Week 2', 60, -2, 'awaiting-marks'],
             ['PE103', 'Planning Exercise Submission', 'Week 3', 80, +5, 'open'],
@@ -415,7 +433,7 @@ class ShowcaseSeeder extends Seeder
             ['PE105', 'Policy Critique', 'Week 3', 100, +12, 'open'],
         ];
 
-        foreach ($plan as [$code, $title, $week, $marks, $dueOffset, $pattern]) {
+        foreach ($plan as $position => [$code, $title, $week, $marks, $dueOffset, $pattern]) {
             $module = $this->modules[$code];
 
             $due = $dueOffset === 0
@@ -435,7 +453,7 @@ class ShowcaseSeeder extends Seeder
                 continue;
             }
 
-            $this->handIn($assignment, $module, $pattern);
+            $this->handIn($assignment, $module, $pattern, $position);
         }
     }
 
@@ -443,7 +461,7 @@ class ShowcaseSeeder extends Seeder
      * Work against one assignment, following a fixed pattern so the same
      * students are ahead and behind every time this runs.
      */
-    private function handIn(Assignment $assignment, Course $module, string $pattern): void
+    private function handIn(Assignment $assignment, Course $module, string $pattern, int $position = 0): void
     {
         $students = $module->students()->orderBy('users.id')->get();
 
@@ -509,7 +527,16 @@ class ShowcaseSeeder extends Seeder
             $submission->update([
                 'score' => $score,
                 'max_score' => $assignment->total_marks,
-                'feedback' => $this->feedback($share, $late),
+                // The letter as well as the number, which is what
+                // GradeController writes when a lecturer marks for real. The
+                // lecturer dashboard asks for work still to grade with
+                // whereNull('grade'), so a seeded submission carrying a score
+                // and no letter is finished work that keeps presenting itself
+                // as a job to do.
+                'grade' => GradeScale::letterFor(
+                    round(($score / max(1, (int) $assignment->total_marks)) * 100, 1)
+                ),
+                'feedback' => $this->feedback($share, $late, $position + $index),
             ]);
         }
     }
@@ -526,14 +553,35 @@ class ShowcaseSeeder extends Seeder
         ]);
     }
 
-    private function feedback(float $share, bool $late): string
+    /**
+     * Two ways of saying each thing, picked by where the submission sits.
+     *
+     * One sentence per band meant a student with two marked pieces read the
+     * same paragraph twice, side by side, in the panel on their dashboard —
+     * which is how a demonstration tells a room that nobody wrote any of it.
+     */
+    private function feedback(float $share, bool $late, int $variant = 0): string
     {
-        $body = match (true) {
-            $share >= 0.85 => 'Thorough and well presented. Your reasoning is easy to follow and the evidence supports it.',
-            $share >= 0.70 => 'Solid work. Watch the structure of your argument in the middle section, and label your diagrams.',
-            $share >= 0.55 => 'Passable, but thin in places. Go back over the week 2 material and resubmit the calculations if you want them reviewed.',
-            default => 'This falls short of the standard. Come and see me — I would rather work through it with you than mark it again as it is.',
+        $band = match (true) {
+            $share >= 0.85 => [
+                'Thorough and well presented. Your reasoning is easy to follow and the evidence supports it.',
+                'Very good. You answered the question that was asked, and you left the working there to be checked.',
+            ],
+            $share >= 0.70 => [
+                'Solid work. Watch the structure of your argument in the middle section, and label your diagrams.',
+                'A good attempt. Tighten the conclusion, and give the measurements you worked from rather than the result alone.',
+            ],
+            $share >= 0.55 => [
+                'Passable, but thin in places. Go back over the week 2 material and resubmit the calculations if you want them reviewed.',
+                'This gets there, but only just. The method is right and the detail is missing — come and talk it through with me.',
+            ],
+            default => [
+                'This falls short of the standard. Come and see me — I would rather work through it with you than mark it again as it is.',
+                'Not yet at the standard. Start again from the brief, and work alongside the example on the module page.',
+            ],
         };
+
+        $body = $band[$variant % count($band)];
 
         return $late
             ? $body."\n\nNote: this arrived after the deadline."
@@ -544,22 +592,21 @@ class ShowcaseSeeder extends Seeder
     |--------------------------------------------------------------------------
     | Announcements
     |--------------------------------------------------------------------------
-    | One of each kind the app supports: system-wide, system-wide narrowed to
-    | a role, department-wide, and a lecturer's note on a module.
+    | Department-wide, department narrowed to a role, and a lecturer's note on
+    | a module.
+    |
+    | The app also posts system-wide, and nothing here does. The walkthrough
+    | stays on the student and the lecturer, and a notice signed "NOVA
+    | Administrator" on the first screen of the demonstration announces a tier
+    | of the product that nobody is going to open — which invites the question
+    | before there is an answer prepared for it. The department notices stay:
+    | a card carries a name and a time, not a role, so Hajah Mariam reads as
+    | the department office.
     */
     private function announcements(): void
     {
         $notices = [
             // posted_by, department, course code, audience role, title, body, days ago
-            ['admin', null, null, null, 'Scheduled maintenance this Sunday',
-                'NOVA will be unavailable between 0200 and 0500 on Sunday for planned maintenance. Nothing you have submitted will be affected.', 1],
-
-            ['admin', null, null, 'student', 'Semester 2 timetable is published',
-                'Your timetable for the coming semester is on the Calendar screen. Check it against your own notes and raise anything that looks wrong with your department office this week.', 3],
-
-            ['admin', null, null, 'staff', 'Mark entry closes on Friday',
-                'All outstanding marks for this term are to be entered in NOVA by 1700 on Friday. The Grades tab inside each module shows what is still waiting on you.', 2],
-
             ['spt.admin', 'SPT', null, null, 'Workshop induction is mandatory',
                 'No student may use the workshop before completing induction. Sessions run daily at 0900 this week in Bay 1.', 4],
 
@@ -569,10 +616,10 @@ class ShowcaseSeeder extends Seeder
             ['pe.admin', 'PE', null, null, 'Guest lecture: regional security',
                 'Pusat Evolusi will host a guest lecture on regional security on Thursday at 1400 in Hall 1. Attendance is expected for all PE students.', 2],
 
-            ['rashid', null, 'CS101', null, 'Lab session moved to Thursday',
-                'This week only, the Monday lab moves to Thursday at 1400 in the IT Suite. The lecture is unchanged.', 1],
+            ['rashid', null, 'AGR101', null, 'Field practical moved to Thursday',
+                'This week only, the Monday session moves to Thursday at 1400 at Plot A. The lecture is unchanged.', 1],
 
-            ['mohd.sufian', null, 'WLD101', null, 'PPE check before every session',
+            ['rashid', null, 'MWK101', null, 'PPE check before every session',
                 'From this week I will check personal protective equipment at the door. Anyone without it will sit the session out.', 5],
 
             ['hanafi', null, 'PE101', null, 'Reading for next seminar',
@@ -608,7 +655,7 @@ class ShowcaseSeeder extends Seeder
             members: ['amin', 'rashid'],
             createdBy: 'amin',
             messages: [
-                ['amin', 'Sir, is the portfolio review a single document or can I attach the photographs separately?', 28],
+                ['amin', 'Sir, is the portfolio review a single document or can I attach the field photographs separately?', 28],
                 ['rashid', 'A single PDF for the write-up, and attach the photographs as a second file. NOVA takes both.', 26],
                 ['amin', 'Understood, thank you.', 25],
                 ['rashid', 'One more thing — label each photograph with the week it was taken. It makes marking much faster.', 2],
@@ -620,21 +667,21 @@ class ShowcaseSeeder extends Seeder
             members: ['amin', 'siti'],
             createdBy: 'siti',
             messages: [
-                ['siti', 'Did you get the network tutorial finished?', 50],
+                ['siti', 'Did you get the irrigation tutorial finished?', 50],
                 ['amin', 'Most of it. Question 4 is still beating me.', 48],
                 ['siti', 'Same. Shall we go through it before Thursday?', 47],
             ],
         );
 
         $this->conversation(
-            name: 'CS101 Project Team',
+            name: 'AGR101 Field Study Group',
             members: ['amin', 'siti', 'hakim.danial', 'nurul.izzati', 'rashid'],
             createdBy: 'rashid',
-            course: 'CS101',
+            course: 'AGR101',
             messages: [
-                ['rashid', 'Group thread for the database report. Post your draft sections here as you finish them.', 72],
-                ['nurul.izzati', 'I have the entity diagram done. Attaching it now.', 30, 'Entity Diagram Draft'],
-                ['hakim.danial', 'That looks right to me. I will take the normalisation section.', 28],
+                ['rashid', 'Group thread for the field study report. Post your draft sections here as you finish them.', 72],
+                ['nurul.izzati', 'I have the plot layout drawing done. Attaching it now.', 30, 'Plot Layout Drawing'],
+                ['hakim.danial', 'That looks right to me. I will take the yield calculation section.', 28],
                 ['siti', 'I can write the introduction tonight.', 20],
             ],
         );
@@ -645,8 +692,8 @@ class ShowcaseSeeder extends Seeder
             createdBy: 'spt.admin',
             messages: [
                 ['spt.admin', 'Reminder that marks are due Friday. Shout if a module is going to be late.', 40],
-                ['noorain.abdullah', 'Electrical practicals are marked. Uploading feedback this afternoon.', 36],
-                ['mohd.sufian', 'Welding assessment will be in by Thursday.', 30],
+                ['rashid', 'Padi and woodwork are marked. Metalwork will be in by Thursday.', 36],
+                ['noorain.abdullah', 'Bay 2 is back in service — the extraction was repaired over the weekend.', 30],
             ],
             pinnedFor: 'rashid',
         );

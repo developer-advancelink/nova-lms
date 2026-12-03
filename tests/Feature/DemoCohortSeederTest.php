@@ -30,8 +30,9 @@ class DemoCohortSeederTest extends TestCase
     {
         $this->seed(DemoCohortSeeder::class);
 
-        foreach (['SPT', 'PE'] as $department) {
-            $this->assertSame(5, Course::where('department', $department)->count());
+        // Per department: SPT runs three trades, PE five.
+        foreach (['SPT' => 3, 'PE' => 5] as $department => $modules) {
+            $this->assertSame($modules, Course::where('department', $department)->count());
             $this->assertSame(10, $this->studentsIn($department));
         }
     }
@@ -41,7 +42,7 @@ class DemoCohortSeederTest extends TestCase
         $this->seed(DemoCohortSeeder::class);
 
         // An empty module is the thing the admin dashboard flags, so a seeder
-        // that creates five of them has not helped.
+        // that creates a department's worth of them has not helped.
         $this->assertSame(0, Course::doesntHave('enrollments')->count());
     }
 
@@ -71,7 +72,7 @@ class DemoCohortSeederTest extends TestCase
 
         $this->seed(DemoCohortSeeder::class);
 
-        $this->assertSame(5, Course::where('department', 'SPT')->count());
+        $this->assertSame(3, Course::where('department', 'SPT')->count());
         $this->assertSame(1, Course::where('code', 'CS101')->count());
 
         // Not overwritten, and not re-pointed at a different lecturer.
@@ -81,7 +82,7 @@ class DemoCohortSeederTest extends TestCase
 
     public function test_the_student_left_out_on_purpose_stays_out(): void
     {
-        $amin = User::factory()->student('SPT')->create(['email' => 'amin@university.edu']);
+        $amin = User::factory()->student('SPT')->create(['email' => 'amin@nova.edu']);
 
         $this->seed(DemoCohortSeeder::class);
 
@@ -92,7 +93,7 @@ class DemoCohortSeederTest extends TestCase
 
     public function test_a_student_added_by_hand_is_given_a_roster(): void
     {
-        $added = User::factory()->student('PE')->create(['email' => 'added.later@university.edu']);
+        $added = User::factory()->student('PE')->create(['email' => 'added.later@nova.edu']);
 
         $this->seed(DemoCohortSeeder::class);
 

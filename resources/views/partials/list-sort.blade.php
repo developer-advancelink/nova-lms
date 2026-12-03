@@ -6,6 +6,7 @@
        $section   the course tab to stay on (e.g. 'grades')
        $name      optional query parameter, default 'sort'
        $label     optional control label, default 'Sort by'
+       $hidden    optional [name => value] carried through the submit
 
      Two lists on the course page use this and they are on different tabs, so
      they can hold different parameters without colliding: grades reads `sort`
@@ -19,9 +20,16 @@
 @php
     $name = $name ?? 'sort';
     $label = $label ?? 'Sort by';
+    // Whatever else the screen is holding in the URL. The gradebook drills
+    // into one assignment, and reordering the cohort must not throw that away
+    // and drop the marker back to the list.
+    $hidden = $hidden ?? [];
 @endphp
 <form method="GET" class="flex items-center gap-2">
     <input type="hidden" name="section" value="{{ $section }}">
+    @foreach($hidden as $hiddenName => $hiddenValue)
+        <input type="hidden" name="{{ $hiddenName }}" value="{{ $hiddenValue }}">
+    @endforeach
 
     <label for="{{ $name }}-{{ $section }}" class="text-xs font-medium text-slate-500 flex-shrink-0">{{ __($label) }}</label>
 

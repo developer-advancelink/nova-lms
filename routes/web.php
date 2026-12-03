@@ -204,6 +204,9 @@ Route::middleware(['auth', 'lecturer'])->prefix('lecturer')->group(function () {
         Route::post('/courses/{course}/announcements', [Lecturer\AnnouncementController::class, 'store'])
             ->can('update', 'course');
 
+        Route::delete('/courses/{course}/announcements/{announcement}', [Lecturer\AnnouncementController::class, 'destroy'])
+            ->can('update', 'course');
+
         // {studentId} stays a plain id on purpose — see GradeController.
         Route::post('/courses/{course}/assignments/{assignment}/grade/{studentId}', [Lecturer\GradeController::class, 'store'])
             ->can('update', 'course');

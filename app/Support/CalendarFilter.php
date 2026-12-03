@@ -102,11 +102,44 @@ class CalendarFilter
     }
 
     /**
-     * Nothing selected means everything, the same as modules.
+     * What the month grid draws when nobody has chosen.
+     *
+     * Unlike modules, nothing selected does not mean everything here. A weekly
+     * class is one row in the database and four or five chips in a month: a
+     * grid drawing both kinds was three quarters timetable, and the handful of
+     * things that can actually be missed were the ones left behind a "+1 more".
+     * So the grid opens on deadlines, and classes are one chip away.
+     *
+     * @return array<int, string>
      */
-    public function hasType(string $type): bool
+    public function gridTypes(): array
     {
-        return $this->types === [] || in_array($type, $this->types, true);
+        return $this->types ?: ['assignment'];
+    }
+
+    /**
+     * What the agenda panel draws when nobody has chosen: both.
+     *
+     * The panel is the one place a class is worth seeing by default, because
+     * it appears there once, at its next occurrence, rather than once a week
+     * forever.
+     *
+     * @return array<int, string>
+     */
+    public function agendaTypes(): array
+    {
+        return $this->types ?: array_keys(static::TYPES);
+    }
+
+    /** The grid is showing this kind and nothing else. */
+    public function isOnlyType(string $type): bool
+    {
+        return $this->gridTypes() === [$type];
+    }
+
+    public function showsEveryType(): bool
+    {
+        return count($this->types) === count(static::TYPES);
     }
 
     public function isTypeSelected(string $type): bool
@@ -116,7 +149,17 @@ class CalendarFilter
 
     public function isActive(): bool
     {
-        return $this->courseIds !== [] || $this->types !== [] || $this->search !== '';
+        return $this->courseIds !== [] || $this->narrowsType() || $this->search !== '';
+    }
+
+    /**
+     * A type selection only counts as a filter when it leaves something out.
+     * Asking for both kinds widens the grid past its default, so calling that
+     * "filtered" would have the badge on precisely when least is hidden.
+     */
+    private function narrowsType(): bool
+    {
+        return $this->types !== [] && count($this->types) < count(static::TYPES);
     }
 
     /**

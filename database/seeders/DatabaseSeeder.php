@@ -42,7 +42,7 @@ class DatabaseSeeder extends Seeder
         // closed to them. The all-departments admin runs both departments in
         // full. Each department admin runs their own and cannot see the other.
         $admin = User::firstOrCreate(
-            ['email' => 'admin@nova.mindef.gov.bn'],
+            ['email' => 'admin@nova.edu'],
             [
                 'name'        => 'NOVA Administrator',
                 'password'    => Hash::make('password'),
@@ -53,7 +53,7 @@ class DatabaseSeeder extends Seeder
         );
 
         $groupAdmin = User::firstOrCreate(
-            ['email' => 'oversight@nova.mindef.gov.bn'],
+            ['email' => 'oversight@nova.edu'],
             [
                 'name'        => 'Pengiran Haji Osman',
                 'password'    => Hash::make('password'),
@@ -64,7 +64,7 @@ class DatabaseSeeder extends Seeder
         );
 
         $sptAdmin = User::firstOrCreate(
-            ['email' => 'spt.admin@nova.mindef.gov.bn'],
+            ['email' => 'spt.admin@nova.edu'],
             [
                 'name'        => 'Hajah Mariam',
                 'password'    => Hash::make('password'),
@@ -75,7 +75,7 @@ class DatabaseSeeder extends Seeder
         );
 
         $peAdmin = User::firstOrCreate(
-            ['email' => 'pe.admin@nova.mindef.gov.bn'],
+            ['email' => 'pe.admin@nova.edu'],
             [
                 'name'        => 'Awang Zulkifli',
                 'password'    => Hash::make('password'),
@@ -88,7 +88,7 @@ class DatabaseSeeder extends Seeder
         // --- SPT (Sekolah Pertukangan Tentera) ---
 
         $lecturer = User::firstOrCreate(
-            ['email' => 'rashid@university.edu'],
+            ['email' => 'rashid@nova.edu'],
             [
                 'name'       => 'Dr. Rashid',
                 'password'   => Hash::make('password'),
@@ -98,7 +98,7 @@ class DatabaseSeeder extends Seeder
         );
 
         $student = User::firstOrCreate(
-            ['email' => 'zuhairah@university.edu'],
+            ['email' => 'zuhairah@nova.edu'],
             [
                 'name'       => 'Ampuan Zuhairah',
                 'password'   => Hash::make('password'),
@@ -112,7 +112,7 @@ class DatabaseSeeder extends Seeder
         // isolation works" — without this row, passing one looks like passing
         // both.
         $sptOutsider = User::firstOrCreate(
-            ['email' => 'amin@university.edu'],
+            ['email' => 'amin@nova.edu'],
             [
                 'name'       => 'Amin Haziq',
                 'password'   => Hash::make('password'),
@@ -125,7 +125,7 @@ class DatabaseSeeder extends Seeder
         // no enrollment"; this one covers "same module", which is what makes a
         // student's chat recipient list and group chats non-empty.
         $classmate = User::firstOrCreate(
-            ['email' => 'siti@university.edu'],
+            ['email' => 'siti@nova.edu'],
             [
                 'name'       => 'Siti Khadijah',
                 'password'   => Hash::make('password'),
@@ -137,7 +137,7 @@ class DatabaseSeeder extends Seeder
         // --- PE (Pusat Evolusi) ---
 
         $peLecturer = User::firstOrCreate(
-            ['email' => 'hanafi@university.edu'],
+            ['email' => 'hanafi@nova.edu'],
             [
                 'name'       => 'Dr. Hanafi',
                 'password'   => Hash::make('password'),
@@ -147,7 +147,7 @@ class DatabaseSeeder extends Seeder
         );
 
         $peStudent = User::firstOrCreate(
-            ['email' => 'nadia@university.edu'],
+            ['email' => 'nadia@nova.edu'],
             [
                 'name'       => 'Nadia Syafiqah',
                 'password'   => Hash::make('password'),
@@ -159,10 +159,10 @@ class DatabaseSeeder extends Seeder
         // -------------------------------------------------------
         // COURSES
         // -------------------------------------------------------
-        $cs101 = Course::firstOrCreate(
-            ['code' => 'CS101'],
+        $agr101 = Course::firstOrCreate(
+            ['code' => 'AGR101'],
             [
-                'name'        => 'Web Development',
+                'name'        => 'Padi Cultivation',
                 'department'  => 'SPT',
                 'lecturer_id' => $lecturer->id,
                 'start_date'  => '2026-05-20',
@@ -170,10 +170,10 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        $mgmt101 = Course::firstOrCreate(
-            ['code' => 'MGMT101'],
+        $wwk101 = Course::firstOrCreate(
+            ['code' => 'WWK101'],
             [
-                'name'        => 'Management for Logistics',
+                'name'        => 'Woodwork Workshop',
                 'department'  => 'SPT',
                 'lecturer_id' => $lecturer->id,
                 'start_date'  => '2026-05-20',
@@ -210,15 +210,15 @@ class DatabaseSeeder extends Seeder
         // -------------------------------------------------------
         // ENROLLMENTS
         // -------------------------------------------------------
-        Enrollment::firstOrCreate(['user_id' => $student->id, 'course_id' => $cs101->id]);
-        Enrollment::firstOrCreate(['user_id' => $student->id, 'course_id' => $mgmt101->id]);
+        Enrollment::firstOrCreate(['user_id' => $student->id, 'course_id' => $agr101->id]);
+        Enrollment::firstOrCreate(['user_id' => $student->id, 'course_id' => $wwk101->id]);
 
         // Nadia is enrolled in PE101 only, so PE102 also covers the
         // "same department, not enrolled" case on the PE side.
         Enrollment::firstOrCreate(['user_id' => $peStudent->id, 'course_id' => $pe101->id]);
 
-        Enrollment::firstOrCreate(['user_id' => $classmate->id, 'course_id' => $cs101->id]);
-        Enrollment::firstOrCreate(['user_id' => $classmate->id, 'course_id' => $mgmt101->id]);
+        Enrollment::firstOrCreate(['user_id' => $classmate->id, 'course_id' => $agr101->id]);
+        Enrollment::firstOrCreate(['user_id' => $classmate->id, 'course_id' => $wwk101->id]);
 
         // Note: $sptOutsider (Amin) is deliberately enrolled in nothing.
 
@@ -226,9 +226,9 @@ class DatabaseSeeder extends Seeder
         // ASSIGNMENTS
         // -------------------------------------------------------
         $assignment1 = Assignment::firstOrCreate(
-            ['title' => 'Assignment 1 — Database Design', 'course_id' => $cs101->id],
+            ['title' => 'Assignment 1 — Field Plot Layout', 'course_id' => $agr101->id],
             [
-                'description' => 'Design an ER diagram for a university system.',
+                'description' => 'Plan a padi plot: bunds, inlets and drainage, drawn to scale.',
                 'week'        => '2',
                 'total_marks' => 50,
                 'due_date'    => now()->subDays(14),
@@ -236,9 +236,9 @@ class DatabaseSeeder extends Seeder
         );
 
         $assignment2 = Assignment::firstOrCreate(
-            ['title' => 'Assignment 2 — ER Diagram', 'course_id' => $cs101->id],
+            ['title' => 'Assignment 2 — Nursery Report', 'course_id' => $agr101->id],
             [
-                'description' => 'Submit your ER diagram with normalization notes.',
+                'description' => 'Record seed selection, soaking and nursery preparation for one plot.',
                 'week'        => '4',
                 'total_marks' => 40,
                 'due_date'    => now()->endOfDay(),
@@ -246,9 +246,9 @@ class DatabaseSeeder extends Seeder
         );
 
         $assignment3 = Assignment::firstOrCreate(
-            ['title' => 'Read Chapter 5', 'course_id' => $mgmt101->id],
+            ['title' => 'Read Chapter 5', 'course_id' => $wwk101->id],
             [
-                'description' => 'Read Chapter 5 of the course textbook.',
+                'description' => 'Read Chapter 5 of the course textbook — timber seasoning.',
                 'week'        => '3',
                 'total_marks' => 20,
                 'due_date'    => now()->addDays(3),
@@ -256,7 +256,7 @@ class DatabaseSeeder extends Seeder
         );
 
         $quiz1 = Assignment::firstOrCreate(
-            ['title' => 'Quiz 1', 'course_id' => $cs101->id],
+            ['title' => 'Quiz 1', 'course_id' => $agr101->id],
             [
                 'description' => 'Quiz covering weeks 1-3.',
                 'week'        => '3',
@@ -274,7 +274,7 @@ class DatabaseSeeder extends Seeder
                 'score'        => 39,
                 'max_score'    => 50,
                 'grade'        => 'A-',
-                'feedback'     => 'Good structure, improve normalization.',
+                'feedback'     => 'Good layout. Watch your bund spacing on the lower plot.',
                 'submitted_at' => now()->subDays(13),
             ]
         );
@@ -294,17 +294,17 @@ class DatabaseSeeder extends Seeder
         // SCHEDULES
         // -------------------------------------------------------
         Schedule::firstOrCreate(
-            ['course_id' => $cs101->id, 'day' => 'Monday'],
+            ['course_id' => $agr101->id, 'day' => 'Monday'],
             [
-                'title' => 'Web Development Class',
+                'title' => 'Padi Cultivation Lecture',
                 'time'  => '10:00:00',
             ]
         );
 
         Schedule::firstOrCreate(
-            ['course_id' => $mgmt101->id, 'day' => 'Wednesday'],
+            ['course_id' => $wwk101->id, 'day' => 'Wednesday'],
             [
-                'title' => 'Database Lecture',
+                'title' => 'Woodwork Workshop Session',
                 'time'  => '14:00:00',
             ]
         );
@@ -317,8 +317,8 @@ class DatabaseSeeder extends Seeder
         // but only where they are still null — never clobber real marking.
 
         $assignmentBackfill = [
-            'Assignment 1 — Database Design' => ['week' => '2', 'total_marks' => 50],
-            'Assignment 2 — ER Diagram'      => ['week' => '4', 'total_marks' => 40],
+            'Assignment 1 — Field Plot Layout' => ['week' => '2', 'total_marks' => 50],
+            'Assignment 2 — Nursery Report'    => ['week' => '4', 'total_marks' => 40],
             'Read Chapter 5'                 => ['week' => '3', 'total_marks' => 20],
             'Quiz 1'                         => ['week' => '3', 'total_marks' => 25],
             'Doctrine Review Paper'          => ['week' => '2', 'total_marks' => 100],
@@ -336,7 +336,7 @@ class DatabaseSeeder extends Seeder
 
         // Scores the existing letter grades were meant to represent.
         $scoreBackfill = [
-            'Assignment 1 — Database Design' => 39,
+            'Assignment 1 — Field Plot Layout' => 39,
             'Quiz 1'                         => 18,
             'Doctrine Review Paper'          => 86,
         ];
@@ -361,25 +361,25 @@ class DatabaseSeeder extends Seeder
         }
 
         // -------------------------------------------------------
-        // CS101 MATERIALS
+        // AGR101 MATERIALS
         // -------------------------------------------------------
         // Spread across weeks and types so the module outline has something
         // to group: each week shows slides, tutorials and notes separately,
         // with that week's assignments closing it out.
 
-        $cs101Materials = [
-            ['Week 1 — Course Introduction',      'slides',   '1'],
-            ['Week 1 — HTML Basics Worksheet',    'tutorial', '1'],
-            ['Week 2 — Relational Modelling',     'slides',   '2'],
-            ['Week 2 — ER Diagram Exercises',     'tutorial', '2'],
-            ['Week 2 — Reading: Normal Forms',    'notes',    '2'],
-            ['Week 3 — Query Optimisation',      'slides',   '3'],
-            ['Week 4 — Indexing Deep Dive',      'slides',   '4'],
+        $agr101Materials = [
+            ['Week 1 — Course Introduction',         'slides',   '1'],
+            ['Week 1 — Padi Growth Cycle Worksheet', 'tutorial', '1'],
+            ['Week 2 — Soil Preparation',            'slides',   '2'],
+            ['Week 2 — Land Levelling Exercises',    'tutorial', '2'],
+            ['Week 2 — Reading: Water Management',   'notes',    '2'],
+            ['Week 3 — Irrigation Scheduling',       'slides',   '3'],
+            ['Week 4 — Pest and Disease Control',    'slides',   '4'],
         ];
 
-        foreach ($cs101Materials as [$title, $type, $week]) {
+        foreach ($agr101Materials as [$title, $type, $week]) {
             CourseMaterial::firstOrCreate(
-                ['course_id' => $cs101->id, 'title' => $title],
+                ['course_id' => $agr101->id, 'title' => $title],
                 ['type' => $type, 'week' => $week, 'file_url' => null]
             );
         }
@@ -393,10 +393,10 @@ class DatabaseSeeder extends Seeder
 
         $direct = $this->chat(
             participants: [$lecturer, $student],
-            course: $cs101,
+            course: $agr101,
             messages: [
-                [$lecturer, 'Hi Ampuan Zuhairah, just a reminder that for Assignment 2, please make sure you include the ER diagram alongside your written report. The submission portal closes at 11:59 PM tonight.', now()->subHours(3)],
-                [$student, 'Thank you for the reminder, Dr. Rashid! I have already prepared the ER diagram and will be attaching it with my submission later today.', now()->subHours(2)],
+                [$lecturer, 'Hi Ampuan Zuhairah, just a reminder that for Assignment 2, please make sure you include your nursery photographs alongside your written report. The submission portal closes at 11:59 PM tonight.', now()->subHours(3)],
+                [$student, 'Thank you for the reminder, Dr. Rashid! I have already prepared the nursery photographs and will be attaching them with my submission later today.', now()->subHours(2)],
                 [$lecturer, 'Your Quiz 1 results are now available in the gradebook. Reach out if you have any concerns.', now()->subHours(1)],
             ],
         );
@@ -408,12 +408,12 @@ class DatabaseSeeder extends Seeder
 
         $this->chat(
             participants: [$lecturer, $student, $classmate],
-            course: $cs101,
-            name: 'CS101 Study Group',
+            course: $agr101,
+            name: 'AGR101 Study Group',
             messages: [
-                [$lecturer, 'Welcome to the CS101 study group. Post your questions here and I will answer them in one place.', now()->subDays(2)],
-                [$classmate, 'Thanks Dr. Rashid. Is the ER diagram meant to be logical or physical?', now()->subDays(2)->addMinutes(12)],
-                [$lecturer, 'Logical for Assignment 2. The physical model comes in week 5.', now()->subDays(2)->addMinutes(20)],
+                [$lecturer, 'Welcome to the AGR101 study group. Post your questions here and I will answer them in one place.', now()->subDays(2)],
+                [$classmate, 'Thanks Dr. Rashid. Is the plot layout meant to be drawn to scale?', now()->subDays(2)->addMinutes(12)],
+                [$lecturer, 'To scale for Assignment 2. The irrigation detail comes in week 5.', now()->subDays(2)->addMinutes(20)],
                 [$student, 'Noted, thank you!', now()->subDay()],
             ],
         );

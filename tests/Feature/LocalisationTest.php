@@ -232,7 +232,7 @@ class LocalisationTest extends TestCase
         // for it by its namespaced key.
         $this->withSession(['locale' => 'ms'])
             ->from('/login')
-            ->post('/login', ['email' => 'nobody@mindef.gov.bn', 'password' => 'wrong-password'])
+            ->post('/login', ['email' => 'nobody@nova.edu', 'password' => 'wrong-password'])
             ->assertSessionHasErrors([
                 'email' => 'Butiran ini tidak sepadan dengan rekod kami.',
             ]);

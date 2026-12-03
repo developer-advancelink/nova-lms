@@ -36,7 +36,7 @@ class ChatPeopleSearchTest extends TestCase
         $me = User::factory()->student('SPT')->create();
         $classmate = User::factory()->student('SPT')->create([
             'name' => 'Nur Aisyah',
-            'email' => 'nur.aisyah@mindef.gov.bn',
+            'email' => 'nur.aisyah@nova.edu',
         ]);
 
         foreach ([$me, $classmate] as $s) {
@@ -52,7 +52,7 @@ class ChatPeopleSearchTest extends TestCase
             ->get('/inbox')
             ->assertOk()
             // Inside the Alpine payload the picker filters over.
-            ->assertSee('nur.aisyah@mindef.gov.bn', false);
+            ->assertSee('nur.aisyah@nova.edu', false);
     }
 
     public function test_the_search_box_says_it_takes_an_address(): void
@@ -80,7 +80,7 @@ class ChatPeopleSearchTest extends TestCase
 
         $outsider = User::factory()->student('PE')->create([
             'name' => 'Not Mine',
-            'email' => 'outsider@mindef.gov.bn',
+            'email' => 'outsider@nova.edu',
         ]);
 
         $this->actingAs($me)

@@ -29,19 +29,21 @@
         </h1>
     </div>
 
-    {{-- RIGHT SIDE --}}
-    <div class="flex items-center gap-2 sm:gap-3">
+    {{-- RIGHT SIDE
 
-        {{-- SEARCH — hidden on phones, where it would crowd out the title --}}
-        <div class="relative hidden md:block">
-            <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z" />
-            </svg>
-            <input type="text"
-                   placeholder="{{ __('Search...') }}"
-                   class="rounded-lg bg-slate-50 border border-slate-200 pl-9 pr-3 py-2 text-sm text-slate-700 placeholder:text-slate-400
-                          outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white transition-all w-48">
-        </div>
+         A notification bell and a search field used to sit in here, and
+         neither was connected to anything. The bell had no handler, and the
+         unread dot on it read a variable nothing in the application ever
+         set, so it could not light up. The search field had no name, no form
+         around it and no route behind it.
+
+         Chrome that does nothing is worse than chrome that is absent: the
+         first person to reach for it learns that part of the screen is a
+         drawing. They are gone until there is something for them to do — for
+         the bell that would be unread messages, announcements aimed at this
+         user and deadlines a few days out, all of which the database already
+         holds. The Calendar screen keeps its own search, which is real. --}}
+    <div class="flex items-center gap-2 sm:gap-3">
 
         {{-- QUICK ACTIONS (lecturer only) --}}
         @if(count($quickActions) > 0)
@@ -70,21 +72,10 @@
         @endif
 
         {{-- LANGUAGE --}}
-        {{-- Beside the notification bell rather than buried in the profile
-             menu: on a deployment that offers two languages, this is a
-             control people reach for, not a setting they visit once. --}}
+        {{-- Out in the bar rather than buried in the profile menu: on a
+             deployment that offers two languages, this is a control people
+             reach for, not a setting they visit once. --}}
         @include('partials.locale-switcher', ['variant' => 'light'])
-
-        {{-- NOTIFICATIONS --}}
-        <button class="relative rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-700 transition-colors">
-            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                      d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2a2 2 0 01-.6 1.4L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-            </svg>
-            @if(($unreadNotifications ?? 0) > 0)
-                <span class="absolute top-1 right-1 w-2 h-2 rounded-full bg-amber-500 ring-2 ring-white"></span>
-            @endif
-        </button>
 
         {{-- DIVIDER --}}
         <div class="hidden sm:block w-px h-6 bg-slate-200"></div>
