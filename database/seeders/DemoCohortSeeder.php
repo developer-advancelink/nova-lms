@@ -46,10 +46,12 @@ class DemoCohortSeeder extends Seeder
      *
      * @var array<string, int>
      */
-    private const MODULES_PER_DEPARTMENT = [
-        'SPT' => 3,
-        'PE' => 5,
-    ];
+    private function modulesPerDepartment(string $department): int
+    {
+        $catalogue = $this->catalogue();
+
+        return count($catalogue[$department] ?? []) ?: self::MODULES_PER_DEPARTMENT_DEFAULT;
+    }
 
     /** For a department this seeder has no size on record for. */
     private const MODULES_PER_DEPARTMENT_DEFAULT = 5;
@@ -84,39 +86,58 @@ class DemoCohortSeeder extends Seeder
      *
      * @var array<string, array<int, array{0: string, 1: string, 2: string}>>
      */
-    private const MODULES = [
-        'SPT' => [
-            ['AGR101', 'Padi Cultivation', 'Nursery, transplanting, water control and harvest of wet padi.'],
-            ['WWK101', 'Woodwork Workshop', 'Hand and machine work in timber, from stock preparation to joints.'],
-            ['MWK101', 'Metalwork Workshop', 'Marking out, cutting, forming and welding to workshop standards.'],
-        ],
-        'PE' => [
-            ['PE103', 'Operational Planning', 'The planning cycle from mission analysis through to orders.'],
-            ['PE104', 'Leadership & Command', 'Command responsibility, decision-making and unit cohesion.'],
-            ['PE105', 'Defence Policy Analysis', 'Reading policy and translating it into institutional change.'],
-            ['PE106', 'Joint Operations', 'Working across the services and alongside partner forces.'],
-            ['PE107', 'Research Methods', 'Evidence, sources and writing for doctrine development.'],
-        ],
-    ];
+    /**
+     * Candidate modules for whatever a department is short of, built from
+     * the institution's own catalogue rather than written out here. The
+     * Ministry's trades, the prison's workshops and the bureau's
+     * enforcement modules all arrive through the same door.
+     *
+     * @return array<string, list<array{0: string, 1: string, 2: string}>>
+     */
+    private function catalogue(): array
+    {
+        $departments = config('tenant.departments');
+        $byDepartment = [];
+
+        foreach (config('tenant.modules') as $slot => $module) {
+            $code = $departments[str_starts_with($slot, 'A') ? 0 : 1]['code'];
+            $byDepartment[$code][] = [$module['code'], $module['name'], $module['description']];
+        }
+
+        return $byDepartment;
+    }
 
     /**
      * Candidate students, drawn on the same way. Ten each, so a department
      * can be filled from nothing if this ever runs against an empty database.
      *
+     * Keyed by position rather than by department code: the first list fills
+     * whichever department the institution lists first. Names do not change
+     * between clients -- only what they are studying does.
+     *
      * @var array<string, array<int, string>>
      */
     private const STUDENTS = [
-        'SPT' => [
+        'A' => [
             'Hakim Danial', 'Nurul Izzati', 'Faiz Rahman', 'Dayang Suriani',
             'Iskandar Zulkarnain', 'Khairul Anwar', 'Masayu Hartini',
             'Rosli Ibrahim', 'Nabilah Yusof', 'Hazwan Asyraf',
         ],
-        'PE' => [
+        'B' => [
             'Haziq Firdaus', 'Syafiqah Liyana', 'Zainal Abidin',
             'Norhayati Salleh', 'Mohd Taufik', 'Adibah Suhaila',
             'Razak Mahmud', 'Juliana Hamid', 'Hafizuddin Omar', 'Sarina Hamzah',
         ],
     ];
+
+    /** @return array<int, string> the candidate names for one department. */
+    private function studentsFor(string $department): array
+    {
+        $departments = config('tenant.departments');
+        $position = $departments[0]['code'] === $department ? 'A' : 'B';
+
+        return self::STUDENTS[$position];
+    }
 
     public function run(): void
     {
@@ -146,14 +167,14 @@ class DemoCohortSeeder extends Seeder
      */
     private function topUpModules(string $department): Collection
     {
-        $target = self::MODULES_PER_DEPARTMENT[$department] ?? self::MODULES_PER_DEPARTMENT_DEFAULT;
+        $target = $this->modulesPerDepartment($department);
 
         $short = $target - Course::where('department', $department)->count();
 
         if ($short > 0) {
             $lecturer = $this->lecturerFor($department);
 
-            $candidates = collect(self::MODULES[$department] ?? [])
+            $candidates = collect($this->catalogue()[$department] ?? [])
                 ->reject(fn (array $m) => Course::where('code', $m[0])->exists())
                 ->take($short);
 
@@ -189,7 +210,7 @@ class DemoCohortSeeder extends Seeder
             return;
         }
 
-        $names = collect(self::STUDENTS[$department] ?? [])
+        $names = collect($this->studentsFor($department) ?? [])
             ->reject(fn (string $name) => User::where('email', $this->emailFor($name))->exists())
             ->take($short);
 

@@ -105,7 +105,7 @@ enum AssignmentStatus: string
         return match ($this) {
             self::Ongoing => 'text-amber-700 bg-amber-50 border-amber-200',
             self::NotSubmitted => 'text-rose-700 bg-rose-50 border-rose-200',
-            self::Submitted => 'text-[#1B3A5C] bg-[#E8EEF4] border-[#C8D3E0]',
+            self::Submitted => 'text-[var(--brand)] bg-[var(--surface)] border-[var(--line)]',
             self::Graded => 'text-emerald-700 bg-emerald-50 border-emerald-200',
         };
     }
@@ -116,7 +116,7 @@ enum AssignmentStatus: string
         return match ($this) {
             self::Ongoing => 'bg-amber-400',
             self::NotSubmitted => 'bg-rose-400',
-            self::Submitted => 'bg-[#1B3A5C]',
+            self::Submitted => 'bg-[var(--brand)]',
             self::Graded => 'bg-emerald-400',
         };
     }

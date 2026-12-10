@@ -6,7 +6,7 @@
 @section('content')
 @php
     $label = 'block text-xs font-medium text-slate-600 mb-1.5';
-    $input = 'w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all';
+    $input = 'w-full rounded-lg bg-[var(--surface)] border border-[var(--line)] px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all';
 
     // One audience means no choice to offer; the form states it instead.
     $fixedAudience = count($audiences) === 1 ? $audiences[0] : null;
@@ -29,7 +29,7 @@
 
     {{-- POST --}}
     <form method="POST" action="{{ route('admin.announcements.store') }}"
-          class="rounded-2xl bg-white border border-[#C8D3E0] overflow-hidden">
+          class="rounded-2xl bg-white border border-[var(--line)] overflow-hidden">
         @csrf
 
         <div class="p-6 space-y-5">
@@ -40,7 +40,7 @@
                 @if($fixedAudience)
                     <input type="hidden" name="department" value="{{ $fixedAudience['value'] }}">
                     <input type="text" value="{{ $fixedAudience['label'] }}" readonly
-                           class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-500 cursor-not-allowed outline-none">
+                           class="w-full rounded-lg bg-[var(--surface)] border border-[var(--line)] px-3 py-2.5 text-sm text-slate-500 cursor-not-allowed outline-none">
                 @else
                     <select id="department" name="department" class="{{ $input }}">
                         @foreach($audiences as $audience)
@@ -92,7 +92,7 @@
 
         </div>
 
-        <div class="border-t border-[#C8D3E0] px-6 py-3 flex justify-end bg-[#F2F5F9]">
+        <div class="border-t border-[var(--line)] px-6 py-3 flex justify-end bg-[#F2F5F9]">
             <button type="submit"
                     class="rounded-lg bg-[var(--brand)] text-white text-sm font-medium px-4 py-2 hover:bg-[var(--brand-hover)] transition-colors">
                 {{ __('Post announcement') }}
@@ -101,16 +101,16 @@
     </form>
 
     {{-- POSTED --}}
-    <div x-data="{ withdrawing: null }" class="rounded-2xl bg-white border border-[#C8D3E0] overflow-hidden">
+    <div x-data="{ withdrawing: null }" class="rounded-2xl bg-white border border-[var(--line)] overflow-hidden">
 
-        <div class="px-6 py-4 border-b border-[#E8EEF4]">
+        <div class="px-6 py-4 border-b border-[var(--surface)]">
             <h3 class="font-semibold text-slate-900">{{ __('Posted') }}</h3>
             <p class="text-xs text-slate-500 mt-0.5">
                 {{ trans_choice(':count announcement you can withdraw.|:count announcements you can withdraw.', $announcements->total(), ['count' => $announcements->total()]) }}
             </p>
         </div>
 
-        <div class="divide-y divide-[#E8EEF4]">
+        <div class="divide-y divide-[var(--surface)]">
             @forelse($announcements as $announcement)
                 <div class="px-6 py-4">
 
@@ -119,7 +119,7 @@
                             <div class="flex flex-wrap items-center gap-2">
                                 <p class="font-medium text-slate-900">{{ $announcement->title }}</p>
                                 <span class="text-[10px] font-medium rounded-full px-2 py-0.5
-                                    {{ $announcement->isSystemWide() ? 'bg-amber-50 text-amber-700' : 'bg-[#E8EEF4] text-[var(--brand)]' }}">
+                                    {{ $announcement->isSystemWide() ? 'bg-amber-50 text-amber-700' : 'bg-[var(--surface)] text-[var(--brand)]' }}">
                                     {{ $announcement->audienceLabel() }}
                                 </span>
                             </div>
@@ -146,7 +146,7 @@
                         </p>
                         <div class="flex gap-2">
                             <button type="button" @click="withdrawing = null"
-                                    class="text-xs font-medium text-slate-600 border border-[#C8D3E0] bg-white rounded-lg px-3 py-1.5 hover:bg-[#E8EEF4] transition-colors">
+                                    class="text-xs font-medium text-slate-600 border border-[var(--line)] bg-white rounded-lg px-3 py-1.5 hover:bg-[var(--surface)] transition-colors">
                                 {{ __('Cancel') }}
                             </button>
                             <form method="POST" action="{{ route('admin.announcements.destroy', $announcement) }}">
@@ -169,7 +169,7 @@
         </div>
 
         @if($announcements->hasPages())
-            <div class="px-6 py-4 border-t border-[#E8EEF4]">
+            <div class="px-6 py-4 border-t border-[var(--surface)]">
                 {{ $announcements->links() }}
             </div>
         @endif

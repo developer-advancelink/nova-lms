@@ -4,16 +4,20 @@ namespace Database\Seeders;
 
 use App\Models\Announcement;
 use App\Models\Assignment;
+use App\Models\CaseFile;
 use App\Models\Conversation;
 use App\Models\Course;
 use App\Models\CourseMaterial;
 use App\Models\Enrollment;
 use App\Models\Message;
+use App\Models\PsychologicalProfile;
+use App\Models\RehabilitationPlan;
 use App\Models\Schedule;
 use App\Models\Submission;
 use App\Models\SubmissionFile;
 use App\Models\User;
 use App\Support\GradeScale;
+use App\Support\Profiling\Needs;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -63,14 +67,44 @@ class ShowcaseSeeder extends Seeder
     /** @var array<string, User> keyed by email local part */
     private array $people = [];
 
-    /** @var array<string, Course> keyed by code */
+    /** @var array<string, Course> keyed by slot (A1-A3, B1-B5) */
     private array $modules = [];
+
+    /** The two department codes this institution runs, from its profile. */
+    private string $deptA;
+
+    private string $deptB;
+
+    /**
+     * How much coursework each slot carries, and what state it is in.
+     *
+     * The shape is the walkthrough and does not change between clients: the
+     * module it opens carries the four states side by side, the rest carry
+     * one apiece. Only the titles differ, and those come from the profile.
+     *
+     * @var array<string, list<array{0: string, 1: int, 2: int, 3: string}>>
+     */
+    private const COURSEWORK_SHAPE = [
+        'A1' => [['Week 1', 50, 6, 'open'], ['Week 2', 30, 0, 'due-today'], ['Week 3', 40, -3, 'awaiting-marks'], ['Week 4', 100, -12, 'marked']],
+        'A2' => [['Week 3', 80, -4, 'mixed']],
+        'A3' => [['Week 4', 20, 3, 'open']],
+        'B1' => [['Week 3', 100, -9, 'marked']],
+        'B2' => [['Week 2', 60, -2, 'awaiting-marks']],
+        'B3' => [['Week 3', 80, 5, 'open']],
+        'B4' => [['Week 2', 40, -7, 'mixed']],
+        'B5' => [['Week 3', 100, 12, 'open']],
+    ];
 
     public function run(): void
     {
+        $departments = config('tenant.departments');
+        $this->deptA = $departments[0]['code'];
+        $this->deptB = $departments[1]['code'];
+
         $this->clearTeachingContent();
 
         $this->people();
+        $this->counsellor();
         $this->modules();
         $this->enrolments();
         $this->timetable();
@@ -78,8 +112,37 @@ class ShowcaseSeeder extends Seeder
         $this->coursework();
         $this->announcements();
         $this->chats();
+        $this->caseFiles();
+        $this->profiles();
+        $this->plans();
 
         $this->summarise();
+    }
+
+    /** The department admin's handle, derived so it is never another client's. */
+    private function adminA(): string
+    {
+        return strtolower($this->deptA).'.admin';
+    }
+
+    private function adminB(): string
+    {
+        return strtolower($this->deptB).'.admin';
+    }
+
+    /** Which department a slot belongs to: A1-A3 the first, B1-B5 the second. */
+    private function departmentFor(string $slot): string
+    {
+        return str_starts_with($slot, 'A') ? $this->deptA : $this->deptB;
+    }
+
+    /** @return list<string> the slots taught by one department, in order. */
+    private function slotsFor(string $department): array
+    {
+        return array_values(array_filter(
+            array_keys(config('tenant.modules')),
+            fn (string $slot) => $this->departmentFor($slot) === $department,
+        ));
     }
 
     /*
@@ -132,38 +195,57 @@ class ShowcaseSeeder extends Seeder
             // handle, name, role, department, gender, admin scope
             ['admin',            'NOVA Administrator',   'admin',    null,  'male',   'system'],
             ['oversight',        'Pengiran Haji Osman',  'admin',    null,  'male',   'all'],
-            ['spt.admin',        'Hajah Mariam',         'admin',    'SPT', 'female', 'department'],
-            ['pe.admin',         'Awang Zulkifli',       'admin',    'PE',  'male',   'department'],
+            [$this->adminA(),        'Hajah Mariam',         'admin',    $this->deptA, 'female', 'department'],
+            [$this->adminB(),         'Awang Zulkifli',       'admin',    $this->deptB,  'male',   'department'],
 
-            ['rashid',           'Dr. Rashid',           'lecturer', 'SPT', 'male',   null],
-            ['mohd.sufian',      'Awang Mohd Sufian',    'lecturer', 'SPT', 'male',   null],
-            ['noorain.abdullah', 'Dayang Noorain Abdullah', 'lecturer', 'SPT', 'female', null],
-            ['hanafi',           'Dr. Hanafi',           'lecturer', 'PE',  'male',   null],
-            ['shahrin.latif',    'Shahrin Latif',        'lecturer', 'PE',  'male',   null],
-            ['rohaya.tengah',    'Dayang Rohaya Tengah', 'lecturer', 'PE',  'female', null],
+            // The counsellor. A lecturer by role, so every `=== 'lecturer'`
+            // in the layouts and middleware still holds, with the caseload
+            // reach switched on afterwards.
+            ['counsellor',       'Puan Hajah Noraini',   'lecturer', $this->deptB, 'female', null],
 
-            ['amin',             'Amin Haziq',           'student',  'SPT', 'male',   null],
-            ['zuhairah',         'Ampuan Zuhairah',      'student',  'SPT', 'female', null],
-            ['siti',             'Siti Khadijah',        'student',  'SPT', 'female', null],
-            ['hakim.danial',     'Hakim Danial',         'student',  'SPT', 'male',   null],
-            ['nurul.izzati',     'Nurul Izzati',         'student',  'SPT', 'female', null],
-            ['faiz.rahman',      'Faiz Rahman',          'student',  'SPT', 'male',   null],
-            ['dayang.suriani',   'Dayang Suriani',       'student',  'SPT', 'female', null],
-            ['iskandar.zulkarnain', 'Iskandar Zulkarnain', 'student', 'SPT', 'male',  null],
-            ['khairul.anwar',    'Khairul Anwar',        'student',  'SPT', 'male',   null],
-            ['masayu.hartini',   'Masayu Hartini',       'student',  'SPT', 'female', null],
+            ['rashid',           'Dr. Rashid',           'lecturer', $this->deptA, 'male',   null],
+            ['mohd.sufian',      'Awang Mohd Sufian',    'lecturer', $this->deptA, 'male',   null],
+            ['noorain.abdullah', 'Dayang Noorain Abdullah', 'lecturer', $this->deptA, 'female', null],
+            ['hanafi',           'Dr. Hanafi',           'lecturer', $this->deptB,  'male',   null],
+            ['shahrin.latif',    'Shahrin Latif',        'lecturer', $this->deptB,  'male',   null],
+            ['rohaya.tengah',    'Dayang Rohaya Tengah', 'lecturer', $this->deptB,  'female', null],
 
-            ['nadia',            'Nadia Syafiqah',       'student',  'PE',  'female', null],
-            ['ali',              'Ali Ahmad',            'student',  'PE',  'male',   null],
-            ['shafiq',           'Shafiq Amzar',         'student',  'PE',  'male',   null],
-            ['shah',             'Shah Alam',            'student',  'PE',  'male',   null],
-            ['aisyah',           'Aisyah Yahya',         'student',  'PE',  'female', null],
-            ['haziq.firdaus',    'Haziq Firdaus',        'student',  'PE',  'male',   null],
-            ['syafiqah.liyana',  'Syafiqah Liyana',      'student',  'PE',  'female', null],
-            ['zainal.abidin',    'Zainal Abidin',        'student',  'PE',  'male',   null],
-            ['norhayati.salleh', 'Norhayati Salleh',     'student',  'PE',  'female', null],
-            ['mohd.taufik',      'Mohd Taufik',          'student',  'PE',  'male',   null],
+            ['amin',             'Amin Haziq',           'student',  $this->deptA, 'male',   null],
+            ['zuhairah',         'Ampuan Zuhairah',      'student',  $this->deptA, 'female', null],
+            ['siti',             'Siti Khadijah',        'student',  $this->deptA, 'female', null],
+            ['hakim.danial',     'Hakim Danial',         'student',  $this->deptA, 'male',   null],
+            ['nurul.izzati',     'Nurul Izzati',         'student',  $this->deptA, 'female', null],
+            ['faiz.rahman',      'Faiz Rahman',          'student',  $this->deptA, 'male',   null],
+            ['dayang.suriani',   'Dayang Suriani',       'student',  $this->deptA, 'female', null],
+            ['iskandar.zulkarnain', 'Iskandar Zulkarnain', 'student', $this->deptA, 'male',  null],
+            ['khairul.anwar',    'Khairul Anwar',        'student',  $this->deptA, 'male',   null],
+            ['masayu.hartini',   'Masayu Hartini',       'student',  $this->deptA, 'female', null],
+
+            ['nadia',            'Nadia Syafiqah',       'student',  $this->deptB,  'female', null],
+            ['ali',              'Ali Ahmad',            'student',  $this->deptB,  'male',   null],
+            ['shafiq',           'Shafiq Amzar',         'student',  $this->deptB,  'male',   null],
+            ['shah',             'Shah Alam',            'student',  $this->deptB,  'male',   null],
+            ['aisyah',           'Aisyah Yahya',         'student',  $this->deptB,  'female', null],
+            ['haziq.firdaus',    'Haziq Firdaus',        'student',  $this->deptB,  'male',   null],
+            ['syafiqah.liyana',  'Syafiqah Liyana',      'student',  $this->deptB,  'female', null],
+            ['zainal.abidin',    'Zainal Abidin',        'student',  $this->deptB,  'male',   null],
+            ['norhayati.salleh', 'Norhayati Salleh',     'student',  $this->deptB,  'female', null],
+            ['mohd.taufik',      'Mohd Taufik',          'student',  $this->deptB,  'male',   null],
         ];
+
+        // An account in a department this institution does not run cannot
+        // see anything: department isolation hides every module, every
+        // notice and every roster from them. Such a row is broken rather
+        // than merely stale, and it only exists because the departments
+        // changed under it -- the Ministry's SPT admin left behind in the
+        // prison's database when the trades moved. Removed, so the admin
+        // list is this institution's own staff and nobody else's.
+        //
+        // Narrow on purpose: accounts with no department at all are system
+        // administrators and are never touched.
+        User::whereNotNull('department')
+            ->whereNotIn('department', array_column(config('tenant.departments'), 'code'))
+            ->delete();
 
         foreach ($roster as [$handle, $name, $role, $department, $gender, $scope]) {
             // One domain for everybody. Admins used to sit on a nova.
@@ -216,24 +298,21 @@ class ShowcaseSeeder extends Seeder
     */
     private function modules(): void
     {
-        $catalogue = [
-            ['AGR101',  'Padi Cultivation',             'SPT', 'rashid'],
-            ['WWK101',  'Woodwork Workshop',            'SPT', 'rashid'],
-            ['MWK101',  'Metalwork Workshop',           'SPT', 'rashid'],
-            ['PE101',   'Doctrine & Evolution Studies', 'PE',  'hanafi'],
-            ['PE102',   'Strategic Assessment',         'PE',  'hanafi'],
-            ['PE103',   'Operational Planning',         'PE',  'shahrin.latif'],
-            ['PE104',   'Leadership & Command',         'PE',  'shahrin.latif'],
-            ['PE105',   'Defence Policy Analysis',      'PE',  'rohaya.tengah'],
-        ];
+        // A module that has left this institution's catalogue has to go with
+        // it. Without this, switching a tenant's catalogue leaves the old
+        // subjects sitting in the course list beside the new ones -- the
+        // bureau's enforcement modules next to a padi field -- because
+        // updateOrCreate matches on code and never notices an absence.
+        Course::whereNotIn('code', collect(config('tenant.modules'))->pluck('code'))->delete();
 
-        foreach ($catalogue as [$code, $name, $department, $lecturer]) {
-            $this->modules[$code] = Course::updateOrCreate(
-                ['code' => $code],
+        foreach (config('tenant.modules') as $slot => $module) {
+            $this->modules[$slot] = Course::updateOrCreate(
+                ['code' => $module['code']],
                 [
-                    'name' => $name,
-                    'department' => $department,
-                    'lecturer_id' => $this->people[$lecturer]->id,
+                    'name' => $module['name'],
+                    'description' => $module['description'],
+                    'department' => $this->departmentFor($slot),
+                    'lecturer_id' => $this->people[$module['lecturer']]->id,
                     'start_date' => now()->startOfMonth()->subMonths(2),
                     'end_date' => now()->startOfMonth()->addMonths(4),
                 ],
@@ -250,8 +329,8 @@ class ShowcaseSeeder extends Seeder
         Enrollment::query()->delete();
 
         $byDepartment = [
-            'SPT' => ['AGR101', 'WWK101', 'MWK101'],
-            'PE' => ['PE101', 'PE102', 'PE103', 'PE104', 'PE105'],
+            $this->deptA => $this->slotsFor($this->deptA),
+            $this->deptB => $this->slotsFor($this->deptB),
         ];
 
         $students = collect($this->people)->filter(fn ($u) => $u->role === 'student')->values();
@@ -279,7 +358,7 @@ class ShowcaseSeeder extends Seeder
         // The account most likely to be demonstrated, with a tidy set.
         $amin = $this->people['amin'];
         Enrollment::where('user_id', $amin->id)->delete();
-        foreach (['AGR101' => true, 'MWK101' => true, 'WWK101' => false] as $code => $starred) {
+        foreach (['A1' => true, 'A3' => true, 'A2' => false] as $code => $starred) {
             Enrollment::create([
                 'user_id' => $amin->id,
                 'course_id' => $this->modules[$code]->id,
@@ -293,16 +372,10 @@ class ShowcaseSeeder extends Seeder
      */
     private function timetable(): void
     {
-        $pattern = [
-            'AGR101' => [['Monday', '09:00', 'Lecture — Block C'], ['Thursday', '14:00', 'Field Practical — Plot A']],
-            'WWK101' => [['Tuesday', '11:00', 'Workshop — Bay 1'], ['Friday', '08:30', 'Workshop — Bay 1']],
-            'MWK101' => [['Monday', '13:00', 'Workshop — Bay 2'], ['Wednesday', '08:30', 'Workshop — Bay 2']],
-            'PE101' => [['Monday', '10:00', 'Seminar — Hall 1']],
-            'PE102' => [['Wednesday', '10:00', 'Seminar — Hall 2']],
-            'PE103' => [['Tuesday', '09:00', 'Planning Exercise — Map Room']],
-            'PE104' => [['Thursday', '11:00', 'Seminar — Hall 1']],
-            'PE105' => [['Friday', '10:00', 'Seminar — Hall 2']],
-        ];
+        $pattern = [];
+        foreach (config('tenant.modules') as $slot => $module) {
+            $pattern[$slot] = $module['sessions'];
+        }
 
         foreach ($pattern as $code => $slots) {
             foreach ($slots as [$day, $time, $title]) {
@@ -325,50 +398,10 @@ class ShowcaseSeeder extends Seeder
     */
     private function materials(): void
     {
-        $plan = [
-            'AGR101' => [
-                ['Week 1', 'Course Handbook', 'notes'],
-                ['Week 1', 'Introduction to Padi Cultivation', 'slides'],
-                ['Week 2', 'Soil Preparation and Land Levelling', 'slides'],
-                ['Week 2', 'Tutorial Sheet 1', 'tutorial'],
-                ['Week 3', 'Irrigation and Water Control', 'slides'],
-                ['Week 3', 'Field Record — Worked Example', 'case study'],
-                ['Week 4', 'Tutorial Sheet 2', 'tutorial'],
-            ],
-            'WWK101' => [
-                ['Week 1', 'Workshop Rules and Tool Control', 'notes'],
-                ['Week 1', 'Hand Tools and Sharpening', 'slides'],
-                ['Week 2', 'Timber Selection and Seasoning', 'notes'],
-                ['Week 3', 'Joint Making Practice', 'workshop brief'],
-            ],
-            'MWK101' => [
-                ['Week 1', 'Arc Welding Safety', 'slides'],
-                ['Week 1', 'PPE Checklist', 'workshop brief'],
-                ['Week 2', 'Marking Out and Joint Preparation', 'notes'],
-                ['Week 3', 'Fillet Weld Practice', 'workshop brief'],
-            ],
-            'PE101' => [
-                ['Week 1', 'Doctrine: An Introduction', 'slides'],
-                ['Week 2', 'Reading List — Term 1', 'reading list'],
-                ['Week 3', 'Seminar Notes', 'notes'],
-            ],
-            'PE102' => [
-                ['Week 1', 'Assessment Frameworks', 'slides'],
-                ['Week 2', 'Regional Posture Review', 'case study'],
-            ],
-            'PE103' => [
-                ['Week 1', 'The Planning Cycle', 'slides'],
-                ['Week 2', 'Map Exercise Brief', 'notes'],
-            ],
-            'PE104' => [
-                ['Week 1', 'Command Styles', 'slides'],
-                ['Week 2', 'Reading List — Leadership', 'reading list'],
-            ],
-            'PE105' => [
-                ['Week 1', 'Policy Analysis Method', 'slides'],
-                ['Week 2', 'White Paper Extracts', 'notes'],
-            ],
-        ];
+        $plan = [];
+        foreach (config('tenant.modules') as $slot => $module) {
+            $plan[$slot] = $module['materials'];
+        }
 
         foreach ($plan as $code => $items) {
             foreach ($items as [$week, $title, $type]) {
@@ -386,7 +419,7 @@ class ShowcaseSeeder extends Seeder
                             $module->code.' — '.$module->name,
                             $week,
                             '',
-                            'Ministry of Defence, Brunei Darussalam',
+                            config('tenant.name'),
                             'NOVA — Networked Online Virtual Academy',
                         ],
                     ),
@@ -412,26 +445,13 @@ class ShowcaseSeeder extends Seeder
     */
     private function coursework(): void
     {
-        $plan = [
-            // code, title, week, marks, due (days from today), pattern
-            // The module the walkthrough opens, and the only one that needs
-            // more than one: these four are the four states, side by side on
-            // one Assignments tab.
-            ['AGR101', 'Portfolio Review', 'Week 1', 50, +6, 'open'],
-            ['AGR101', 'Field Plot Measurement Exercise', 'Week 2', 30, 0, 'due-today'],
-            ['AGR101', 'Irrigation Schedule Report', 'Week 3', 40, -3, 'awaiting-marks'],
-            ['AGR101', 'Problem Set 2 — Pests and Disease', 'Week 4', 100, -12, 'marked'],
-
-            // One each. The practical is the 'mixed' one, so a gradebook with
-            // students who handed in nothing still has somewhere to be shown.
-            ['WWK101', 'Joint Making Practical', 'Week 3', 80, -4, 'mixed'],
-            ['MWK101', 'Workshop Logbook', 'Week 4', 20, +3, 'open'],
-            ['PE101', 'Doctrine Essay', 'Week 3', 100, -9, 'marked'],
-            ['PE102', 'Regional Assessment Brief', 'Week 2', 60, -2, 'awaiting-marks'],
-            ['PE103', 'Planning Exercise Submission', 'Week 3', 80, +5, 'open'],
-            ['PE104', 'Leadership Reflection', 'Week 2', 40, -7, 'mixed'],
-            ['PE105', 'Policy Critique', 'Week 3', 100, +12, 'open'],
-        ];
+        $plan = [];
+        foreach (config('tenant.modules') as $slot => $module) {
+            foreach ($module['coursework'] as $i => $title) {
+                [$week, $marks, $dueOffset, $pattern] = self::COURSEWORK_SHAPE[$slot][$i];
+                $plan[] = [$slot, $title, $week, $marks, $dueOffset, $pattern];
+            }
+        }
 
         foreach ($plan as $position => [$code, $title, $week, $marks, $dueOffset, $pattern]) {
             $module = $this->modules[$code];
@@ -605,26 +625,19 @@ class ShowcaseSeeder extends Seeder
     */
     private function announcements(): void
     {
-        $notices = [
-            // posted_by, department, course code, audience role, title, body, days ago
-            ['spt.admin', 'SPT', null, null, 'Workshop induction is mandatory',
-                'No student may use the workshop before completing induction. Sessions run daily at 0900 this week in Bay 1.', 4],
-
-            ['spt.admin', 'SPT', null, 'student', 'Toolkit collection',
-                'Collect your issued toolkit from the stores between 0800 and 1200. Bring your student identification.', 6],
-
-            ['pe.admin', 'PE', null, null, 'Guest lecture: regional security',
-                'Pusat Evolusi will host a guest lecture on regional security on Thursday at 1400 in Hall 1. Attendance is expected for all PE students.', 2],
-
-            ['rashid', null, 'AGR101', null, 'Field practical moved to Thursday',
-                'This week only, the Monday session moves to Thursday at 1400 at Plot A. The lecture is unchanged.', 1],
-
-            ['rashid', null, 'MWK101', null, 'PPE check before every session',
-                'From this week I will check personal protective equipment at the door. Anyone without it will sit the session out.', 5],
-
-            ['hanafi', null, 'PE101', null, 'Reading for next seminar',
-                'Read the two chapters on the reading list before Monday. The seminar assumes you have.', 3],
+        $resolve = [
+            'A' => [$this->adminA(), $this->deptA],
+            'B' => [$this->adminB(), $this->deptB],
         ];
+
+        $notices = [];
+        foreach (config('tenant.announcements') as [$by, $department, $slot, $role, $title, $body, $daysAgo]) {
+            if (isset($resolve[$by])) {
+                [$by, $department] = $resolve[$by];
+            }
+
+            $notices[] = [$by, $department, $slot, $role, $title, $body, $daysAgo];
+        }
 
         foreach ($notices as [$by, $department, $code, $role, $title, $body, $daysAgo]) {
             Announcement::create([
@@ -677,7 +690,7 @@ class ShowcaseSeeder extends Seeder
             name: 'AGR101 Field Study Group',
             members: ['amin', 'siti', 'hakim.danial', 'nurul.izzati', 'rashid'],
             createdBy: 'rashid',
-            course: 'AGR101',
+            course: 'A1',
             messages: [
                 ['rashid', 'Group thread for the field study report. Post your draft sections here as you finish them.', 72],
                 ['nurul.izzati', 'I have the plot layout drawing done. Attaching it now.', 30, 'Plot Layout Drawing'],
@@ -688,10 +701,10 @@ class ShowcaseSeeder extends Seeder
 
         $this->conversation(
             name: 'SPT Teaching Staff',
-            members: ['rashid', 'mohd.sufian', 'noorain.abdullah', 'spt.admin'],
-            createdBy: 'spt.admin',
+            members: ['rashid', 'mohd.sufian', 'noorain.abdullah', $this->adminA()],
+            createdBy: $this->adminA(),
             messages: [
-                ['spt.admin', 'Reminder that marks are due Friday. Shout if a module is going to be late.', 40],
+                [$this->adminA(), 'Reminder that marks are due Friday. Shout if a module is going to be late.', 40],
                 ['rashid', 'Padi and woodwork are marked. Metalwork will be in by Thursday.', 36],
                 ['noorain.abdullah', 'Bay 2 is back in service — the extraction was repaired over the weekend.', 30],
             ],
@@ -863,6 +876,216 @@ class ShowcaseSeeder extends Seeder
     private function hasColumn(string $table, string $column): bool
     {
         return \Illuminate\Support\Facades\Schema::hasColumn($table, $column);
+    }
+
+    /**
+     * Who on this roster works the whole caseload.
+     *
+     * Switched on here rather than written into the roster array, because
+     * the column does not exist in a build that never ran the profiling
+     * migration, and the roster is shared by all of them.
+     */
+    private function counsellor(): void
+    {
+        if (! config('tenant.features.profiling', false) || ! $this->hasColumn('users', 'is_counsellor')) {
+            return;
+        }
+
+        User::query()->update(['is_counsellor' => false]);
+
+        if (! isset($this->people['counsellor'])) {
+            return;
+        }
+
+        // Updated by key rather than through the model in hand. That model
+        // was loaded before the mass update above, so it still believes
+        // whatever the column said then -- and where that was already true,
+        // setting it to true leaves nothing dirty and save() writes no row
+        // at all. The flag then silently stays false on every reseed after
+        // the first, which is a long way to go to find a missing button.
+        User::whereKey($this->people['counsellor']->id)->update(['is_counsellor' => true]);
+
+        $this->people['counsellor']->refresh();
+    }
+
+    /**
+     * The records the profiles are read against.
+     *
+     * Per institution, because the offences are the one thing that cannot
+     * be shared between them: the prison sees acquisitive crime and the
+     * bureau sees drug offences, and a screen showing one client the
+     * other's caseload is the single most obvious way to lose a pitch.
+     */
+    private function caseFiles(): void
+    {
+        if (! config('tenant.features.profiling', false)) {
+            return;
+        }
+
+        CaseFile::query()->delete();
+
+        foreach (config('tenant.case_files', []) as $handle => $file) {
+            if (! isset($this->people[$handle])) {
+                continue;
+            }
+
+            CaseFile::create(['user_id' => $this->people[$handle]->id] + $file);
+        }
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Psychological profiles
+    |--------------------------------------------------------------------------
+    | Only where the institution runs profiling. Four states, because the
+    | screens that read them have four things to say: a full profile with
+    | good confidence, one whose answering checks say to rely on the
+    | interview instead, one that was started and left, and one that was
+    | offered and declined. Everybody else has none, which is its own state
+    | and the most common one.
+    */
+    private function profiles(): void
+    {
+        if (! config('tenant.features.profiling', false)) {
+            return;
+        }
+
+        PsychologicalProfile::query()->delete();
+
+        // statement => answer. 1 is 'strongly disagree', 5 'strongly agree'.
+        $steady = [1 => 4, 2 => 4, 3 => 2, 4 => 2, 5 => 5, 6 => 4, 7 => 2, 8 => 2, 9 => 2,
+            10 => 4, 11 => 2, 12 => 4, 13 => 4, 14 => 5, 15 => 1, 16 => 5];
+
+        // Peer pull and mood both in 'Work on', which is what puts the
+        // wellbeing callout on the counsellor's screen.
+        $struggling = [1 => 2, 2 => 2, 3 => 4, 4 => 4, 5 => 3, 6 => 2, 7 => 2, 8 => 4, 9 => 5,
+            10 => 2, 11 => 5, 12 => 2, 13 => 5, 14 => 4, 15 => 2, 16 => 4];
+
+        // Q1 and Q3 agree when they should disagree, and Q7 is endorsed:
+        // two separate reasons for low confidence on one profile.
+        $guarded = [1 => 5, 2 => 5, 3 => 5, 4 => 1, 5 => 5, 6 => 5, 7 => 5, 8 => 1, 9 => 1,
+            10 => 5, 11 => 1, 12 => 5, 13 => 3, 14 => 5, 15 => 1, 16 => 3];
+
+        // Ampuan Zuhairah is deliberately absent from this list. She is the
+        // account a walkthrough signs in as, and a demonstration that opens
+        // on somebody who has already answered can only ever show the
+        // result -- never the invitation, the five parts, or the fact that
+        // "Not now" is a real button. She starts with nothing, so the whole
+        // flow can be walked in front of a room.
+        $complete = [
+            'amin' => [$struggling, 410],
+            'siti' => [$guarded, 95],
+            'hakim.danial' => [$steady, 520],
+            'nurul.izzati' => [$steady, 300],
+            'masayu.hartini' => [$struggling, 365],
+        ];
+
+        foreach ($complete as $handle => [$answers, $seconds]) {
+            if (! isset($this->people[$handle])) {
+                continue;
+            }
+
+            PsychologicalProfile::create([
+                'user_id' => $this->people[$handle]->id,
+                'answers' => $answers,
+                'round' => 1,
+                'started_at' => now()->subMonths(6),
+                'completed_at' => now()->subMonths(6),
+                'seconds_taken' => $seconds,
+            ]);
+        }
+
+        // Two of them have been round twice, so the comparison screens have
+        // something to compare. Amin's second sitting is the story the
+        // instrument exists to tell: the mood screen has cleared and the
+        // peer pull has eased, six months on.
+        $improved = [1 => 4, 2 => 4, 3 => 2, 4 => 2, 5 => 5, 6 => 4, 7 => 2, 8 => 2, 9 => 2,
+            10 => 5, 11 => 1, 12 => 4, 13 => 4, 14 => 5, 15 => 1, 16 => 5];
+
+        foreach (['amin' => $improved, 'siti' => $steady] as $handle => $answers) {
+            if (! isset($this->people[$handle])) {
+                continue;
+            }
+
+            PsychologicalProfile::create([
+                'user_id' => $this->people[$handle]->id,
+                'round' => 2,
+                'answers' => $answers,
+                'started_at' => now()->subDays(2),
+                'completed_at' => now()->subDays(2),
+                'seconds_taken' => 395,
+            ]);
+        }
+
+        // Started and left after the first two parts.
+        if (isset($this->people['faiz.rahman'])) {
+            PsychologicalProfile::create([
+                'user_id' => $this->people['faiz.rahman']->id,
+                'answers' => array_slice($steady, 0, 9, true),
+                'started_at' => now()->subDays(2),
+                'seconds_taken' => 180,
+            ]);
+        }
+
+        // Asked, and said no. Recorded, because the alternative is a record
+        // in which the only way to look willing is to answer.
+        if (isset($this->people['dayang.suriani'])) {
+            PsychologicalProfile::create([
+                'user_id' => $this->people['dayang.suriani']->id,
+                'deferred_at' => now()->subDays(5),
+            ]);
+        }
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Rehabilitation plans
+    |--------------------------------------------------------------------------
+    | Three states, because the caseload screens have three things to show:
+    | a plan approved and running, one drafted and waiting for a signature,
+    | and a finished profile with no plan against it yet. The counsellor's
+    | dashboard is a queue, so the queue needs something in it.
+    */
+    private function plans(): void
+    {
+        if (! config('tenant.features.profiling', false)) {
+            return;
+        }
+
+        RehabilitationPlan::query()->delete();
+
+        $counsellor = $this->people['counsellor'] ?? null;
+
+        if ($counsellor === null) {
+            return;
+        }
+
+        $draw = function (string $handle, bool $approved) use ($counsellor) {
+            $student = $this->people[$handle] ?? null;
+
+            if ($student === null) {
+                return;
+            }
+
+            $profile = $student->psychologicalProfile;
+            $needs = Needs::defaults($profile);
+
+            $plan = RehabilitationPlan::create(['user_id' => $student->id]);
+            $plan->revise($needs, Needs::programmesFor($needs, $profile), $counsellor);
+
+            if ($approved) {
+                $plan->approve($counsellor);
+            }
+        };
+
+        $draw('hakim.danial', true);
+        $draw('nurul.izzati', true);
+        $draw('amin', false);
+        $draw('masayu.hartini', false);
+
+        // Siti is left without one on purpose: her profile came back low
+        // confidence, and the right next step there is an interview rather
+        // than a form.
     }
 
     private function summarise(): void

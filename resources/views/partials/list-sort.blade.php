@@ -37,7 +37,7 @@
             {{-- Submitting on change keeps it to one interaction; the button
                  below is the no-JS fallback. --}}
             x-on:change="$el.form.requestSubmit()"
-            class="rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-1.5 text-xs text-slate-900
+            class="rounded-lg bg-[var(--surface)] border border-[var(--line)] px-3 py-1.5 text-xs text-slate-900
                    outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all">
         @foreach($options as $value => $label)
             <option value="{{ $value }}" @selected($current === $value)>{{ __($label) }}</option>

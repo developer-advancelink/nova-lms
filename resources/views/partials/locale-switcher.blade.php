@@ -67,7 +67,7 @@
                             class="w-full flex items-center justify-between gap-3 px-4 py-3 text-left text-sm transition-colors
                                    {{ $loop->first ? '' : 'border-t border-slate-100' }}
                                    {{ $code === $current
-                                        ? 'bg-[#E8EEF4] text-slate-900 font-medium'
+                                        ? 'bg-[var(--surface)] text-slate-900 font-medium'
                                         : 'text-slate-700 hover:bg-[#F0F4F8]' }}">
                         <span>{{ $label }}</span>
                         @if($code === $current)

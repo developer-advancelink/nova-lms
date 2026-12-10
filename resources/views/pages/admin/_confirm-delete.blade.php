@@ -58,9 +58,9 @@
      style="display:none;">
 
     <div @click.stop
-         class="bg-white rounded-2xl border border-[#C8D3E0] shadow-2xl w-full max-w-md pointer-events-auto overflow-hidden">
+         class="bg-white rounded-2xl border border-[var(--line)] shadow-2xl w-full max-w-md pointer-events-auto overflow-hidden">
 
-        <div class="px-6 py-4 border-b border-[#E8EEF4]">
+        <div class="px-6 py-4 border-b border-[var(--surface)]">
             <h3 class="font-semibold text-slate-900" x-text="confirmTitle"></h3>
         </div>
 
@@ -68,10 +68,10 @@
             <p class="text-sm text-slate-600" x-text="confirmBody"></p>
         </div>
 
-        <div class="px-6 py-4 border-t border-[#E8EEF4] flex items-center justify-end gap-3">
+        <div class="px-6 py-4 border-t border-[var(--surface)] flex items-center justify-end gap-3">
             <button type="button"
                     @click="closeConfirm()"
-                    class="rounded-lg border border-[#C8D3E0] text-slate-600 text-sm font-medium px-4 py-2 hover:bg-[#E8EEF4] transition-colors">
+                    class="rounded-lg border border-[var(--line)] text-slate-600 text-sm font-medium px-4 py-2 hover:bg-[var(--surface)] transition-colors">
                 {{ __('Cancel') }}
             </button>
 

@@ -49,12 +49,29 @@
             // The count comes from a composer on this partial, so every
             // screen carries it and no controller has to know about it.
             ['label' => 'Chats',     'icon' => 'chats',     'href' => "{$basePath}/inbox",     'active' => $isActive('inbox'), 'badge' => $unreadChats ?? 0],
+
+            // A counsellor's caseload. Only for the one or two accounts that
+            // have it -- for every other lecturer these would be three dead
+            // rows in a rail they share.
+            ...(Auth::user()->isCounsellor() && config('tenant.features.profiling', false)
+                ? [['label' => 'Caseload', 'icon' => 'profile', 'href' => route('profiling.caseload'), 'active' => $isSection('caseload')]]
+                : []),
         ],
         'System' => [
             // Links straight to the profile page, which now carries the
             // password form too — so there is nothing left for a drawer to
             // disambiguate.
             ['label' => 'Profile', 'icon' => 'profile', 'href' => "{$basePath}/account", 'active' => $isSection('account')],
+
+            // Only where the institution runs profiling, and only for the
+            // person whose profile it is. A lecturer reaches a student's
+            // through the module roster, which is where they know who they
+            // are looking for; a standing link in their own rail would be a
+            // list of people to go and read.
+            ...($role === 'student' && config('tenant.features.profiling', false)
+                ? [['label' => 'My results', 'icon' => 'profile', 'href' => route('profiling.results'), 'active' => $isSection('profiling')]]
+                : []),
+
             ['label' => 'Help',    'icon' => 'help',    'href' => "{$basePath}/help",    'active' => $isActive('help')],
         ],
     ];
@@ -199,13 +216,13 @@
         x-cloak
         x-show="openCourses"
         x-transition
-        class="fixed inset-y-0 left-0 w-full sm:w-80 lg:left-56 h-screen bg-[#E8EEF4] shadow-xl z-[9999]"
+        class="fixed inset-y-0 left-0 w-full sm:w-80 lg:left-56 h-screen bg-[var(--surface)] shadow-xl z-[9999]"
     >
 
-        <div class="flex items-center justify-between px-5 h-16 border-b border-[#C8D3E0]">
+        <div class="flex items-center justify-between px-5 h-16 border-b border-[var(--line)]">
             <h2 class="font-semibold text-slate-900">{{ __('Courses') }}</h2>
             <button @click="openCourses = false"
-                    class="rounded-lg p-1.5 text-slate-400 hover:bg-[#C8D3E0] hover:text-slate-700 transition-colors">
+                    class="rounded-lg p-1.5 text-slate-400 hover:bg-[var(--line)] hover:text-slate-700 transition-colors">
                 @include('partials.icon', ['name' => 'close', 'class' => 'w-4 h-4'])
             </button>
         </div>
@@ -213,7 +230,7 @@
         <div class="p-5 space-y-5 text-sm">
 
             <a href="{{ $basePath }}/courses"
-               class="block rounded-lg bg-white border border-[#C8D3E0] px-4 py-3 font-medium text-[var(--brand)] hover:bg-[#F0F4F8] transition-colors">
+               class="block rounded-lg bg-white border border-[var(--line)] px-4 py-3 font-medium text-[var(--brand)] hover:bg-[#F0F4F8] transition-colors">
                 {{ __('All courses') }}
             </a>
 
@@ -223,7 +240,7 @@
                 @forelse(($courses ?? collect()) as $course)
                     <a href="{{ $basePath }}/courses/{{ $course->id }}"
                        @click="navOpen = false"
-                       class="block rounded-lg bg-white border border-[#C8D3E0] px-4 py-3 mb-2 last:mb-0 hover:bg-[#F0F4F8] transition-colors">
+                       class="block rounded-lg bg-white border border-[var(--line)] px-4 py-3 mb-2 last:mb-0 hover:bg-[#F0F4F8] transition-colors">
                         <p class="font-medium text-slate-800">{{ $course->code }}</p>
                         <p class="text-xs text-slate-500 mt-0.5">{{ $course->name }}</p>
                     </a>

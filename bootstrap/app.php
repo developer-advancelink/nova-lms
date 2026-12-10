@@ -27,6 +27,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'manages-modules' => \App\Http\Middleware\ManagesModulesMiddleware::class,
             // Students and lecturers only — the admin area has no chat screen.
             'chat' => \App\Http\Middleware\ChatMiddleware::class,
+            'profiling' => \App\Http\Middleware\ProfilingMiddleware::class,
+            'counsellor' => \App\Http\Middleware\CounsellorMiddleware::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

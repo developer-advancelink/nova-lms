@@ -30,16 +30,16 @@
         <div class="xl:col-span-2 space-y-6">
 
             {{-- GETTING STARTED --}}
-            <div class="rounded-2xl bg-white border border-[#C8D3E0] overflow-hidden">
-                <div class="px-6 py-4 border-b border-[#E8EEF4] flex items-center gap-3">
-                    <div class="w-8 h-8 rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] flex items-center justify-center flex-shrink-0">
+            <div class="rounded-2xl bg-white border border-[var(--line)] overflow-hidden">
+                <div class="px-6 py-4 border-b border-[var(--surface)] flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-[var(--surface)] border border-[var(--line)] flex items-center justify-center flex-shrink-0">
                         <svg class="w-4 h-4 text-[var(--brand)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
                         </svg>
                     </div>
                     <h3 class="text-base font-semibold text-slate-900">{{ __('Getting Started') }}</h3>
                 </div>
-                <div x-data="{ open: null }" class="divide-y divide-[#E8EEF4]">
+                <div x-data="{ open: null }" class="divide-y divide-[var(--surface)]">
                     {{-- The language question only appears where there is a
                          choice to make, the same rule the switcher itself
                          follows. --}}
@@ -52,7 +52,7 @@
                     ] : []) as $i => [$q, $a])
                     <div>
                         <button @click="open = open === {{ $i }} ? null : {{ $i }}"
-                                class="w-full flex items-center justify-between px-6 py-4 text-sm font-medium text-slate-800 hover:bg-[#E8EEF4] transition-colors text-left">
+                                class="w-full flex items-center justify-between px-6 py-4 text-sm font-medium text-slate-800 hover:bg-[var(--surface)] transition-colors text-left">
                             <span>{{ __($q) }}</span>
                             <svg class="w-4 h-4 text-slate-400 flex-shrink-0 ml-4 transition-transform"
                                  :class="open === {{ $i }} ? 'rotate-180' : ''"
@@ -69,9 +69,9 @@
             </div>
 
             {{-- ROLE-SPECIFIC FAQ --}}
-            <div class="rounded-2xl bg-white border border-[#C8D3E0] overflow-hidden">
-                <div class="px-6 py-4 border-b border-[#E8EEF4] flex items-center gap-3">
-                    <div class="w-8 h-8 rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] flex items-center justify-center flex-shrink-0">
+            <div class="rounded-2xl bg-white border border-[var(--line)] overflow-hidden">
+                <div class="px-6 py-4 border-b border-[var(--surface)] flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-[var(--surface)] border border-[var(--line)] flex items-center justify-center flex-shrink-0">
                         <svg class="w-4 h-4 text-[var(--brand)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
                         </svg>
@@ -80,7 +80,7 @@
                         {{ $isLecturer ? __('Managing Courses & Students') : __('Courses & Assignments') }}
                     </h3>
                 </div>
-                <div x-data="{ open: null }" class="divide-y divide-[#E8EEF4]">
+                <div x-data="{ open: null }" class="divide-y divide-[var(--surface)]">
                     @if($isLecturer)
                         @foreach([
                             ['How do I upload course materials?', 'Open a course from Courses, then the Modules tab. Give it a week and a title, choose a type, and pick a file — PDF, DOCX or PPTX, up to 10 MB. If none of Notes, Tutorial or Slides fits, choose Other… and name the type yourself; it becomes its own heading in the module outline.'],
@@ -90,7 +90,7 @@
                         ] as $i => [$q, $a])
                         <div>
                             <button @click="open = open === {{ $i }} ? null : {{ $i }}"
-                                    class="w-full flex items-center justify-between px-6 py-4 text-sm font-medium text-slate-800 hover:bg-[#E8EEF4] transition-colors text-left">
+                                    class="w-full flex items-center justify-between px-6 py-4 text-sm font-medium text-slate-800 hover:bg-[var(--surface)] transition-colors text-left">
                                 <span>{{ __($q) }}</span>
                                 <svg class="w-4 h-4 text-slate-400 flex-shrink-0 ml-4 transition-transform"
                                      :class="open === {{ $i }} ? 'rotate-180' : ''"
@@ -113,7 +113,7 @@
                         ] as $i => [$q, $a])
                         <div>
                             <button @click="open = open === {{ $i }} ? null : {{ $i }}"
-                                    class="w-full flex items-center justify-between px-6 py-4 text-sm font-medium text-slate-800 hover:bg-[#E8EEF4] transition-colors text-left">
+                                    class="w-full flex items-center justify-between px-6 py-4 text-sm font-medium text-slate-800 hover:bg-[var(--surface)] transition-colors text-left">
                                 <span>{{ __($q) }}</span>
                                 <svg class="w-4 h-4 text-slate-400 flex-shrink-0 ml-4 transition-transform"
                                      :class="open === {{ $i }} ? 'rotate-180' : ''"
@@ -131,16 +131,16 @@
             </div>
 
             {{-- INBOX & CALENDAR --}}
-            <div class="rounded-2xl bg-white border border-[#C8D3E0] overflow-hidden">
-                <div class="px-6 py-4 border-b border-[#E8EEF4] flex items-center gap-3">
-                    <div class="w-8 h-8 rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] flex items-center justify-center flex-shrink-0">
+            <div class="rounded-2xl bg-white border border-[var(--line)] overflow-hidden">
+                <div class="px-6 py-4 border-b border-[var(--surface)] flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-[var(--surface)] border border-[var(--line)] flex items-center justify-center flex-shrink-0">
                         <svg class="w-4 h-4 text-[var(--brand)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
                         </svg>
                     </div>
                     <h3 class="text-base font-semibold text-slate-900">{{ __('Chats & Calendar') }}</h3>
                 </div>
-                <div x-data="{ open: null }" class="divide-y divide-[#E8EEF4]">
+                <div x-data="{ open: null }" class="divide-y divide-[var(--surface)]">
                     @foreach([
                         ['How do I start a chat?', 'Open Chats in the sidebar and click + New. Choose a direct message or a group, then search for people by name or email address. There is no subject line — type your message and send it.'],
                         ['Can I send a file in a chat?', 'Yes. Use the paperclip beside the message box, or drop a file anywhere on the conversation. Documents and images up to 10 MB.'],
@@ -149,7 +149,7 @@
                     ] as $i => [$q, $a])
                     <div>
                         <button @click="open = open === {{ $i }} ? null : {{ $i }}"
-                                class="w-full flex items-center justify-between px-6 py-4 text-sm font-medium text-slate-800 hover:bg-[#E8EEF4] transition-colors text-left">
+                                class="w-full flex items-center justify-between px-6 py-4 text-sm font-medium text-slate-800 hover:bg-[var(--surface)] transition-colors text-left">
                             <span>{{ __($q) }}</span>
                             <svg class="w-4 h-4 text-slate-400 flex-shrink-0 ml-4 transition-transform"
                                  :class="open === {{ $i }} ? 'rotate-180' : ''"
@@ -171,14 +171,14 @@
         <div class="space-y-6">
 
             {{-- CONTACT SUPPORT --}}
-            <div class="rounded-2xl bg-white border border-[#C8D3E0] overflow-hidden">
-                <div class="px-6 py-4 border-b border-[#E8EEF4]">
+            <div class="rounded-2xl bg-white border border-[var(--line)] overflow-hidden">
+                <div class="px-6 py-4 border-b border-[var(--surface)]">
                     <h3 class="text-base font-semibold text-slate-900">{{ __('Contact Support') }}</h3>
                     <p class="text-xs text-slate-400 mt-0.5">{{ __("Can't find what you're looking for?") }}</p>
                 </div>
                 <div class="p-5 space-y-4">
                     <a href="mailto:{{ config('tenant.support.email') }}"
-                       class="flex items-center gap-3 rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-4 py-3 hover:bg-[#D8E3EF] transition-colors group">
+                       class="flex items-center gap-3 rounded-lg bg-[var(--surface)] border border-[var(--line)] px-4 py-3 hover:bg-[#D8E3EF] transition-colors group">
                         <div class="w-8 h-8 rounded-md bg-[var(--brand)] flex items-center justify-center flex-shrink-0">
                             <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
@@ -191,7 +191,7 @@
                     </a>
 
                     <a href="tel:{{ config('tenant.support.phone_href') }}"
-                       class="flex items-center gap-3 rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-4 py-3 hover:bg-[#D8E3EF] transition-colors group">
+                       class="flex items-center gap-3 rounded-lg bg-[var(--surface)] border border-[var(--line)] px-4 py-3 hover:bg-[#D8E3EF] transition-colors group">
                         <div class="w-8 h-8 rounded-md bg-[var(--brand)] flex items-center justify-center flex-shrink-0">
                             <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
@@ -204,7 +204,7 @@
                     </a>
 
                     @if(filled(config('tenant.support.office')))
-                        <div class="flex items-center gap-3 rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-4 py-3">
+                        <div class="flex items-center gap-3 rounded-lg bg-[var(--surface)] border border-[var(--line)] px-4 py-3">
                             <div class="w-8 h-8 rounded-md bg-[var(--brand)] flex items-center justify-center flex-shrink-0">
                                 <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
@@ -221,8 +221,8 @@
             </div>
 
             {{-- QUICK LINKS --}}
-            <div class="rounded-2xl bg-white border border-[#C8D3E0] overflow-hidden">
-                <div class="px-6 py-4 border-b border-[#E8EEF4]">
+            <div class="rounded-2xl bg-white border border-[var(--line)] overflow-hidden">
+                <div class="px-6 py-4 border-b border-[var(--surface)]">
                     <h3 class="text-base font-semibold text-slate-900">{{ __('Quick Links') }}</h3>
                 </div>
                 <div class="p-3 space-y-1">
@@ -239,7 +239,7 @@
                     @endphp
                     @foreach($links as [$label, $href])
                         <a href="{{ $href }}"
-                           class="flex items-center justify-between px-4 py-2.5 rounded-lg text-sm text-slate-600 hover:bg-[#E8EEF4] hover:text-[var(--brand)] transition-colors group">
+                           class="flex items-center justify-between px-4 py-2.5 rounded-lg text-sm text-slate-600 hover:bg-[var(--surface)] hover:text-[var(--brand)] transition-colors group">
                             <span>{{ __($label) }}</span>
                             <svg class="w-3.5 h-3.5 text-slate-300 group-hover:text-[var(--brand)] transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
@@ -250,7 +250,7 @@
             </div>
 
             {{-- SYSTEM INFO --}}
-            <div class="rounded-2xl bg-white border border-[#C8D3E0] p-5">
+            <div class="rounded-2xl bg-white border border-[var(--line)] p-5">
                 <p class="text-[10px] font-semibold uppercase tracking-widest text-slate-400 mb-3">{{ __('System Info') }}</p>
                 <div class="space-y-2 text-xs text-slate-500">
                     <div class="flex justify-between">

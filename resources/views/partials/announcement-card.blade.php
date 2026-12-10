@@ -41,7 +41,7 @@
         'department' => [
             'stripe' => 'bg-[var(--brand)]',
             'icon' => 'text-[var(--brand)]',
-            'badge' => 'bg-[#E8EEF4] text-[var(--brand)]',
+            'badge' => 'bg-[var(--surface)] text-[var(--brand)]',
         ],
         'course' => [
             'stripe' => 'bg-slate-300',

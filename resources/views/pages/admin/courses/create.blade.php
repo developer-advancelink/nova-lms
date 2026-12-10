@@ -6,7 +6,7 @@
 @section('content')
 @php
     $label = 'block text-xs font-medium text-slate-600 mb-1.5';
-    $input = 'w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all';
+    $input = 'w-full rounded-lg bg-[var(--surface)] border border-[var(--line)] px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all';
 
     // The department picker exists so the lecturer list can be narrowed to
     // the people who may own the module. An admin who runs one department
@@ -50,7 +50,7 @@
               lecturers: {{ Js::from($lecturers) }},
               get available() { return this.department ? (this.lecturers[this.department] ?? []) : []; }
           }"
-          class="rounded-2xl bg-white border border-[#C8D3E0] overflow-hidden">
+          class="rounded-2xl bg-white border border-[var(--line)] overflow-hidden">
         @csrf
 
         <div class="p-6 space-y-5">
@@ -128,9 +128,9 @@
 
         </div>
 
-        <div class="px-6 py-4 border-t border-[#E8EEF4] flex items-center justify-end gap-3">
+        <div class="px-6 py-4 border-t border-[var(--surface)] flex items-center justify-end gap-3">
             <a href="{{ route('admin.courses.index') }}"
-               class="rounded-lg border border-[#C8D3E0] text-slate-600 text-sm font-medium px-4 py-2 hover:bg-[#E8EEF4] transition-colors">
+               class="rounded-lg border border-[var(--line)] text-slate-600 text-sm font-medium px-4 py-2 hover:bg-[var(--surface)] transition-colors">
                 {{ __('Cancel') }}
             </a>
             <button type="submit"

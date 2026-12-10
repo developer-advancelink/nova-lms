@@ -135,11 +135,11 @@
          self-start because a grid item stretches by default, and a single
          card that stretched would be a tall white rectangle holding a few
          inches of content and a foot of nothing. --}}
-    <div class="rounded-2xl bg-white shadow-sm overflow-hidden divide-y divide-[#C8D3E0] self-start">
+    <div class="rounded-2xl bg-white shadow-sm overflow-hidden divide-y divide-[var(--line)] self-start">
 
         {{-- QUICK ACTIONS --}}
         <div class="p-6">
-            <h3 class="-mx-6 -mt-6 mb-4 px-6 py-3 bg-[#E8EEF4] border-b border-[#C8D3E0] text-base font-semibold text-slate-900">{{ __('Quick actions') }}</h3>
+            <h3 class="-mx-6 -mt-6 mb-4 px-6 py-3 bg-[var(--surface)] border-b border-[var(--line)] text-base font-semibold text-slate-900">{{ __('Quick actions') }}</h3>
             <div class="space-y-2">
                 <a href="/lecturer/courses"
                    class="flex items-center justify-center rounded-xl bg-[var(--brand)] text-white py-2.5 text-sm font-medium
@@ -147,13 +147,13 @@
                     {{ __('New assignment') }}
                 </a>
                 <a href="/lecturer/courses"
-                   class="flex items-center justify-center rounded-xl bg-[#E8EEF4] text-slate-700 py-2.5 text-sm font-medium
+                   class="flex items-center justify-center rounded-xl bg-[var(--surface)] text-slate-700 py-2.5 text-sm font-medium
                           hover:bg-slate-200 transition-colors">
                     {{ __('Post announcement') }}
                 </a>
                 <a href="/lecturer/inbox"
                    class="flex items-center justify-center rounded-xl text-slate-500 py-2.5 text-sm font-medium
-                          hover:bg-[#E8EEF4] transition-colors">
+                          hover:bg-[var(--surface)] transition-colors">
                     {{ __('Open chats') }}
                 </a>
             </div>
@@ -161,7 +161,7 @@
 
         {{-- COMING UP --}}
         <div class="p-6">
-            <div class="-mx-6 -mt-6 mb-4 px-6 py-3 bg-[#E8EEF4] border-b border-[#C8D3E0] flex justify-between items-center">
+            <div class="-mx-6 -mt-6 mb-4 px-6 py-3 bg-[var(--surface)] border-b border-[var(--line)] flex justify-between items-center">
                 <h3 class="text-base font-semibold text-slate-900">{{ __('Coming up') }}</h3>
                 <a href="/lecturer/calendar" class="text-xs font-medium text-sky-700 hover:text-sky-800">
                     {{ __('View calendar') }}
@@ -181,7 +181,7 @@
 
         {{-- RECENT ACTIVITY --}}
         <div class="p-6">
-            <h3 class="-mx-6 -mt-6 mb-4 px-6 py-3 bg-[#E8EEF4] border-b border-[#C8D3E0] text-base font-semibold text-slate-900">{{ __('Recent activity') }}</h3>
+            <h3 class="-mx-6 -mt-6 mb-4 px-6 py-3 bg-[var(--surface)] border-b border-[var(--line)] text-base font-semibold text-slate-900">{{ __('Recent activity') }}</h3>
             <ul class="space-y-3 text-sm">
                 @forelse($recentActivity as $submission)
                     <li class="{{ !$loop->last ? 'border-b border-slate-100 pb-3' : '' }}">

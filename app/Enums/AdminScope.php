@@ -77,7 +77,7 @@ enum AdminScope: string
         return match ($this) {
             self::System => 'bg-slate-100 text-slate-700',
             self::AllDepartments => 'bg-violet-50 text-violet-700',
-            self::OwnDepartment => 'bg-[#E8EEF4] text-[#1B3A5C]',
+            self::OwnDepartment => 'bg-[var(--surface)] text-[var(--brand)]',
         };
     }
 

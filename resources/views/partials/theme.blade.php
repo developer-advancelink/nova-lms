@@ -7,9 +7,11 @@
     variables now, emitted here from the tenant profile, which is what lets
     two builds of the same code look different at runtime.
 
-    Only the brand sits here. The light greys the cards and inputs are built
-    from are surfaces rather than identity: they read correctly under any
-    brand, and leaving them alone kept this change to a third of the size.
+    The cards and their dividers sit here too. They were left as hex literals
+    the first time round, on the grounds that they were neutral greys that
+    would read correctly under any brand. They are neither: both were the
+    Ministry's navy mixed into white, which nothing gave away while navy was
+    the only brand. A green build showed them for what they were.
 
     Belongs in <head> of every page that renders chrome — including the
     sign-in screens, which do not extend the main layout.
@@ -41,5 +43,9 @@
         --shell-line: {{ $theme['shell_line'] }};
         --shell-fg: {{ $theme['shell_fg'] }};
         --shell-dim: {{ $theme['shell_dim'] }};
+
+        /* The cards, inputs and table fills, and the lines between them. */
+        --surface: {{ $theme['surface'] }};
+        --line: {{ $theme['line'] }};
     }
 </style>

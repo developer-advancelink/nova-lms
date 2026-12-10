@@ -45,9 +45,9 @@
     <div class="grid grid-cols-1 xl:grid-cols-3 gap-6 items-start">
 
     {{-- THE BRIEF --}}
-    <div class="xl:col-span-2 rounded-2xl bg-white border border-[#C8D3E0] overflow-hidden">
+    <div class="xl:col-span-2 rounded-2xl bg-white border border-[var(--line)] overflow-hidden">
 
-        <div class="px-6 py-5 border-b border-[#E8EEF4] flex flex-wrap items-start justify-between gap-3">
+        <div class="px-6 py-5 border-b border-[var(--surface)] flex flex-wrap items-start justify-between gap-3">
             <div class="min-w-0">
                 <h2 class="text-xl font-semibold text-slate-900">{{ $assignment->title }}</h2>
                 <p class="text-xs text-slate-400 mt-1">
@@ -90,7 +90,7 @@
                 </div>
             </div>
 
-            <div class="pt-4 border-t border-[#E8EEF4]">
+            <div class="pt-4 border-t border-[var(--surface)]">
                 <p class="text-[10px] uppercase tracking-widest text-slate-400 mb-2">{{ __('Brief') }}</p>
                 @if($assignment->description)
                     {{-- whitespace-pre-line, because a brief typed with line
@@ -108,8 +108,8 @@
     </div>
 
     {{-- YOUR SUBMISSION --}}
-    <div class="rounded-2xl bg-white border border-[#C8D3E0] overflow-hidden">
-        <div class="px-6 py-4 border-b border-[#E8EEF4]">
+    <div class="rounded-2xl bg-white border border-[var(--line)] overflow-hidden">
+        <div class="px-6 py-4 border-b border-[var(--surface)]">
             <h3 class="font-semibold text-slate-900">{{ __('Your submission') }}</h3>
         </div>
 
@@ -131,7 +131,7 @@
 
             @if(! $submission)
                 <div class="flex items-start gap-3">
-                    <span class="rounded-lg {{ $overdue ? 'bg-rose-50 text-rose-600' : 'bg-[#E8EEF4] text-slate-500' }} p-2 flex-shrink-0">
+                    <span class="rounded-lg {{ $overdue ? 'bg-rose-50 text-rose-600' : 'bg-[var(--surface)] text-slate-500' }} p-2 flex-shrink-0">
                         @include('partials.icon', ['name' => $overdue ? 'alert' : 'modules'])
                     </span>
                     <div>
@@ -157,8 +157,8 @@
 
                             <div class="space-y-2">
                                 @foreach($submission->files as $file)
-                                    <div class="rounded-lg border border-[#C8D3E0] bg-[#F7FAFC] px-4 py-3 flex items-center gap-3">
-                                        <span class="rounded-lg bg-[#E8EEF4] text-[var(--brand)] p-2 flex-shrink-0">
+                                    <div class="rounded-lg border border-[var(--line)] bg-[#F7FAFC] px-4 py-3 flex items-center gap-3">
+                                        <span class="rounded-lg bg-[var(--surface)] text-[var(--brand)] p-2 flex-shrink-0">
                                             @include('partials.icon', ['name' => 'modules', 'class' => 'w-4 h-4'])
                                         </span>
                                         <div class="min-w-0 flex-1">
@@ -225,7 +225,7 @@
                         </div>
                     </div>
 
-                    <div class="pt-4 border-t border-[#E8EEF4]">
+                    <div class="pt-4 border-t border-[var(--surface)]">
                         <p class="text-[10px] uppercase tracking-widest text-slate-400 mb-2">{{ __('Feedback') }}</p>
                         @if($submission->feedback)
                             <p class="text-base text-slate-700 leading-relaxed whitespace-pre-line">{{ $submission->feedback }}</p>
@@ -251,7 +251,7 @@
                     <form method="POST"
                           action="{{ route('student.submissions.store', [$course, $assignment]) }}"
                           enctype="multipart/form-data"
-                          class="mt-5 pt-5 border-t border-[#E8EEF4] space-y-3">
+                          class="mt-5 pt-5 border-t border-[var(--surface)] space-y-3">
                         @csrf
 
                         <p class="text-[10px] uppercase tracking-widest text-slate-400">
@@ -272,12 +272,12 @@
                         ])
                     </form>
                 @else
-                    <p class="mt-5 pt-5 border-t border-[#E8EEF4] text-xs text-slate-400">
+                    <p class="mt-5 pt-5 border-t border-[var(--surface)] text-xs text-slate-400">
                         {{ trans_choice('That is the most this assignment will take — :count file. Remove one to attach another.|That is the most this assignment will take — :count files. Remove one to attach another.', \App\Models\Submission::MAX_FILES, ['count' => \App\Models\Submission::MAX_FILES]) }}
                     </p>
                 @endif
             @elseif($submission->hasFiles())
-                <p class="mt-5 pt-5 border-t border-[#E8EEF4] text-xs text-slate-400">
+                <p class="mt-5 pt-5 border-t border-[var(--surface)] text-xs text-slate-400">
                     {{ __('This has been marked, so it can no longer be changed. Speak to your lecturer if something is wrong with it.') }}
                 </p>
             @endif

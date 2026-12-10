@@ -86,9 +86,9 @@
          side into 150px each. Which pane shows is decided here, in Blade, not
          in Alpine: opening a chat is a page load anyway, and this way the
          right pane is correct before Alpine has booted. --}}
-    <div class="{{ $active ? 'hidden md:flex' : 'flex' }} flex-col w-full md:w-80 border-r border-[#C8D3E0] flex-shrink-0 bg-white">
+    <div class="{{ $active ? 'hidden md:flex' : 'flex' }} flex-col w-full md:w-80 border-r border-[var(--line)] flex-shrink-0 bg-white">
 
-        <div class="flex items-center justify-between gap-2 px-4 py-4 border-b border-[#C8D3E0]">
+        <div class="flex items-center justify-between gap-2 px-4 py-4 border-b border-[var(--line)]">
             <span class="text-sm font-semibold text-slate-900" x-text="showArchived ? 'Archived' : 'Chats'"></span>
             <button type="button" @click="openNew()"
                     class="rounded-lg bg-[var(--brand)] text-white text-xs font-medium px-3 py-1.5 hover:bg-[var(--brand-hover)] transition-colors">
@@ -99,14 +99,14 @@
         {{-- Archived is a tab on the same list, not a separate screen. It only
              appears once there is something in it, so an untouched inbox is
              not cluttered by an empty one. --}}
-        <div class="flex border-b border-[#C8D3E0] text-xs" x-show="archivedCount > 0 || showArchived">
+        <div class="flex border-b border-[var(--line)] text-xs" x-show="archivedCount > 0 || showArchived">
             <button type="button" @click="showArchived = false"
-                    :class="!showArchived ? 'font-medium text-[var(--brand)] bg-[#E8EEF4]' : 'text-slate-500 hover:bg-[#E8EEF4]'"
-                    class="flex-1 py-2.5 border-r border-[#C8D3E0] transition-colors">
+                    :class="!showArchived ? 'font-medium text-[var(--brand)] bg-[var(--surface)]' : 'text-slate-500 hover:bg-[var(--surface)]'"
+                    class="flex-1 py-2.5 border-r border-[var(--line)] transition-colors">
                 {{ __('Chats') }}
             </button>
             <button type="button" @click="showArchived = true"
-                    :class="showArchived ? 'font-medium text-[var(--brand)] bg-[#E8EEF4]' : 'text-slate-500 hover:bg-[#E8EEF4]'"
+                    :class="showArchived ? 'font-medium text-[var(--brand)] bg-[var(--surface)]' : 'text-slate-500 hover:bg-[var(--surface)]'"
                     class="flex-1 py-2.5 transition-colors">
                 {{ __('Archived') }}
                 <span x-show="archivedCount" x-text="archivedCount"
@@ -115,18 +115,18 @@
             </button>
         </div>
 
-        <div class="px-3 py-2.5 border-b border-[#C8D3E0]">
+        <div class="px-3 py-2.5 border-b border-[var(--line)]">
             <div class="relative">
                 <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                 </svg>
                 <input type="search" x-model="search" placeholder="{{ __('Search chats...') }}"
-                       class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] pl-9 pr-3 py-2 text-xs text-slate-900
+                       class="w-full rounded-lg bg-[var(--surface)] border border-[var(--line)] pl-9 pr-3 py-2 text-xs text-slate-900
                               placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all">
             </div>
         </div>
 
-        <ul class="flex-1 overflow-y-auto divide-y divide-[#E8EEF4]">
+        <ul class="flex-1 overflow-y-auto divide-y divide-[var(--surface)]">
 
             <template x-if="filteredConversations.length === 0">
                 <li class="px-4 py-10 text-sm text-slate-400 text-center">
@@ -140,7 +140,7 @@
                 {{-- The row is a flex container rather than one big <a>: a form
                      cannot live inside a link, and the menu needs three. --}}
                 <li class="relative flex items-stretch group/row transition-colors"
-                    :class="c.isActive ? 'bg-[#E8EEF4]' : 'hover:bg-[#F2F5F9]'">
+                    :class="c.isActive ? 'bg-[var(--surface)]' : 'hover:bg-[#F2F5F9]'">
 
                     <a :href="'?c=' + c.id" class="flex items-center gap-3 pl-4 pr-1 py-3 min-w-0 flex-1">
 
@@ -181,7 +181,7 @@
                                              rounded-full bg-[var(--brand)] text-white text-[10px] font-bold"></span>
                             </div>
                             <span x-show="c.course" x-text="c.course"
-                                  class="inline-block mt-1 text-[10px] font-medium text-[var(--brand)] bg-[#E8EEF4] border border-[#C8D3E0] rounded-full px-2 py-0.5"></span>
+                                  class="inline-block mt-1 text-[10px] font-medium text-[var(--brand)] bg-[var(--surface)] border border-[var(--line)] rounded-full px-2 py-0.5"></span>
                         </div>
                     </a>
 
@@ -201,12 +201,12 @@
 
                         <div x-show="open" x-cloak style="display:none"
                              @keydown.escape.window="open = false"
-                             class="absolute right-2 top-10 z-30 w-44 rounded-xl bg-white border border-[#C8D3E0] shadow-lg overflow-hidden py-1">
+                             class="absolute right-2 top-10 z-30 w-44 rounded-xl bg-white border border-[var(--line)] shadow-lg overflow-hidden py-1">
 
                             <form method="POST" :action="c.pinUrl">
                                 @csrf
                                 <button type="submit"
-                                        class="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-slate-700 hover:bg-[#E8EEF4] transition-colors text-left">
+                                        class="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-slate-700 hover:bg-[var(--surface)] transition-colors text-left">
                                     <svg class="w-3.5 h-3.5 text-slate-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
                                         <path d="M9.5 1.5a1 1 0 011 0l.5.3 3.2 3.2.3.5a1 1 0 010 1l-2.4 2.4 1.6 4.8a1 1 0 01-1.6 1.1L9 12.2l-3.5 3.5a1 1 0 01-1.4-1.4L7.6 10.8 4.2 8.4a1 1 0 01.1-1.7l4.8-1.6L9.5 1.5z" />
                                     </svg>
@@ -217,7 +217,7 @@
                             <form method="POST" :action="c.archiveUrl">
                                 @csrf
                                 <button type="submit"
-                                        class="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-slate-700 hover:bg-[#E8EEF4] transition-colors text-left">
+                                        class="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-slate-700 hover:bg-[var(--surface)] transition-colors text-left">
                                     <svg class="w-3.5 h-3.5 text-slate-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                               d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
@@ -226,7 +226,7 @@
                                 </button>
                             </form>
 
-                            <div class="border-t border-[#E8EEF4] my-1"></div>
+                            <div class="border-t border-[var(--surface)] my-1"></div>
 
                             {{-- Both open the confirmation below rather than
                                  submitting: a blocked confirm() returns false
@@ -277,7 +277,7 @@
                 {{-- DROP OVERLAY --}}
                 <div x-show="dragging" x-cloak style="display:none"
                      class="absolute inset-0 z-20 m-3 rounded-2xl border-2 border-dashed border-[var(--brand)]
-                            bg-[#E8EEF4]/95 flex flex-col items-center justify-center gap-2 pointer-events-none">
+                            bg-[var(--surface)]/95 flex flex-col items-center justify-center gap-2 pointer-events-none">
                     <svg class="w-8 h-8 text-[var(--brand)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                               d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
@@ -287,9 +287,9 @@
                 </div>
 
                 {{-- HEADER --}}
-                <div class="px-4 sm:px-6 py-3 bg-white border-b border-[#C8D3E0] flex items-center gap-3 flex-shrink-0">
+                <div class="px-4 sm:px-6 py-3 bg-white border-b border-[var(--line)] flex items-center gap-3 flex-shrink-0">
 
-                    <a href="?" class="md:hidden rounded-lg p-1.5 text-slate-500 hover:bg-[#E8EEF4] transition-colors flex-shrink-0">
+                    <a href="?" class="md:hidden rounded-lg p-1.5 text-slate-500 hover:bg-[var(--surface)] transition-colors flex-shrink-0">
                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
                         </svg>
@@ -316,7 +316,7 @@
                     </div>
 
                     @if($active->is_group)
-                        <span class="hidden sm:inline-flex text-[11px] font-medium text-[var(--brand)] bg-[#E8EEF4] border border-[#C8D3E0] rounded-full px-2.5 py-0.5 flex-shrink-0">
+                        <span class="hidden sm:inline-flex text-[11px] font-medium text-[var(--brand)] bg-[var(--surface)] border border-[var(--line)] rounded-full px-2.5 py-0.5 flex-shrink-0">
                             {{ $active->participants->count() }} members
                         </span>
                     @endif
@@ -338,7 +338,7 @@
                             {{-- DAY SEPARATOR --}}
                             <template x-if="i === 0 || messages[i - 1].day !== m.day">
                                 <div class="flex justify-center my-4">
-                                    <span class="text-[10px] font-medium text-slate-500 bg-white border border-[#C8D3E0] rounded-full px-3 py-1"
+                                    <span class="text-[10px] font-medium text-slate-500 bg-white border border-[var(--line)] rounded-full px-3 py-1"
                                           x-text="m.day"></span>
                                 </div>
                             </template>
@@ -378,7 +378,7 @@
                                         <template x-if="m.attachment && !m.attachment.isImage">
                                             <a :href="m.attachment.url" download
                                                class="flex items-center gap-2.5 mb-1.5 rounded-lg px-2.5 py-2 transition-colors"
-                                               :class="m.isOwn ? 'bg-white/10 hover:bg-white/20' : 'bg-[#E8EEF4] hover:bg-[#C8D3E0]'">
+                                               :class="m.isOwn ? 'bg-white/10 hover:bg-white/20' : 'bg-[var(--surface)] hover:bg-[var(--line)]'">
                                                 <svg class="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                                           d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
@@ -405,7 +405,7 @@
                                                          outline-none focus:ring-2 focus:ring-[var(--brand)] resize-none"></textarea>
                                         <div class="flex justify-end gap-2 mt-1.5">
                                             <button type="button" @click="cancelEdit()"
-                                                    class="text-xs font-medium text-slate-500 border border-[#C8D3E0] bg-white rounded-lg px-3 py-1 hover:bg-[#E8EEF4] transition-colors">
+                                                    class="text-xs font-medium text-slate-500 border border-[var(--line)] bg-white rounded-lg px-3 py-1 hover:bg-[var(--surface)] transition-colors">
                                                 {{ __('Cancel') }}
                                             </button>
                                             <button type="button" @click="saveEdit(m)"
@@ -434,7 +434,7 @@
                                         <p class="text-xs font-medium text-rose-700 mb-2">{{ __('Delete this message?') }}</p>
                                         <div class="flex gap-2">
                                             <button type="button" @click="deletingId = null"
-                                                    class="text-xs font-medium text-slate-600 border border-[#C8D3E0] bg-white rounded-lg px-2.5 py-1 hover:bg-[#E8EEF4] transition-colors">
+                                                    class="text-xs font-medium text-slate-600 border border-[var(--line)] bg-white rounded-lg px-2.5 py-1 hover:bg-[var(--surface)] transition-colors">
                                                 {{ __('Cancel') }}
                                             </button>
                                             <button type="button" @click="doDelete(m)"
@@ -452,14 +452,14 @@
                 </div>
 
                 {{-- COMPOSER --}}
-                <div class="bg-white border-t border-[#C8D3E0] px-3 sm:px-4 py-3 flex-shrink-0">
+                <div class="bg-white border-t border-[var(--line)] px-3 sm:px-4 py-3 flex-shrink-0">
 
                     <p x-show="error" x-cloak style="display:none" x-text="error"
                        class="mb-2 text-xs font-medium text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-1.5"></p>
 
                     {{-- ATTACHED FILE CHIP --}}
                     <div x-show="fileName" x-cloak style="display:none"
-                         class="mb-2 inline-flex items-center gap-2 rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-1.5 max-w-full">
+                         class="mb-2 inline-flex items-center gap-2 rounded-lg bg-[var(--surface)] border border-[var(--line)] px-3 py-1.5 max-w-full">
                         <svg class="w-4 h-4 text-[var(--brand)] flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                   d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
@@ -477,7 +477,7 @@
                                @change="pickFile($event.target.files)">
 
                         <button type="button" @click="$refs.file.click()" title="{{ __('Attach a file') }}"
-                                class="rounded-full p-2.5 text-slate-500 hover:bg-[#E8EEF4] hover:text-[var(--brand)] transition-colors flex-shrink-0">
+                                class="rounded-full p-2.5 text-slate-500 hover:bg-[var(--surface)] hover:text-[var(--brand)] transition-colors flex-shrink-0">
                             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                       d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
@@ -491,7 +491,7 @@
                                   @keydown.enter="if (! $event.shiftKey) { $event.preventDefault(); send(); }"
                                   @input="autoGrow()"
                                   placeholder="{{ __('Type a message...') }}"
-                                  class="flex-1 min-w-0 rounded-2xl bg-[#E8EEF4] border border-[#C8D3E0] px-4 py-2.5 text-sm text-slate-900
+                                  class="flex-1 min-w-0 rounded-2xl bg-[var(--surface)] border border-[var(--line)] px-4 py-2.5 text-sm text-slate-900
                                          placeholder:text-slate-400 resize-none outline-none focus:ring-2 focus:ring-[var(--brand)]
                                          focus:bg-white transition-all max-h-32"></textarea>
 
@@ -515,7 +515,7 @@
 
             {{-- EMPTY STATE --}}
             <div class="flex-1 flex flex-col items-center justify-center gap-3 px-6 text-center">
-                <div class="w-14 h-14 rounded-2xl bg-[#E8EEF4] border border-[#C8D3E0] flex items-center justify-center">
+                <div class="w-14 h-14 rounded-2xl bg-[var(--surface)] border border-[var(--line)] flex items-center justify-center">
                     <svg class="w-7 h-7 text-[var(--brand)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                               d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
@@ -569,9 +569,9 @@
 
             </div>
 
-            <div class="border-t border-[#C8D3E0] px-6 py-3 flex justify-end items-center gap-2 bg-[#F2F5F9]">
+            <div class="border-t border-[var(--line)] px-6 py-3 flex justify-end items-center gap-2 bg-[#F2F5F9]">
                 <button type="button" @click="pending = null"
-                        class="text-xs font-medium text-slate-600 border border-[#C8D3E0] bg-white rounded-lg px-3 py-1.5 hover:bg-[#E8EEF4] transition-colors">
+                        class="text-xs font-medium text-slate-600 border border-[var(--line)] bg-white rounded-lg px-3 py-1.5 hover:bg-[var(--surface)] transition-colors">
                     {{ __('Cancel') }}
                 </button>
                 <form method="POST"
@@ -598,10 +598,10 @@
 
         <div class="w-full max-w-lg rounded-2xl bg-white shadow-xl overflow-hidden flex flex-col max-h-[90vh]">
 
-            <div class="px-6 py-4 border-b border-[#C8D3E0] flex items-center justify-between flex-shrink-0">
+            <div class="px-6 py-4 border-b border-[var(--line)] flex items-center justify-between flex-shrink-0">
                 <h2 class="text-base font-semibold text-slate-900">{{ __('New chat') }}</h2>
                 <button type="button" @click="showNew = false"
-                        class="rounded-lg p-1.5 text-slate-400 hover:bg-[#E8EEF4] hover:text-slate-700 transition-colors">
+                        class="rounded-lg p-1.5 text-slate-400 hover:bg-[var(--surface)] hover:text-slate-700 transition-colors">
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                     </svg>
@@ -614,14 +614,14 @@
 
                 {{-- DIRECT / GROUP --}}
                 <div class="px-6 pt-4 flex-shrink-0">
-                    <div class="flex rounded-lg border border-[#C8D3E0] overflow-hidden text-xs">
+                    <div class="flex rounded-lg border border-[var(--line)] overflow-hidden text-xs">
                         <button type="button" @click="setType('direct')"
-                                :class="newType === 'direct' ? 'bg-[var(--brand)] text-white font-medium' : 'text-slate-600 hover:bg-[#E8EEF4]'"
-                                class="flex-1 py-2 border-r border-[#C8D3E0] transition-colors">
+                                :class="newType === 'direct' ? 'bg-[var(--brand)] text-white font-medium' : 'text-slate-600 hover:bg-[var(--surface)]'"
+                                class="flex-1 py-2 border-r border-[var(--line)] transition-colors">
                             {{ __('Direct message') }}
                         </button>
                         <button type="button" @click="setType('group')"
-                                :class="newType === 'group' ? 'bg-[var(--brand)] text-white font-medium' : 'text-slate-600 hover:bg-[#E8EEF4]'"
+                                :class="newType === 'group' ? 'bg-[var(--brand)] text-white font-medium' : 'text-slate-600 hover:bg-[var(--surface)]'"
                                 class="flex-1 py-2 transition-colors">
                             {{ __('Group chat') }}
                         </button>
@@ -643,7 +643,7 @@
                         <label class="block text-xs font-semibold text-slate-500 uppercase tracking-widest mb-1.5">{{ __('Group name') }}</label>
                         <input type="text" name="name" x-model="newName" maxlength="80"
                                placeholder="{{ __('e.g. AGR101 Study Group') }}"
-                               class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2 text-sm text-slate-900
+                               class="w-full rounded-lg bg-[var(--surface)] border border-[var(--line)] px-3 py-2 text-sm text-slate-900
                                       placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all">
                     </div>
 
@@ -651,7 +651,7 @@
                     <div>
                         <label class="block text-xs font-semibold text-slate-500 uppercase tracking-widest mb-1.5">{{ __('Module (optional)') }}</label>
                         <select name="course_id"
-                                class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2 text-sm text-slate-600
+                                class="w-full rounded-lg bg-[var(--surface)] border border-[var(--line)] px-3 py-2 text-sm text-slate-600
                                        outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all">
                             <option value="">{{ __('No module') }}</option>
                             @foreach($inboxCourses ?? [] as $course)
@@ -668,7 +668,7 @@
                         </label>
 
                         <input type="search" x-model="recipientSearch" placeholder="{{ __('Search by name or email...') }}"
-                               class="w-full mb-2 rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2 text-sm text-slate-900
+                               class="w-full mb-2 rounded-lg bg-[var(--surface)] border border-[var(--line)] px-3 py-2 text-sm text-slate-900
                                       placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all">
 
                         {{-- One field either way; the name changes with the mode --}}
@@ -676,7 +676,7 @@
                             <input type="hidden" :name="newType === 'group' ? 'participants[]' : 'recipient_id'" :value="id">
                         </template>
 
-                        <ul class="rounded-lg border border-[#C8D3E0] divide-y divide-[#E8EEF4] max-h-56 overflow-y-auto">
+                        <ul class="rounded-lg border border-[var(--line)] divide-y divide-[var(--surface)] max-h-56 overflow-y-auto">
 
                             <template x-if="filteredRecipients.length === 0">
                                 <li class="px-4 py-6 text-xs text-slate-400 text-center">
@@ -689,7 +689,7 @@
                                 <li>
                                     <button type="button" @click="togglePick(r.id)"
                                             class="w-full flex items-center gap-3 px-3 py-2.5 text-left transition-colors"
-                                            :class="picked.includes(r.id) ? 'bg-[#E8EEF4]' : 'hover:bg-[#F2F5F9]'">
+                                            :class="picked.includes(r.id) ? 'bg-[var(--surface)]' : 'hover:bg-[#F2F5F9]'">
                                         <div class="w-8 h-8 rounded-full bg-[var(--accent)] text-[var(--ink)] flex items-center justify-center text-[10px] font-bold flex-shrink-0"
                                              x-text="r.initials"></div>
                                         <div class="min-w-0 flex-1">
@@ -714,7 +714,7 @@
 
                 </div>
 
-                <div class="border-t border-[#C8D3E0] px-6 py-3 flex justify-between items-center flex-shrink-0 bg-[#F2F5F9]">
+                <div class="border-t border-[var(--line)] px-6 py-3 flex justify-between items-center flex-shrink-0 bg-[#F2F5F9]">
                     <button type="button" @click="showNew = false"
                             class="text-xs font-medium text-slate-500 hover:text-slate-700 transition-colors">
                         {{ __('Cancel') }}

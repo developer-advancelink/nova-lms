@@ -11,6 +11,8 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     protected $fillable = [
+        'is_counsellor',
+        'alerts_seen_at',
         'name',
         'email',
         'password',
@@ -30,6 +32,8 @@ class User extends Authenticatable
     protected function casts(): array
     {
         return [
+            'is_counsellor' => 'boolean',
+            'alerts_seen_at' => 'datetime',
             'email_verified_at' => 'datetime',
             'password'          => 'hashed',
         ];
@@ -57,6 +61,22 @@ class User extends Authenticatable
     public function isStudent(): bool
     {
         return $this->role === 'student';
+    }
+
+    /**
+     * A lecturer who works across the whole caseload rather than a roster.
+     *
+     * A flag and not a fourth role, for the same reason the admin kinds
+     * below are not three roles: `role` is compared to raw strings in the
+     * layouts, sidebar, footer, middleware and route closures, and a new
+     * value would make every `=== 'lecturer'` silently false on the one
+     * account that most needs those screens to work. Only the reach
+     * differs, and it is read in two places -- here and the profiling
+     * routes.
+     */
+    public function isCounsellor(): bool
+    {
+        return $this->isLecturer() && (bool) $this->is_counsellor;
     }
 
     /*
@@ -280,6 +300,76 @@ class User extends Authenticatable
     public static function roleOrderSql(): string
     {
         return "case role when 'student' then 1 when 'lecturer' then 2 when 'admin' then 3 else 4 end";
+    }
+
+    public function rehabilitationPlan()
+    {
+        return $this->hasOne(\App\Models\RehabilitationPlan::class);
+    }
+
+    /**
+     * The sitting that counts: the most recent one.
+     *
+     * Every screen that asks for "their profile" means this one -- the open
+     * sitting while one is open, and otherwise the last thing they said.
+     * Keeping the singular name is what let the questionnaire become a
+     * history without any of those screens changing.
+     */
+    public function psychologicalProfile()
+    {
+        return $this->hasOne(\App\Models\PsychologicalProfile::class)->latestOfMany();
+    }
+
+    /** Reads of this person's profile, newest first. */
+    public function profileAccesses()
+    {
+        return $this->hasMany(\App\Models\ProfileAccess::class, 'subject_id')->latest();
+    }
+
+    public function caseFile()
+    {
+        return $this->hasOne(\App\Models\CaseFile::class);
+    }
+
+    /** Every sitting, newest first. */
+    public function psychologicalProfiles()
+    {
+        return $this->hasMany(\App\Models\PsychologicalProfile::class)->orderByDesc('id');
+    }
+
+    /** The finished sittings only, oldest first, for showing a direction. */
+    public function completedProfiles()
+    {
+        return $this->hasMany(\App\Models\PsychologicalProfile::class)
+            ->whereNotNull('completed_at')
+            ->orderBy('id');
+    }
+
+    /**
+     * Whether this lecturer teaches that student.
+     *
+     * The access rule for a psychological profile, and deliberately narrower
+     * than the department: a profile is read by the counsellor working with
+     * the person, not by everyone who happens to share a department code
+     * with them. A lecturer teaching none of their modules has no business
+     * in it.
+     */
+    public function teaches(User $student): bool
+    {
+        if (! $this->isLecturer() || ! $student->isStudent()) {
+            return false;
+        }
+
+        // A counsellor's caseload is everybody. That is the job: they are
+        // not teaching these people, they are planning for them.
+        if ($this->isCounsellor()) {
+            return true;
+        }
+
+        return \App\Models\Enrollment::query()
+            ->where('user_id', $student->id)
+            ->whereIn('course_id', $this->taughtCourses()->select('id'))
+            ->exists();
     }
 
     public function enrollments()

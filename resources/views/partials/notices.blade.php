@@ -23,16 +23,16 @@
 @endphp
 
 @if($notices->isNotEmpty())
-    <div x-data="{ all: false }" class="rounded-2xl bg-white border border-[#C8D3E0] overflow-hidden">
+    <div x-data="{ all: false }" class="rounded-2xl bg-white border border-[var(--line)] overflow-hidden">
 
-        <div class="px-5 py-3 border-b border-[#E8EEF4] flex items-center justify-between gap-3">
+        <div class="px-5 py-3 border-b border-[var(--surface)] flex items-center justify-between gap-3">
             <h2 class="text-sm font-semibold text-slate-900">{{ __('Announcements') }}</h2>
             <span class="text-xs text-slate-400">
                 {{ trans_choice(':count notice|:count notices', $notices->count(), ['count' => $notices->count()]) }}
             </span>
         </div>
 
-        <div class="divide-y divide-[#E8EEF4]">
+        <div class="divide-y divide-[var(--surface)]">
             @foreach($notices as $index => $notice)
                 <div @if($index >= $shown) x-show="all" x-cloak @endif>
                     @include('partials.announcement-card', ['announcement' => $notice])
@@ -42,8 +42,8 @@
 
         @if($hidden > 0)
             <button type="button" @click="all = ! all"
-                    class="w-full px-5 py-2.5 border-t border-[#E8EEF4] bg-[#F7FAFC]
-                           text-xs font-medium text-[var(--brand)] hover:bg-[#E8EEF4] transition-colors">
+                    class="w-full px-5 py-2.5 border-t border-[var(--surface)] bg-[#F7FAFC]
+                           text-xs font-medium text-[var(--brand)] hover:bg-[var(--surface)] transition-colors">
                 <span x-show="! all">
                     {{ trans_choice('Show :count older notice|Show :count older notices', $hidden, ['count' => $hidden]) }}
                 </span>

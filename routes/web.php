@@ -12,6 +12,7 @@ use App\Http\Controllers\Chat;
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\Lecturer;
 use App\Http\Controllers\Student;
+use App\Http\Controllers\Profiling;
 
 /*
 |--------------------------------------------------------------------------
@@ -21,6 +22,23 @@ use App\Http\Controllers\Student;
 | a visitor who cannot read the form yet is exactly who needs it.
 */
 Route::post('/locale', [LocaleController::class, 'update'])->name('locale.update');
+
+/*
+|--------------------------------------------------------------------------
+| Alerts
+|--------------------------------------------------------------------------
+| Opening the bell marks what is in it as seen. A POST rather than a link,
+| so nothing that prefetches a URL can decide on somebody's behalf that
+| they have looked.
+*/
+Route::post('/alerts/seen', function (\Illuminate\Http\Request $request, \App\Services\AlertService $alerts) {
+    $alerts->markSeen(\Illuminate\Support\Facades\Auth::user());
+
+    // The bell calls this in the background while its panel is open, so
+    // there is nothing to redirect to; a redirect would only be followed
+    // and thrown away.
+    return $request->expectsJson() ? response()->noContent() : back();
+})->middleware('auth')->name('alerts.seen');
 
 /*
 |--------------------------------------------------------------------------
@@ -162,6 +180,76 @@ Route::middleware(['auth', 'student'])->group(function () {
 
     Route::get('/help', HelpController::class);
 });
+
+/*
+|--------------------------------------------------------------------------
+| Psychological profiling
+|--------------------------------------------------------------------------
+| Only mounted where the institution's profile asks for it -- the custodial
+| build does, the others do not, and `profiling` 404s the lot where it is
+| off rather than advertising screens that are not there.
+|
+| Two audiences, deliberately separated. A student takes the questionnaire
+| and reads their own result; a lecturer reads the counsellor's view of a
+| student they actually teach. Neither route can reach the other's screen.
+*/
+Route::middleware(['auth', 'student', 'profiling'])
+    ->prefix('profiling')
+    ->name('profiling.')
+    ->group(function () {
+
+        Route::get('/', [Profiling\QuestionnaireController::class, 'intro'])->name('intro');
+
+        Route::get('/part/{part}', [Profiling\QuestionnaireController::class, 'show'])
+            ->whereNumber('part')
+            ->name('part');
+
+        Route::post('/part/{part}', [Profiling\QuestionnaireController::class, 'store'])
+            ->whereNumber('part')
+            ->name('part.store');
+
+        // Saying no is a recorded answer, not an absence of one.
+        Route::post('/not-now', [Profiling\QuestionnaireController::class, 'defer'])->name('defer');
+
+        Route::get('/results', [Profiling\ResultsController::class, 'show'])->name('results');
+    });
+
+Route::middleware(['auth', 'lecturer', 'profiling'])
+    ->prefix('lecturer/profiling')
+    ->name('profiling.')
+    ->group(function () {
+
+        // 404s for a student this lecturer does not teach: see
+        // ResultsController::review().
+        Route::get('/{student}', [Profiling\ResultsController::class, 'review'])->name('review');
+
+        // Recording what the person said about their own result. The
+        // promise is on their page; this is the thing that keeps it.
+        Route::post('/{student}/note', [Profiling\ResultsController::class, 'note'])->name('note');
+    });
+
+// The caseload. A counsellor plans for everybody, so these sit behind a gate
+// of their own rather than beside the roster screens every lecturer sees.
+Route::middleware(['auth', 'lecturer', 'profiling', 'counsellor'])
+    ->prefix('lecturer/caseload')
+    ->name('profiling.')
+    ->group(function () {
+
+        Route::get('/', [Profiling\CaseloadController::class, 'dashboard'])->name('caseload');
+        Route::get('/plans', [Profiling\CaseloadController::class, 'plans'])->name('plans');
+        Route::get('/programmes', [Profiling\CaseloadController::class, 'programmes'])->name('programmes');
+
+        Route::get('/plans/{student}', [Profiling\CaseloadController::class, 'plan'])->name('plan');
+
+        // Confirming the needs is what brings a plan into existence, and
+        // revising them pulls any approval back with it.
+        Route::post('/plans/{student}/draft', [Profiling\CaseloadController::class, 'draft'])->name('plan.draft');
+        Route::post('/plans/{student}/approve', [Profiling\CaseloadController::class, 'approve'])->name('plan.approve');
+
+        // Opening the next sitting is the counsellor's, so that answering
+        // again stays an appointment rather than a form left lying open.
+        Route::post('/reassess/{student}', [Profiling\CaseloadController::class, 'reassess'])->name('reassess');
+    });
 
 /*
 |--------------------------------------------------------------------------

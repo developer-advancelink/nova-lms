@@ -7,7 +7,7 @@
 @php
     $roleLabels = ['student' => 'Student', 'lecturer' => 'Lecturer', 'admin' => 'Administrator'];
     $label = 'block text-xs font-medium text-slate-600 mb-1.5';
-    $input = 'w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all';
+    $input = 'w-full rounded-lg bg-[var(--surface)] border border-[var(--line)] px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all';
     $isSelf = $user->is(Auth::user());
 @endphp
 
@@ -34,7 +34,7 @@
               role: '{{ old('role', $user->role) }}',
               scope: '{{ old('admin_scope', $user->admin_scope ?? $scopes[0]->value) }}',
           }"
-          class="rounded-2xl bg-white border border-[#C8D3E0] overflow-hidden">
+          class="rounded-2xl bg-white border border-[var(--line)] overflow-hidden">
         @csrf
         @method('PATCH')
 
@@ -82,7 +82,7 @@
                         <input type="hidden" name="admin_scope" :value="role === 'admin' ? '{{ $user->admin_scope ?? $scopes[0]->value }}' : ''">
                         <input type="text" readonly
                                value="{{ $user->adminScope()?->label() ?? $scopes[0]->label() }}"
-                               class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-500 cursor-not-allowed outline-none">
+                               class="w-full rounded-lg bg-[var(--surface)] border border-[var(--line)] px-3 py-2.5 text-sm text-slate-500 cursor-not-allowed outline-none">
                         @if($isSelf)
                             <p class="text-xs text-slate-400 mt-1.5">{{ __('You cannot change your own level of access.') }}</p>
                         @endif
@@ -104,12 +104,12 @@
                         <input type="hidden" name="department" value="{{ $user->department }}">
                         <input type="text" readonly
                                value="{{ $user->departmentEnum()?->label() ?? 'None' }}"
-                               class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-500 cursor-not-allowed outline-none">
+                               class="w-full rounded-lg bg-[var(--surface)] border border-[var(--line)] px-3 py-2.5 text-sm text-slate-500 cursor-not-allowed outline-none">
                         <p class="text-xs text-slate-400 mt-1.5">{{ __('You cannot change your own department.') }}</p>
                     @elseif(count($departments) === 1)
                         <input type="hidden" name="department" value="{{ $departments[0]->value }}">
                         <input type="text" value="{{ $departments[0]->label() }}" readonly
-                               class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-500 cursor-not-allowed outline-none">
+                               class="w-full rounded-lg bg-[var(--surface)] border border-[var(--line)] px-3 py-2.5 text-sm text-slate-500 cursor-not-allowed outline-none">
                     @else
                         <select id="department" name="department" class="{{ $input }}">
                             <option value="">{{ __('Select a department') }}</option>
@@ -171,7 +171,7 @@
 
         </div>
 
-        <div class="px-6 py-4 border-t border-[#E8EEF4] flex items-center justify-end">
+        <div class="px-6 py-4 border-t border-[var(--surface)] flex items-center justify-end">
             <button type="submit"
                     class="rounded-lg bg-[var(--brand)] text-white text-sm font-medium px-4 py-2 hover:bg-[var(--brand-hover)] transition-colors">
                 {{ __('Save changes') }}
@@ -181,10 +181,10 @@
 
     {{-- PASSWORD RESET --}}
     <form method="POST" action="{{ route('admin.users.password', $user) }}"
-          class="rounded-2xl bg-white border border-[#C8D3E0] overflow-hidden">
+          class="rounded-2xl bg-white border border-[var(--line)] overflow-hidden">
         @csrf
 
-        <div class="px-6 py-4 border-b border-[#E8EEF4]">
+        <div class="px-6 py-4 border-b border-[var(--surface)]">
             <h3 class="font-semibold text-slate-900">{{ __('Reset password') }}</h3>
             <p class="text-xs text-slate-500 mt-0.5">
                 {{ __('NOVA does not send email, so set a new password here and pass it on directly.') }}
@@ -202,9 +202,9 @@
             </div>
         </div>
 
-        <div class="px-6 py-4 border-t border-[#E8EEF4] flex items-center justify-end">
+        <div class="px-6 py-4 border-t border-[var(--surface)] flex items-center justify-end">
             <button type="submit"
-                    class="rounded-lg border border-[#C8D3E0] text-slate-600 text-sm font-medium px-4 py-2 hover:bg-[#E8EEF4] transition-colors">
+                    class="rounded-lg border border-[var(--line)] text-slate-600 text-sm font-medium px-4 py-2 hover:bg-[var(--surface)] transition-colors">
                 {{ __('Reset password') }}
             </button>
         </div>

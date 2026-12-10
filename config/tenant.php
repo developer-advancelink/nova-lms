@@ -10,8 +10,10 @@
 | Blade in seven files and hoping none were missed.
 |
 | APP_TENANT picks a profile. 'mod' reproduces the Ministry of Defence build
-| exactly; 'demo' is an invented polytechnic for pitching to institutions who
-| should not be looking at another client's branding or people.
+| exactly; 'penjara' and 'narkotik' are the Prisons Department and the
+| Narcotics Control Bureau, the same product in each client's own colours;
+| 'demo' is an invented polytechnic for pitching to institutions who should
+| not be looking at another client's branding or people.
 |
 | A profile is read at config-load, so the rest of the app just asks for
 | config('tenant.name') and never learns that profiles exist.
@@ -25,6 +27,13 @@
 $profiles = [
 
     'mod' => [
+        // Features this institution has bought. Absent means off: a profile
+        // that says nothing about profiling does not get it, which is what
+        // keeps a half-finished feature out of a client's build by default.
+        'features' => [
+            'profiling' => false,
+        ],
+
         'name' => 'Ministry of Defence, Brunei Darussalam',
         // Says what NOVA is without naming the institution it was built
         // for: this deployment would rather not announce itself on its own
@@ -86,6 +95,15 @@ $profiles = [
             'shell_line' => '#1F2937',
             'shell_fg' => '#9CA3AF',
             'shell_dim' => '#6B7280',
+
+            // The cards and their dividers. These were hex literals in the
+            // views, described there as neutral greys that would read
+            // correctly under any brand. They are not neutral: both are this
+            // navy mixed into white, which is invisible while the navy is
+            // the only brand and wrong the moment it is not. Unchanged here,
+            // so the Ministry build looks exactly as it did.
+            'surface' => '#E8EEF4',
+            'line' => '#C8D3E0',
         ],
         'departments' => [
             ['code' => 'SPT', 'name' => 'Sekolah Pertukangan Tentera (SPT)', 'accent' => 'sky'],
@@ -94,6 +112,13 @@ $profiles = [
     ],
 
     'demo' => [
+        // Features this institution has bought. Absent means off: a profile
+        // that says nothing about profiling does not get it, which is what
+        // keeps a half-finished feature out of a client's build by default.
+        'features' => [
+            'profiling' => false,
+        ],
+
         // Names nobody. An invented institution still asks the room to
         // imagine a different college than their own; a placeholder lets
         // them put themselves in it. The phone number is in the 555 range
@@ -153,6 +178,11 @@ $profiles = [
             'shell_line' => '#11504A',
             'shell_fg' => '#9DC4BF',
             'shell_dim' => '#6E9A95',
+
+            // Teal mixed into white, so the cards sit in the same family as
+            // the rails instead of carrying a trace of navy.
+            'surface' => '#E4EEEC',
+            'line' => '#C2D6D2',
         ],
 
         // Four, deliberately. Two could be mistaken for a limit; four shows
@@ -165,11 +195,151 @@ $profiles = [
         ],
     ],
 
+
+    // Jabatan Penjara. Pine green and brass: green is the colour
+    // rehabilitation is spoken about in, and it stays institutional without
+    // reaching for the navy every uniformed service defaults to. Brass
+    // rather than the Ministry's gold, a half-step warmer and duller, so the
+    // two builds are not mistaken for each other across a table.
+    'penjara' => [
+        // Features this institution has bought. Absent means off: a profile
+        // that says nothing about profiling does not get it, which is what
+        // keeps a half-finished feature out of a client's build by default.
+        'features' => [
+            'profiling' => true,
+        ],
+
+        'name' => 'Jabatan Penjara, Brunei Darussalam',
+        'tagline' => 'A digital learning platform.',
+
+        'support' => [
+            'email' => 'support@nova.edu',
+            'admin_email' => 'admin@nova.edu',
+            'phone' => '+673 238 2323',
+            'phone_href' => '+6732382323',
+            // Empty for the same reason as the Ministry's: a custodial
+            // service would rather not publish an address on a sign-in
+            // screen that anybody can reach.
+            'office' => '',
+            'office_short' => '',
+        ],
+
+        'email_domain' => 'nova.edu',
+
+        'locales' => [
+            'en' => 'English',
+            'ms' => 'Bahasa Melayu',
+        ],
+
+        'theme' => [
+            'brand' => '#1E4D3C',
+            'brand_hover' => '#2A6A52',
+            'accent' => '#C08A2E',
+            'accent_hover' => '#D49C3C',
+            'ink' => '#0C241C',
+            'canvas' => '#17402F',
+            'canvas_from' => '#1B4A37',
+            'canvas_to' => '#123326',
+
+            'shell' => '#14241E',
+            'shell_hover' => '#1E3A30',
+            'shell_active' => '#2B5244',
+            'shell_line' => '#1E3A30',
+            'shell_fg' => '#9FB8AE',
+            'shell_dim' => '#6E8A80',
+
+            'surface' => '#E7EFE9',
+            'line' => '#C6D7CB',
+        ],
+
+        'departments' => [
+            ['code' => 'VOC', 'name' => 'Vocational Training',       'accent' => 'emerald'],
+            ['code' => 'REH', 'name' => 'Rehabilitation Programmes', 'accent' => 'sky'],
+        ],
+    ],
+
+    // Biro Kawalan Narkotik. Oxblood and ochre. Enforcement agencies that
+    // are not the military tend to this end of the spectrum, and it is the
+    // one hue that cannot be confused with either the Ministry's navy or the
+    // prison's green at a glance -- which matters when three builds of the
+    // same product are being shown in the same week.
+    'narkotik' => [
+        // Features this institution has bought. Absent means off: a profile
+        // that says nothing about profiling does not get it, which is what
+        // keeps a half-finished feature out of a client's build by default.
+        //
+        // The bureau runs rehabilitation as well as enforcement, so its
+        // participants are people with drug convictions rather than only
+        // officers in training -- which is what the profiling screens are
+        // for. Its case files are drug offences throughout.
+        'features' => [
+            'profiling' => true,
+        ],
+
+        'name' => 'Biro Kawalan Narkotik, Brunei Darussalam',
+        'tagline' => 'A digital learning platform.',
+
+        'support' => [
+            'email' => 'support@nova.edu',
+            'admin_email' => 'admin@nova.edu',
+            'phone' => '+673 238 2323',
+            'phone_href' => '+6732382323',
+            'office' => '',
+            'office_short' => '',
+        ],
+
+        'email_domain' => 'nova.edu',
+
+        'locales' => [
+            'en' => 'English',
+            'ms' => 'Bahasa Melayu',
+        ],
+
+        'theme' => [
+            'brand' => '#7A2430',
+            'brand_hover' => '#96303E',
+            'accent' => '#C8963E',
+            'accent_hover' => '#DBA94F',
+            'ink' => '#2A0D12',
+            'canvas' => '#5E1C26',
+            'canvas_from' => '#6B2029',
+            'canvas_to' => '#4A151E',
+
+            'shell' => '#241317',
+            'shell_hover' => '#3A1D23',
+            'shell_active' => '#552A33',
+            'shell_line' => '#3A1D23',
+            'shell_fg' => '#C0A3A7',
+            'shell_dim' => '#8E7275',
+
+            'surface' => '#F3EAEB',
+            'line' => '#DEC8CB',
+        ],
+
+        'departments' => [
+            ['code' => 'ENF', 'name' => 'Enforcement Training',    'accent' => 'violet'],
+            ['code' => 'PRV', 'name' => 'Prevention & Education',  'accent' => 'amber'],
+        ],
+    ],
+
 ];
 
-$key = env('APP_TENANT', 'mod');
+$key = isset($profiles[env('APP_TENANT', 'mod')]) ? env('APP_TENANT', 'mod') : 'mod';
+
+$content = require __DIR__.'/modules/'.$key.'.php';
 
 return array_merge(
-    $profiles[$key] ?? $profiles['mod'],
-    ['key' => isset($profiles[$key]) ? $key : 'mod'],
+    $profiles[$key],
+    [
+        'key' => $key,
+
+        // What this institution teaches, in its own file because it is the
+        // longest thing a profile owns. Slots A1-A3 belong to the first
+        // department above and B1-B5 to the second, so the seeders never
+        // name a department: that is what lets one walkthrough be shown to
+        // three clients, each in their own trade.
+        'modules' => $content['modules'],
+        'announcements' => $content['announcements'],
+        'case_files' => $content['case_files'],
+    ],
 );
