@@ -63,12 +63,12 @@
 
     {{-- FILTERS --}}
     <form method="GET" action="{{ route('admin.users.index') }}"
-          class="rounded-2xl bg-white border border-[#C8D3E0] px-6 py-4 flex flex-wrap items-end gap-4">
+          class="rounded-2xl bg-white border border-[var(--line)] px-6 py-4 flex flex-wrap items-end gap-4">
 
         <div class="flex-1 min-w-full sm:min-w-48">
             <label for="q" class="block text-xs font-medium text-slate-600 mb-1.5">{{ __('Search') }}</label>
             <input type="text" id="q" name="q" value="{{ request('q') }}" placeholder="{{ __('Name or email') }}"
-                   class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all">
+                   class="w-full rounded-lg bg-[var(--surface)] border border-[var(--line)] px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all">
         </div>
 
         {{-- Shown only when the list can span more than one department, which
@@ -77,7 +77,7 @@
             <div class="w-full sm:w-48">
                 <label for="department" class="block text-xs font-medium text-slate-600 mb-1.5">{{ __('Department') }}</label>
                 <select id="department" name="department"
-                        class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-900 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all">
+                        class="w-full rounded-lg bg-[var(--surface)] border border-[var(--line)] px-3 py-2.5 text-sm text-slate-900 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all">
                     <option value="">{{ __('All departments') }}</option>
                     @foreach($departments as $department)
                         <option value="{{ $department->value }}" @selected(request('department') === $department->value)>
@@ -94,7 +94,7 @@
         <div class="w-full sm:w-40">
             <label for="role" class="block text-xs font-medium text-slate-600 mb-1.5">{{ __('Role') }}</label>
             <select id="role" name="role"
-                    class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-900 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all">
+                    class="w-full rounded-lg bg-[var(--surface)] border border-[var(--line)] px-3 py-2.5 text-sm text-slate-900 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all">
                 <option value="">{{ __('All roles') }}</option>
                 @foreach(['student', 'lecturer', 'admin'] as $role)
                     <option value="{{ $role }}" @selected(request('role') === $role)>{{ ucfirst($role) }}</option>
@@ -109,20 +109,20 @@
 
         @if(request()->hasAny(['q', 'department', 'role']))
             <a href="{{ route('admin.users.index') }}"
-               class="rounded-lg border border-[#C8D3E0] text-slate-600 text-sm font-medium px-4 py-2.5 hover:bg-[#E8EEF4] transition-colors">
+               class="rounded-lg border border-[var(--line)] text-slate-600 text-sm font-medium px-4 py-2.5 hover:bg-[var(--surface)] transition-colors">
                 {{ __('Clear') }}
             </a>
         @endif
     </form>
 
     {{-- TABLE --}}
-    <div class="rounded-2xl bg-white border border-[#C8D3E0] overflow-x-auto">
+    <div class="rounded-2xl bg-white border border-[var(--line)] overflow-x-auto">
         {{-- Dropped for a department admin, whose every row carries the same
              department: a column of one repeated word costs the name and the
              email the width they need. The spans are written out either way
              so the class names survive the CSS build, which never sees a
              value this file only computes. --}}
-        <div class="grid grid-cols-12 min-w-[620px] px-6 py-3 text-[10px] font-semibold text-slate-400 uppercase tracking-widest bg-[#E8EEF4] border-b border-[#C8D3E0]">
+        <div class="grid grid-cols-12 min-w-[620px] px-6 py-3 text-[10px] font-semibold text-slate-400 uppercase tracking-widest bg-[var(--surface)] border-b border-[var(--line)]">
             <div class="{{ $spansDepartments ? 'col-span-3' : 'col-span-4' }}">{{ __('Name') }}</div>
             <div class="{{ $spansDepartments ? 'col-span-3' : 'col-span-4' }}">{{ __('Email') }}</div>
             <div class="col-span-2">{{ __('Role') }}</div>
@@ -138,12 +138,12 @@
              page, which is the behaviour you want. --}}
         @php $currentRole = null; @endphp
 
-        <div class="divide-y divide-[#E8EEF4]">
+        <div class="divide-y divide-[var(--surface)]">
             @forelse($users as $user)
 
                 @if($user->role !== $currentRole)
                     @php $currentRole = $user->role; @endphp
-                    <div class="min-w-[620px] px-6 py-2.5 bg-[#F2F6FA] border-y border-[#C8D3E0] flex items-center gap-2">
+                    <div class="min-w-[620px] px-6 py-2.5 bg-[#F2F6FA] border-y border-[var(--line)] flex items-center gap-2">
                         <span class="w-1.5 h-1.5 rounded-full
                             {{ $user->isAdmin() ? 'bg-amber-500' : ($user->isLecturer() ? 'bg-violet-500' : 'bg-slate-400') }}"></span>
                         <p class="text-[11px] font-semibold text-slate-600 uppercase tracking-widest">
@@ -155,7 +155,7 @@
                     </div>
                 @endif
 
-                <div class="grid grid-cols-12 min-w-[620px] px-6 py-4 items-center text-sm hover:bg-[#E8EEF4] transition-colors">
+                <div class="grid grid-cols-12 min-w-[620px] px-6 py-4 items-center text-sm hover:bg-[var(--surface)] transition-colors">
 
                     <div class="{{ $spansDepartments ? 'col-span-3' : 'col-span-4' }}">
                         <p class="font-medium text-slate-800">{{ $user->name }}</p>
@@ -179,7 +179,7 @@
                                     {{ $dept->value }}
                                 </span>
                             @elseif($user->isAdmin())
-                                <span class="text-xs font-medium rounded-full px-2.5 py-0.5 {{ $user->adminScope()?->pillClasses() ?? 'bg-[#E8EEF4] text-slate-600' }}">
+                                <span class="text-xs font-medium rounded-full px-2.5 py-0.5 {{ $user->adminScope()?->pillClasses() ?? 'bg-[var(--surface)] text-slate-600' }}">
                                     {{ $user->adminScope()?->shortLabel() ?? 'System' }}
                                 </span>
                             @else
@@ -205,7 +205,7 @@
                                             ? 'If this lecturer owns any modules the deletion will be refused, so you can reassign them first. Otherwise the account is removed permanently.'
                                             : 'This removes the account and every enrollment, submission and message belonging to it. This cannot be undone.')
                                     )"
-                                    class="text-xs font-medium text-slate-600 border border-[#C8D3E0] rounded-lg px-3 py-1.5 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 transition-colors">
+                                    class="text-xs font-medium text-slate-600 border border-[var(--line)] rounded-lg px-3 py-1.5 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 transition-colors">
                                 {{ __('Delete') }}
                             </button>
                         @endunless

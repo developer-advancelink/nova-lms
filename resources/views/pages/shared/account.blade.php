@@ -35,6 +35,10 @@
 
     @include('pages.shared.account-identity')
 
+    {{-- Renders nothing unless this institution runs profiling and this is
+         the student whose profile it is. --}}
+    @include('partials.profiling-card')
+
     {{-- items-start so the shorter card keeps its own height instead of
          stretching to match its neighbour. Two up only from 2xl: the profile
          form puts its fields in pairs, and in half of a 1280 screen those

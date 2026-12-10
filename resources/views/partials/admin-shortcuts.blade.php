@@ -11,7 +11,7 @@
 <div class="space-y-4">
     <p class="text-xs font-semibold text-slate-200 uppercase tracking-widest">{{ __('Where to go') }}</p>
 
-    <div class="rounded-2xl bg-white border border-[#C8D3E0] overflow-hidden divide-y divide-[#E8EEF4]">
+    <div class="rounded-2xl bg-white border border-[var(--line)] overflow-hidden divide-y divide-[var(--surface)]">
         @foreach([
             [
                 'label' => 'Accounts',
@@ -33,8 +33,8 @@
             ],
         ] as $shortcut)
             <a href="{{ $shortcut['href'] }}"
-               class="group flex items-start gap-3 px-5 py-4 hover:bg-[#E8EEF4] transition-colors">
-                <span class="rounded-lg bg-[#E8EEF4] p-2 text-[var(--brand)] flex-shrink-0 group-hover:bg-white transition-colors">
+               class="group flex items-start gap-3 px-5 py-4 hover:bg-[var(--surface)] transition-colors">
+                <span class="rounded-lg bg-[var(--surface)] p-2 text-[var(--brand)] flex-shrink-0 group-hover:bg-white transition-colors">
                     @include('partials.icon', ['name' => $shortcut['icon']])
                 </span>
                 <div class="min-w-0 flex-1">

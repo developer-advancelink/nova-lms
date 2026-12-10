@@ -31,7 +31,7 @@
                 {{-- roleLabel() already carries the department — "SPT Admin",
                      "PE Student" — so a second department pill beside it
                      would only say the same word twice. --}}
-                <span class="text-xs font-medium rounded-full px-2.5 py-0.5 {{ $department?->pillClasses() ?? 'bg-[#E8EEF4] text-slate-600' }}">
+                <span class="text-xs font-medium rounded-full px-2.5 py-0.5 {{ $department?->pillClasses() ?? 'bg-[var(--surface)] text-slate-600' }}">
                     {{ $user->roleLabel() }}
                 </span>
                 <span class="text-sm text-slate-500">{{ $user->email }}</span>
@@ -39,20 +39,20 @@
         </div>
 
         <button type="button"
-                class="text-xs font-medium text-slate-600 border border-[#C8D3E0] rounded-lg px-3 py-2 hover:bg-[#E8EEF4] transition-colors flex-shrink-0">
+                class="text-xs font-medium text-slate-600 border border-[var(--line)] rounded-lg px-3 py-2 hover:bg-[var(--surface)] transition-colors flex-shrink-0">
             {{ __('Upload photo') }}
         </button>
 
     </div>
 
     @if($showCourses)
-        <div class="px-6 py-4 border-t border-[#C8D3E0]">
+        <div class="px-6 py-4 border-t border-[var(--line)]">
             <p class="text-xs font-medium text-slate-400 uppercase tracking-wide mb-2.5">
                 {{ $user->role === 'lecturer' ? 'Courses Teaching' : 'Enrolled Courses' }}
             </p>
             <div class="flex flex-wrap gap-2">
                 @forelse($courses as $course)
-                    <span class="text-xs font-medium text-[var(--brand)] bg-[#E8EEF4] border border-[#C8D3E0] rounded-full px-3 py-1">
+                    <span class="text-xs font-medium text-[var(--brand)] bg-[var(--surface)] border border-[var(--line)] rounded-full px-3 py-1">
                         {{ $course->code }} — {{ $course->name }}
                     </span>
                 @empty

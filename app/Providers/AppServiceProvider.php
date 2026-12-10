@@ -49,6 +49,34 @@ class AppServiceProvider extends ServiceProvider
          * included behind an Auth::check(), and the guard here is for the
          * render that happens while logging out.
          */
+        // The instrument's own shape, for every screen that draws it: how
+        // many statements there are and what the five responses say. Views
+        // should not be counting the questionnaire themselves, and three
+        // controllers passing the same three values is how they drift.
+        View::composer([
+            'pages.student.profiling.*',
+            'pages.lecturer.profiling.*',
+            'partials.profiling-invitation',
+        ], function ($view) {
+            $view->with([
+                'total' => \App\Support\Profiling\Instrument::count(),
+                'parts' => count(\App\Support\Profiling\Instrument::PARTS),
+                'responses' => \App\Support\Profiling\Instrument::RESPONSES,
+            ]);
+        });
+
+        // The bell is in the shared topbar, so every screen carries it and
+        // no controller has to know it exists.
+        View::composer('partials.notification-bell', function ($view) {
+            $user = \Illuminate\Support\Facades\Auth::user();
+            $alerts = app(\App\Services\AlertService::class);
+
+            $view->with([
+                'alerts' => $user ? $alerts->for($user) : collect(),
+                'unseenAlerts' => $user ? $alerts->unseenCount($user) : 0,
+            ]);
+        });
+
         View::composer('partials.sidebar', function ($view) {
             $view->with(
                 'unreadChats',

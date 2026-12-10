@@ -28,8 +28,8 @@
 
     // Fields only admins can edit
     // These render as locked inputs for regular users
-    $locked = 'bg-[#E8EEF4] border border-[#C8D3E0] text-slate-500 cursor-not-allowed';
-    $editable = 'bg-[#E8EEF4] border border-[#C8D3E0] focus:ring-2 focus:ring-[var(--brand)] focus:bg-white focus:border-[var(--brand)]';
+    $locked = 'bg-[var(--surface)] border border-[var(--line)] text-slate-500 cursor-not-allowed';
+    $editable = 'bg-[var(--surface)] border border-[var(--line)] focus:ring-2 focus:ring-[var(--brand)] focus:bg-white focus:border-[var(--brand)]';
 @endphp
 
 {{-- No max width and no centring any more: pages/shared/account.blade.php
@@ -37,7 +37,7 @@
 <div class="rounded-2xl bg-white shadow-sm overflow-hidden">
 
     {{-- HEADER --}}
-    <div class="px-6 py-4 border-b border-[#C8D3E0] flex justify-between items-center">
+    <div class="px-6 py-4 border-b border-[var(--line)] flex justify-between items-center">
         <h2 class="text-base font-semibold text-slate-900">{{ __('Profile') }}</h2>
         <button form="profile-form" type="submit"
                 class="rounded-lg bg-[var(--brand)] text-white text-sm font-medium px-4 py-2 hover:bg-[var(--brand-hover)] transition-colors">
@@ -76,7 +76,7 @@
                                 {{ $idLabel }}
                             </label>
                             @if(!$isAdmin)
-                                <span class="text-[10px] font-medium text-slate-400 bg-[#E8EEF4] border border-[#C8D3E0] rounded-full px-2 py-0.5">
+                                <span class="text-[10px] font-medium text-slate-400 bg-[var(--surface)] border border-[var(--line)] rounded-full px-2 py-0.5">
                                     {{ __('Admin only') }}
                                 </span>
                             @endif
@@ -105,7 +105,7 @@
                                 {{ $departmentLabel }}
                             </label>
                             @if(!$isAdmin)
-                                <span class="text-[10px] font-medium text-slate-400 bg-[#E8EEF4] border border-[#C8D3E0] rounded-full px-2 py-0.5">
+                                <span class="text-[10px] font-medium text-slate-400 bg-[var(--surface)] border border-[var(--line)] rounded-full px-2 py-0.5">
                                     {{ __('Admin only') }}
                                 </span>
                             @endif

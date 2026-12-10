@@ -37,7 +37,7 @@
 
             <div class="xl:col-span-2 2xl:col-span-3 space-y-6">
         {{-- WHO YOU ARE, AND THE TWO THINGS YOU MAKE MOST --}}
-        <div class="rounded-2xl bg-white border border-[#C8D3E0] p-6 flex flex-wrap items-start justify-between gap-4">
+        <div class="rounded-2xl bg-white border border-[var(--line)] p-6 flex flex-wrap items-start justify-between gap-4">
             <div class="flex-1 min-w-[18rem]">
                 <div class="flex flex-wrap items-center gap-3">
                     <h2 class="text-xl font-semibold text-slate-900">{{ __('Welcome back, :name', ['name' => Auth::user()->name]) }}</h2>
@@ -65,7 +65,7 @@
                     {{ __('New account') }}
                 </a>
                 <a href="{{ route('admin.courses.create') }}"
-                   class="rounded-lg border border-[#C8D3E0] text-[var(--brand)] text-sm font-medium px-4 py-2 hover:bg-[#E8EEF4] transition-colors">
+                   class="rounded-lg border border-[var(--line)] text-[var(--brand)] text-sm font-medium px-4 py-2 hover:bg-[var(--surface)] transition-colors">
                     {{ __('New module') }}
                 </a>
             </div>
@@ -77,7 +77,7 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 @foreach($departments as $row)
                     @php $dept = $row['department']; @endphp
-                    <div class="rounded-2xl bg-white border border-[#C8D3E0] overflow-hidden">
+                    <div class="rounded-2xl bg-white border border-[var(--line)] overflow-hidden">
                         <div class="h-2 {{ $dept->stripeClasses() }}"></div>
                         <div class="p-5 flex items-start justify-between gap-3">
                             <div class="min-w-0">
@@ -96,7 +96,7 @@
                              sit under the card could only reach the whole
                              list, which is a wider answer than the question
                              the number asks. --}}
-                        <div class="flex items-stretch border-t border-[#E8EEF4] divide-x divide-[#E8EEF4]">
+                        <div class="flex items-stretch border-t border-[var(--surface)] divide-x divide-[var(--surface)]">
                             @foreach([
                                 ['label' => 'Lecturers', 'value' => $row['lecturers'], 'href' => route('admin.users.index', ['department' => $dept->value, 'role' => 'lecturer'])],
                                 ['label' => 'Students',  'value' => $row['students'],  'href' => route('admin.users.index', ['department' => $dept->value, 'role' => 'student'])],
@@ -104,7 +104,7 @@
                             ] as $cell)
                                 <a href="{{ $cell['href'] }}"
                                    aria-label="{{ __(':count :label in :department', ['count' => $cell['value'], 'label' => Str::lower(__($cell['label'])), 'department' => $dept->value]) }}"
-                                   class="flex-1 px-5 py-3 text-center hover:bg-[#E8EEF4] transition-colors">
+                                   class="flex-1 px-5 py-3 text-center hover:bg-[var(--surface)] transition-colors">
                                     <p class="text-lg font-semibold text-slate-900">{{ $cell['value'] }}</p>
                                     <p class="text-[10px] uppercase tracking-widest text-slate-400 mt-0.5">{{ __($cell['label']) }}</p>
                                 </a>
@@ -129,7 +129,7 @@
                 </div>
 
                 @if($waiting === 0)
-                    <div class="rounded-2xl bg-white border border-[#C8D3E0] p-6 flex items-start gap-4">
+                    <div class="rounded-2xl bg-white border border-[var(--line)] p-6 flex items-start gap-4">
                         <span class="rounded-lg bg-emerald-50 p-2 text-emerald-600 flex-shrink-0">
                             @include('partials.icon', ['name' => 'check'])
                         </span>
@@ -152,9 +152,9 @@
                             'hint'  => 'These users cannot see anything until a department is assigned.',
                             'count' => $unassigned->count(),
                         ])
-                        <div class="divide-y divide-[#E8EEF4]">
+                        <div class="divide-y divide-[var(--surface)]">
                             @foreach($unassigned as $person)
-                                <div class="flex flex-wrap gap-3 justify-between items-center px-6 py-4 text-sm hover:bg-[#E8EEF4] transition-colors">
+                                <div class="flex flex-wrap gap-3 justify-between items-center px-6 py-4 text-sm hover:bg-[var(--surface)] transition-colors">
                                     <div class="min-w-0">
                                         <p class="font-medium text-slate-800">{{ $person->name }}</p>
                                         <p class="text-xs text-slate-500">{{ $person->email }}</p>
@@ -182,9 +182,9 @@
                             'hint'  => 'Nobody is enrolled yet, so nobody can see them.',
                             'count' => $emptyModules->count(),
                         ])
-                        <div class="divide-y divide-[#E8EEF4]">
+                        <div class="divide-y divide-[var(--surface)]">
                             @foreach($emptyModules as $course)
-                                <div class="flex flex-wrap gap-3 justify-between items-center px-6 py-4 text-sm hover:bg-[#E8EEF4] transition-colors">
+                                <div class="flex flex-wrap gap-3 justify-between items-center px-6 py-4 text-sm hover:bg-[var(--surface)] transition-colors">
                                     <div class="min-w-0">
                                         <p class="font-medium text-slate-800">{{ $course->code }}</p>
                                         <p class="text-xs text-slate-500 mt-0.5">{{ $course->name }}</p>
@@ -219,9 +219,9 @@
                             'hint'  => 'They can sign in, but there is nothing for them to see yet.',
                             'count' => $idleAccounts->count(),
                         ])
-                        <div class="divide-y divide-[#E8EEF4]">
+                        <div class="divide-y divide-[var(--surface)]">
                             @foreach($idleAccounts as $person)
-                                <div class="flex flex-wrap gap-3 justify-between items-center px-6 py-4 text-sm hover:bg-[#E8EEF4] transition-colors">
+                                <div class="flex flex-wrap gap-3 justify-between items-center px-6 py-4 text-sm hover:bg-[var(--surface)] transition-colors">
                                     <div class="min-w-0">
                                         <p class="font-medium text-slate-800">{{ $person->name }}</p>
                                         <p class="text-xs text-slate-500">{{ $person->email }}</p>
@@ -237,7 +237,7 @@
                                              admin modules the student cannot
                                              be put on. --}}
                                         <a href="{{ route('admin.courses.index', ['department' => $person->department]) }}"
-                                           class="text-xs font-medium text-slate-600 border border-[#C8D3E0] rounded-lg px-3 py-1.5 hover:bg-white transition-colors">
+                                           class="text-xs font-medium text-slate-600 border border-[var(--line)] rounded-lg px-3 py-1.5 hover:bg-white transition-colors">
                                             {{ __('Find a module') }}
                                         </a>
                                     </div>
@@ -259,7 +259,7 @@
 
         {{-- ================= SYSTEM ADMIN ================= --}}
 
-        <div class="rounded-2xl bg-white border border-[#C8D3E0] p-6">
+        <div class="rounded-2xl bg-white border border-[var(--line)] p-6">
             <h2 class="text-xl font-semibold text-slate-900">{{ __('Welcome back, :name', ['name' => Auth::user()->name]) }}</h2>
             <p class="text-sm text-slate-500 mt-1">
                 {{ __('You administer NOVA itself — :admins across :departments departments, :accounts accounts and :modules modules in total.', [
@@ -280,7 +280,7 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 @foreach($departments as $row)
                     @php $dept = $row['department']; @endphp
-                    <div class="rounded-2xl bg-white border border-[#C8D3E0] overflow-hidden">
+                    <div class="rounded-2xl bg-white border border-[var(--line)] overflow-hidden">
                         <div class="h-2 {{ $dept->stripeClasses() }}"></div>
                         <div class="p-5">
                             <span class="text-xs font-medium rounded-full px-2.5 py-0.5 {{ $dept->pillClasses() }}">
@@ -299,7 +299,7 @@
                                 </p>
                             @endif
                         </div>
-                        <div class="flex items-center border-t border-[#E8EEF4] divide-x divide-[#E8EEF4]">
+                        <div class="flex items-center border-t border-[var(--surface)] divide-x divide-[var(--surface)]">
                             <div class="flex-1 px-5 py-3 text-center">
                                 <p class="text-lg font-semibold text-slate-900">{{ $row['lecturers'] }}</p>
                                 <p class="text-[10px] uppercase tracking-widest text-slate-400 mt-0.5">{{ __('Lecturers') }}</p>
@@ -319,8 +319,8 @@
         </div>
 
         {{-- THE ADMIN ROSTER — this is the super admin's actual work --}}
-        <div class="rounded-2xl bg-white border border-[#C8D3E0] overflow-x-auto">
-            <div class="px-6 py-4 border-b border-[#E8EEF4] flex flex-wrap gap-3 justify-between items-center">
+        <div class="rounded-2xl bg-white border border-[var(--line)] overflow-x-auto">
+            <div class="px-6 py-4 border-b border-[var(--surface)] flex flex-wrap gap-3 justify-between items-center">
                 <div>
                     <h3 class="font-semibold text-slate-900">{{ __('Administrators') }}</h3>
                     <p class="text-xs text-slate-500 mt-0.5">{{ __('Who runs what. The only accounts you manage.') }}</p>
@@ -330,9 +330,9 @@
                     + Appoint an admin
                 </a>
             </div>
-            <div class="divide-y divide-[#E8EEF4]">
+            <div class="divide-y divide-[var(--surface)]">
                 @foreach($admins as $person)
-                    <div class="grid grid-cols-12 min-w-[620px] px-6 py-4 items-center text-sm hover:bg-[#E8EEF4] transition-colors">
+                    <div class="grid grid-cols-12 min-w-[620px] px-6 py-4 items-center text-sm hover:bg-[var(--surface)] transition-colors">
                         <div class="col-span-4 font-medium text-slate-800">
                             {{ $person->name }}
                             @if($person->is(Auth::user()))
@@ -349,14 +349,14 @@
                                 {{-- Two kinds of admin belong to no department:
                                      the system admin and the one who runs them
                                      all. The scope says which. --}}
-                                <span class="text-xs font-medium rounded-full px-2.5 py-0.5 {{ $person->adminScope()?->pillClasses() ?? 'bg-[#E8EEF4] text-slate-600' }}">
+                                <span class="text-xs font-medium rounded-full px-2.5 py-0.5 {{ $person->adminScope()?->pillClasses() ?? 'bg-[var(--surface)] text-slate-600' }}">
                                     {{ $person->adminScope()?->shortLabel() ?? 'System' }}
                                 </span>
                             @endif
                         </div>
                         <div class="col-span-2 flex justify-end">
                             <a href="{{ route('admin.users.edit', $person) }}"
-                               class="text-xs font-medium text-slate-600 border border-[#C8D3E0] rounded-lg px-3 py-1.5 hover:bg-white transition-colors">
+                               class="text-xs font-medium text-slate-600 border border-[var(--line)] rounded-lg px-3 py-1.5 hover:bg-white transition-colors">
                                 {{ __('Edit') }}
                             </a>
                         </div>
@@ -391,7 +391,7 @@
 
             <div class="xl:col-span-2 2xl:col-span-3 space-y-6">
         {{-- WHO YOU ARE, AND THE TWO THINGS YOU MAKE MOST --}}
-        <div class="rounded-2xl bg-white border border-[#C8D3E0] p-6 flex flex-wrap items-start justify-between gap-4">
+        <div class="rounded-2xl bg-white border border-[var(--line)] p-6 flex flex-wrap items-start justify-between gap-4">
             {{-- flex-1 rather than auto width, or the sentence below claims
                  the whole row and pushes the buttons onto a line of their
                  own; min-w keeps that wrap for phones, where it is right. --}}
@@ -423,7 +423,7 @@
                     {{ __('New account') }}
                 </a>
                 <a href="{{ route('admin.courses.create') }}"
-                   class="rounded-lg border border-[#C8D3E0] text-[var(--brand)] text-sm font-medium px-4 py-2 hover:bg-[#E8EEF4] transition-colors">
+                   class="rounded-lg border border-[var(--line)] text-[var(--brand)] text-sm font-medium px-4 py-2 hover:bg-[var(--surface)] transition-colors">
                     {{ __('New module') }}
                 </a>
             </div>
@@ -446,13 +446,13 @@
                      singular is made here rather than taken from it. --}}
                 <a href="{{ $stat['href'] }}"
                    aria-label="{{ __(':count :label', ['count' => $stat['value'], 'label' => Str::lower(__($stat['label']))]) }}"
-                   class="group rounded-2xl bg-white border border-[#C8D3E0] p-5 flex items-start justify-between gap-3
+                   class="group rounded-2xl bg-white border border-[var(--line)] p-5 flex items-start justify-between gap-3
                           hover:border-[var(--brand)] hover:shadow-[0_6px_16px_-8px_rgba(15,27,45,0.25)] transition-all">
                     <div class="min-w-0">
                         <p class="text-2xl font-semibold text-slate-900">{{ $stat['value'] }}</p>
                         <p class="text-[10px] uppercase tracking-widest text-slate-400 mt-1">{{ __($stat['label']) }}</p>
                     </div>
-                    <span class="rounded-lg bg-[#E8EEF4] p-2 text-[var(--brand)] flex-shrink-0 group-hover:bg-[var(--brand)] group-hover:text-white transition-colors">
+                    <span class="rounded-lg bg-[var(--surface)] p-2 text-[var(--brand)] flex-shrink-0 group-hover:bg-[var(--brand)] group-hover:text-white transition-colors">
                         @include('partials.icon', ['name' => $stat['icon']])
                     </span>
                 </a>
@@ -476,7 +476,7 @@
                     {{-- A screen with nothing on it cannot be told apart from
                          one that has not finished loading. This says the
                          checks ran and came back clean. --}}
-                    <div class="rounded-2xl bg-white border border-[#C8D3E0] p-6 flex items-start gap-4">
+                    <div class="rounded-2xl bg-white border border-[var(--line)] p-6 flex items-start gap-4">
                         <span class="rounded-lg bg-emerald-50 p-2 text-emerald-600 flex-shrink-0">
                             @include('partials.icon', ['name' => 'check'])
                         </span>
@@ -497,9 +497,9 @@
                             'hint'  => 'Nobody is enrolled yet, so nobody can see them.',
                             'count' => $emptyModules->count(),
                         ])
-                        <div class="divide-y divide-[#E8EEF4]">
+                        <div class="divide-y divide-[var(--surface)]">
                             @foreach($emptyModules as $course)
-                                <div class="flex flex-wrap gap-3 justify-between items-center px-6 py-4 text-sm hover:bg-[#E8EEF4] transition-colors">
+                                <div class="flex flex-wrap gap-3 justify-between items-center px-6 py-4 text-sm hover:bg-[var(--surface)] transition-colors">
                                     <div class="min-w-0">
                                         <p class="font-medium text-slate-800">{{ $course->code }}</p>
                                         <p class="text-xs text-slate-500 mt-0.5">{{ $course->name }}</p>
@@ -522,15 +522,15 @@
                             'hint'  => 'They can sign in, but there is nothing for them to see yet.',
                             'count' => $idleAccounts->count(),
                         ])
-                        <div class="divide-y divide-[#E8EEF4]">
+                        <div class="divide-y divide-[var(--surface)]">
                             @foreach($idleAccounts as $person)
-                                <div class="flex flex-wrap gap-3 justify-between items-center px-6 py-4 text-sm hover:bg-[#E8EEF4] transition-colors">
+                                <div class="flex flex-wrap gap-3 justify-between items-center px-6 py-4 text-sm hover:bg-[var(--surface)] transition-colors">
                                     <div class="min-w-0">
                                         <p class="font-medium text-slate-800">{{ $person->name }}</p>
                                         <p class="text-xs text-slate-500">{{ $person->email }}</p>
                                     </div>
                                     <a href="{{ route('admin.courses.index') }}"
-                                       class="text-xs font-medium text-slate-600 border border-[#C8D3E0] rounded-lg px-3 py-1.5 hover:bg-white transition-colors flex-shrink-0">
+                                       class="text-xs font-medium text-slate-600 border border-[var(--line)] rounded-lg px-3 py-1.5 hover:bg-white transition-colors flex-shrink-0">
                                         {{ __('Find a module') }}
                                     </a>
                                 </div>

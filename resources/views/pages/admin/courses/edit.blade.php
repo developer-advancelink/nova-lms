@@ -6,7 +6,7 @@
 @section('content')
 @php
     $label = 'block text-xs font-medium text-slate-600 mb-1.5';
-    $input = 'w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all';
+    $input = 'w-full rounded-lg bg-[var(--surface)] border border-[var(--line)] px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all';
     $enrolledCount = $course->enrollments()->count();
 
     // Same reasoning as the create form: with one department there is no
@@ -50,7 +50,7 @@
               lecturers: {{ Js::from($lecturers) }},
               get available() { return this.department ? (this.lecturers[this.department] ?? []) : []; }
           }"
-          class="rounded-2xl bg-white border border-[#C8D3E0] overflow-hidden">
+          class="rounded-2xl bg-white border border-[var(--line)] overflow-hidden">
         @csrf
         @method('PATCH')
 
@@ -123,9 +123,9 @@
 
         </div>
 
-        <div class="px-6 py-4 border-t border-[#E8EEF4] flex items-center justify-between">
+        <div class="px-6 py-4 border-t border-[var(--surface)] flex items-center justify-between">
             <a href="{{ route('admin.courses.index') }}"
-               class="rounded-lg border border-[#C8D3E0] text-slate-600 text-sm font-medium px-4 py-2 hover:bg-[#E8EEF4] transition-colors">
+               class="rounded-lg border border-[var(--line)] text-slate-600 text-sm font-medium px-4 py-2 hover:bg-[var(--surface)] transition-colors">
                 {{ __('Back') }}
             </a>
             <button type="submit"
@@ -137,7 +137,7 @@
 
     {{-- DELETE --}}
     <div class="rounded-2xl bg-white border border-rose-200 overflow-hidden">
-        <div class="px-6 py-4 border-b border-[#E8EEF4]">
+        <div class="px-6 py-4 border-b border-[var(--surface)]">
             <h3 class="font-semibold text-slate-900">{{ __('Delete this module') }}</h3>
             <p class="text-xs text-slate-500 mt-0.5">
                 {{ __('Permanently removes the module and everything attached to it — assignments, materials, announcements, schedules and submissions. This cannot be undone.') }}

@@ -283,18 +283,24 @@ class AnnouncementTest extends TestCase
     {
         $this->seedNotices();
 
-        $this->actingAs($this->sptAdmin)
-            ->get(route('admin.announcements.index'))
-            ->assertOk()
-            ->assertSee('SPTONLY')
-            ->assertDontSee('PEONLY')
-            ->assertDontSee('EVERYONE');
+        // Scoped to the listing. A system-wide notice is visible to a
+        // department admin -- it reaches them, it is just not theirs to
+        // manage -- so it legitimately appears in the alerts bell that the
+        // shared topbar now carries on every page.
+        $listing = $this->mainOf(
+            $this->actingAs($this->sptAdmin)->get(route('admin.announcements.index'))->assertOk()
+        );
 
-        $this->actingAs($this->systemAdmin)
-            ->get(route('admin.announcements.index'))
-            ->assertOk()
-            ->assertSee('EVERYONE')
-            ->assertDontSee('SPTONLY');
+        $this->assertStringContainsString('SPTONLY', $listing);
+        $this->assertStringNotContainsString('PEONLY', $listing);
+        $this->assertStringNotContainsString('EVERYONE', $listing);
+
+        $listing = $this->mainOf(
+            $this->actingAs($this->systemAdmin)->get(route('admin.announcements.index'))->assertOk()
+        );
+
+        $this->assertStringContainsString('EVERYONE', $listing);
+        $this->assertStringNotContainsString('SPTONLY', $listing);
     }
 
     /* ---------------------------------------------------------------------

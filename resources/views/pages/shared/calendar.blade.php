@@ -54,7 +54,7 @@
     {{-- ========================= FILTERS ========================= --}}
     <div class="rounded-2xl bg-white shadow-sm overflow-hidden">
 
-        <div class="flex flex-wrap items-center gap-3 px-4 sm:px-6 py-4 border-b border-[#C8D3E0]">
+        <div class="flex flex-wrap items-center gap-3 px-4 sm:px-6 py-4 border-b border-[var(--line)]">
 
             <div class="flex items-center gap-2">
                 <svg class="w-4 h-4 text-[var(--brand)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -80,7 +80,7 @@
                     </svg>
                     <input type="search" name="q" value="{{ $filter->search }}"
                            placeholder="{{ __('Search by title...') }}"
-                           class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] pl-9 pr-3 py-1.5 text-xs text-slate-900
+                           class="w-full rounded-lg bg-[var(--surface)] border border-[var(--line)] pl-9 pr-3 py-1.5 text-xs text-slate-900
                                   placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all">
                 </div>
 
@@ -109,7 +109,7 @@
                    class="text-xs rounded-full border px-3 py-1 transition-colors
                           {{ $filter->courseIds === []
                               ? 'bg-[var(--brand)] text-white border-[var(--brand)] font-medium'
-                              : 'bg-white text-slate-600 border-[#C8D3E0] hover:bg-[#E8EEF4]' }}">
+                              : 'bg-white text-slate-600 border-[var(--line)] hover:bg-[var(--surface)]' }}">
                     {{ __('All modules') }}
                 </a>
 
@@ -120,7 +120,7 @@
                        class="inline-flex items-center gap-1.5 text-xs rounded-full border px-3 py-1 transition-colors
                               {{ $filter->hasCourse($c->id)
                                   ? 'bg-[var(--brand)] text-white border-[var(--brand)] font-medium'
-                                  : 'bg-white text-slate-600 border-[#C8D3E0] hover:bg-[#E8EEF4]' }}">
+                                  : 'bg-white text-slate-600 border-[var(--line)] hover:bg-[var(--surface)]' }}">
                         <span class="w-1.5 h-1.5 rounded-full flex-shrink-0 {{ $filter->hasCourse($c->id) ? 'bg-white' : $colour['dot'] }}"></span>
                         {{ $c->code }}
                         @if($filter->hasCourse($c->id))
@@ -151,7 +151,7 @@
                        class="inline-flex items-center gap-1.5 text-xs rounded-full border px-3 py-1 transition-colors
                               {{ $choice['on']
                                   ? 'bg-[var(--brand)] text-white border-[var(--brand)] font-medium'
-                                  : 'bg-white text-slate-600 border-[#C8D3E0] hover:bg-[#E8EEF4]' }}">
+                                  : 'bg-white text-slate-600 border-[var(--line)] hover:bg-[var(--surface)]' }}">
                         @if($choice['icon'])
                             <svg class="w-3 h-3 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 {!! $typeIcon[$choice['icon']] !!}
@@ -186,7 +186,7 @@
 
                 <div class="flex gap-2 text-sm">
                     <a href="{{ $filter->monthUrl($month->copy()->subMonth()) }}"
-                       class="rounded-lg border border-[#C8D3E0] px-3 py-1.5 text-slate-600 hover:bg-[#E8EEF4] transition-colors">
+                       class="rounded-lg border border-[var(--line)] px-3 py-1.5 text-slate-600 hover:bg-[var(--surface)] transition-colors">
                         &larr; Prev
                     </a>
                     <a href="{{ $filter->monthUrl(Carbon::today()) }}"
@@ -194,7 +194,7 @@
                         {{ __('Today') }}
                     </a>
                     <a href="{{ $filter->monthUrl($month->copy()->addMonth()) }}"
-                       class="rounded-lg border border-[#C8D3E0] px-3 py-1.5 text-slate-600 hover:bg-[#E8EEF4] transition-colors">
+                       class="rounded-lg border border-[var(--line)] px-3 py-1.5 text-slate-600 hover:bg-[var(--surface)] transition-colors">
                         Next &rarr;
                     </a>
                 </div>
@@ -202,10 +202,10 @@
             </div>
 
             {{-- WEEK HEADER --}}
-            <div class="grid grid-cols-7 rounded-xl overflow-hidden border border-[#C8D3E0] mb-1">
+            <div class="grid grid-cols-7 rounded-xl overflow-hidden border border-[var(--line)] mb-1">
                 @foreach(['Sun','Mon','Tue','Wed','Thu','Fri','Sat'] as $day)
-                    <div class="py-2.5 text-center text-[10px] sm:text-xs font-medium text-slate-500 uppercase tracking-wide bg-[#E8EEF4]
-                        {{ !$loop->last ? 'border-r border-[#C8D3E0]' : '' }}">
+                    <div class="py-2.5 text-center text-[10px] sm:text-xs font-medium text-slate-500 uppercase tracking-wide bg-[var(--surface)]
+                        {{ !$loop->last ? 'border-r border-[var(--line)]' : '' }}">
                         <span class="hidden sm:inline">{{ $day }}</span>
                         <span class="sm:hidden">{{ substr($day, 0, 1) }}</span>
                     </div>
@@ -213,10 +213,10 @@
             </div>
 
             {{-- GRID --}}
-            <div class="grid grid-cols-7 rounded-xl overflow-hidden border border-[#C8D3E0]">
+            <div class="grid grid-cols-7 rounded-xl overflow-hidden border border-[var(--line)]">
 
                 @for($i = 0; $i < $startWeekday; $i++)
-                    <div class="min-h-[5rem] sm:min-h-[7rem] bg-[#E8EEF4] border-r border-b border-[#C8D3E0]"></div>
+                    <div class="min-h-[5rem] sm:min-h-[7rem] bg-[var(--surface)] border-r border-b border-[var(--line)]"></div>
                 @endfor
 
                 @for($day = 1; $day <= $daysInMonth; $day++)
@@ -236,9 +236,9 @@
                         $isLastCol = (($startWeekday + $day - 1) % 7) === 6;
                     @endphp
 
-                    <div class="min-h-[5rem] sm:min-h-[7rem] p-1.5 sm:p-2 text-sm overflow-hidden border-b border-[#C8D3E0] transition-colors
-                        {{ !$isLastCol ? 'border-r border-[#C8D3E0]' : '' }}
-                        {{ $isToday ? 'bg-[#E8EEF4]' : 'bg-white hover:bg-[#F2F5F9]' }}">
+                    <div class="min-h-[5rem] sm:min-h-[7rem] p-1.5 sm:p-2 text-sm overflow-hidden border-b border-[var(--line)] transition-colors
+                        {{ !$isLastCol ? 'border-r border-[var(--line)]' : '' }}
+                        {{ $isToday ? 'bg-[var(--surface)]' : 'bg-white hover:bg-[#F2F5F9]' }}">
 
                         <div class="mb-1">
                             @if($isToday)
@@ -311,7 +311,7 @@
 
                     @forelse($upcoming as $event)
                         @php $colour = $colourFor($event->courseId); @endphp
-                        <li class="{{ !$loop->last ? 'border-b border-[#C8D3E0] pb-3' : '' }}">
+                        <li class="{{ !$loop->last ? 'border-b border-[var(--line)] pb-3' : '' }}">
                             <div class="flex items-start gap-2">
                                 <span class="w-1.5 h-1.5 rounded-full mt-1.5 flex-shrink-0 {{ $colour['dot'] }}"></span>
                                 <div class="min-w-0">
@@ -320,7 +320,7 @@
                                         {{ $event->courseCode }} · {{ $event->at->format('D, d M, g:i A') }}
                                     </p>
                                     @if(! $event->isAssignment())
-                                        <span class="inline-block mt-1.5 text-xs font-medium text-slate-600 bg-[#E8EEF4] ring-1 ring-[#C8D3E0] rounded-full px-2 py-0.5">
+                                        <span class="inline-block mt-1.5 text-xs font-medium text-slate-600 bg-[var(--surface)] ring-1 ring-[var(--line)] rounded-full px-2 py-0.5">
                                             {{ __('Class') }}
                                         </span>
                                     @elseif($event->at->isToday())

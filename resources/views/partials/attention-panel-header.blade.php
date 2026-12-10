@@ -10,7 +10,7 @@
     the amber is the whole signal: a shade that drifts on one screen would
     leave the same warning reading as routine on the other.
 --}}
-<div class="px-6 py-4 border-b border-[#E8EEF4] bg-amber-50 flex items-start gap-3">
+<div class="px-6 py-4 border-b border-[var(--surface)] bg-amber-50 flex items-start gap-3">
     <span class="rounded-lg bg-amber-100 p-2 text-amber-700 flex-shrink-0">
         @include('partials.icon', ['name' => 'alert'])
     </span>

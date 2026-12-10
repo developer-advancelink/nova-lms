@@ -17,6 +17,10 @@
 
 @include('partials.notices')
 
+{{-- Renders nothing unless this institution runs profiling and this student
+     has neither finished nor declined, so it needs no condition here. --}}
+@include('partials.profiling-invitation')
+
 {{-- The side rail is a fixed width rather than a third of the screen.
      What it holds is short lines — a button, a time, "X submitted Y" — so a
      proportional column spent a wide monitor setting those further apart
@@ -103,12 +107,12 @@
          self-start because a grid item stretches by default, and a single
          card that stretched would be a tall white rectangle holding a few
          inches of content and a foot of nothing. --}}
-    <div class="rounded-2xl bg-white shadow-sm ring-1 ring-slate-200 overflow-hidden divide-y divide-[#C8D3E0] self-start">
+    <div class="rounded-2xl bg-white shadow-sm ring-1 ring-slate-200 overflow-hidden divide-y divide-[var(--line)] self-start">
 
         {{-- TO DO --}}
         <div class="p-6">
 
-            <div class="-mx-6 -mt-6 mb-4 px-6 py-3 bg-[#E8EEF4] border-b border-[#C8D3E0] flex items-center justify-between">
+            <div class="-mx-6 -mt-6 mb-4 px-6 py-3 bg-[var(--surface)] border-b border-[var(--line)] flex items-center justify-between">
                 <h3 class="text-base font-semibold text-slate-900">{{ __('To do') }}</h3>
                 @if($pendingAssignments->count() > 0)
                     <span class="text-xs font-medium text-indigo-700 bg-indigo-50 ring-1 ring-indigo-200 rounded-full px-2.5 py-0.5">
@@ -161,7 +165,7 @@
 
         {{-- COMING UP --}}
         <div class="p-6">
-            <div class="-mx-6 -mt-6 mb-4 px-6 py-3 bg-[#E8EEF4] border-b border-[#C8D3E0] flex justify-between items-center">
+            <div class="-mx-6 -mt-6 mb-4 px-6 py-3 bg-[var(--surface)] border-b border-[var(--line)] flex justify-between items-center">
                 <h3 class="text-base font-semibold text-slate-900">{{ __('Coming up') }}</h3>
                 <a href="/calendar" class="text-xs font-medium text-indigo-600 hover:text-indigo-700">
                     {{ __('View calendar') }}
@@ -190,7 +194,7 @@
 
         {{-- RECENT FEEDBACK --}}
         <div class="p-6">
-            <h3 class="-mx-6 -mt-6 mb-4 px-6 py-3 bg-[#E8EEF4] border-b border-[#C8D3E0] text-base font-semibold text-slate-900">{{ __('Recent feedback') }}</h3>
+            <h3 class="-mx-6 -mt-6 mb-4 px-6 py-3 bg-[var(--surface)] border-b border-[var(--line)] text-base font-semibold text-slate-900">{{ __('Recent feedback') }}</h3>
 
             <ul class="space-y-3 text-sm">
 

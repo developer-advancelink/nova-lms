@@ -117,7 +117,7 @@
                         @csrf
 
                         @php
-                            $field = 'w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] pl-10 pr-3 py-3 text-sm text-slate-900
+                            $field = 'w-full rounded-lg bg-[var(--surface)] border border-[var(--line)] pl-10 pr-3 py-3 text-sm text-slate-900
                                       placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all';
                             $leading = 'absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none';
                         @endphp

@@ -8,7 +8,7 @@
     $roleLabels = ['student' => 'Student', 'lecturer' => 'Lecturer', 'admin' => 'Administrator'];
 
     $label = 'block text-xs font-medium text-slate-600 mb-1.5';
-    $input = 'w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all';
+    $input = 'w-full rounded-lg bg-[var(--surface)] border border-[var(--line)] px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all';
 @endphp
 
 {{-- Centred as a whole, heading and card together. The listings beside
@@ -39,7 +39,7 @@
               role: '{{ old('role', $roles[0]) }}',
               scope: '{{ old('admin_scope', $scopes[0]->value) }}',
           }"
-          class="rounded-2xl bg-white border border-[#C8D3E0] overflow-hidden">
+          class="rounded-2xl bg-white border border-[var(--line)] overflow-hidden">
         @csrf
 
         <div class="p-6 space-y-5">
@@ -99,7 +99,7 @@
                     @if(count($departments) === 1)
                         <input type="hidden" name="department" value="{{ $departments[0]->value }}">
                         <input type="text" value="{{ $departments[0]->label() }}" readonly
-                               class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-500 cursor-not-allowed outline-none">
+                               class="w-full rounded-lg bg-[var(--surface)] border border-[var(--line)] px-3 py-2.5 text-sm text-slate-500 cursor-not-allowed outline-none">
                     @else
                         <select id="department" name="department" class="{{ $input }}">
                             <option value="">{{ __('Select a department') }}</option>
@@ -148,7 +148,7 @@
                 </div>
             </div>
 
-            <div class="pt-2 border-t border-[#E8EEF4]">
+            <div class="pt-2 border-t border-[var(--surface)]">
                 <label for="password" class="{{ $label }}">{{ __('Initial password') }}</label>
                 <input type="password" id="password" name="password" required class="{{ $input }}">
                 <p class="text-xs text-slate-400 mt-1.5">
@@ -163,9 +163,9 @@
 
         </div>
 
-        <div class="px-6 py-4 border-t border-[#E8EEF4] flex items-center justify-end gap-3">
+        <div class="px-6 py-4 border-t border-[var(--surface)] flex items-center justify-end gap-3">
             <a href="{{ route('admin.users.index') }}"
-               class="rounded-lg border border-[#C8D3E0] text-slate-600 text-sm font-medium px-4 py-2 hover:bg-[#E8EEF4] transition-colors">
+               class="rounded-lg border border-[var(--line)] text-slate-600 text-sm font-medium px-4 py-2 hover:bg-[var(--surface)] transition-colors">
                 {{ __('Cancel') }}
             </a>
             <button type="submit"

@@ -197,9 +197,9 @@
              cards now sit in a column with a rail beside them, so the width
              they get is already bounded by the grid rather than by the
              viewport, and the cap had nothing left to do. --}}
-        <div class="flex-1 w-full px-4 sm:px-6 lg:px-8 py-6">
+        <main class="flex-1 w-full px-4 sm:px-6 lg:px-8 py-6">
             @include('partials.main')
-        </div>
+        </main>
 
         {{-- FOOTER --}}
         @include('partials.footer')

@@ -68,7 +68,7 @@
             </svg>
             <input type="text"
                    placeholder="{{ __('Search courses...') }}"
-                   class="rounded-lg bg-white border border-[#C8D3E0] pl-9 pr-3 py-2 text-sm text-slate-700
+                   class="rounded-lg bg-white border border-[var(--line)] pl-9 pr-3 py-2 text-sm text-slate-700
                           placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all w-52">
         </div>
     </div>
@@ -78,7 +78,7 @@
         <p class="text-[10px] font-semibold uppercase tracking-widest text-slate-400 mb-3">★ {{ __('Starred') }}</p>
         <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
             <template x-for="e in starred" :key="'starred-' + e.id">
-                <div class="rounded-2xl bg-white border border-[#C8D3E0] overflow-hidden hover:shadow-md transition-all group">
+                <div class="rounded-2xl bg-white border border-[var(--line)] overflow-hidden hover:shadow-md transition-all group">
                     <div class="h-2" :class="e.accent.bg"></div>
                     <div class="p-5">
                         <div class="flex items-start justify-between mb-3">
@@ -94,7 +94,7 @@
                         <h3 class="text-base font-semibold text-slate-900 mb-1 group-hover:text-[var(--brand)] transition-colors"
                             x-text="e.name"></h3>
                         <p class="text-xs text-slate-400 mb-4" x-text="e.lecturer"></p>
-                        <div class="pt-3 border-t border-[#E8EEF4]">
+                        <div class="pt-3 border-t border-[var(--surface)]">
                             <a :href="e.url"
                                class="block text-center text-xs font-medium text-white bg-[var(--brand)] rounded-lg py-2 hover:bg-[var(--brand-hover)] transition-colors">
                                 {{ __('Open Course') }}
@@ -111,10 +111,10 @@
         <p x-show="starred.length > 0" x-cloak
            class="text-[10px] font-semibold uppercase tracking-widest text-slate-400 mb-3">{{ __('All Courses') }}</p>
 
-        <div class="rounded-2xl bg-white border border-[#C8D3E0] overflow-x-auto">
+        <div class="rounded-2xl bg-white border border-[var(--line)] overflow-x-auto">
 
             {{-- TABLE HEADER --}}
-            <div class="grid grid-cols-12 min-w-[620px] px-6 py-3 text-[10px] font-semibold text-slate-400 uppercase tracking-widest bg-[#E8EEF4] border-b border-[#C8D3E0]">
+            <div class="grid grid-cols-12 min-w-[620px] px-6 py-3 text-[10px] font-semibold text-slate-400 uppercase tracking-widest bg-[var(--surface)] border-b border-[var(--line)]">
                 <div class="col-span-1"></div>
                 <div class="col-span-4">{{ __('Course Name') }}</div>
                 <div class="col-span-2">{{ __('Code') }}</div>
@@ -124,9 +124,9 @@
 
             {{-- COURSE ROWS --}}
             <template x-if="all.length > 0">
-                <div class="divide-y divide-[#E8EEF4]">
+                <div class="divide-y divide-[var(--surface)]">
                     <template x-for="e in all" :key="'row-' + e.id">
-                        <div class="grid grid-cols-12 min-w-[620px] px-6 py-4 items-center text-sm hover:bg-[#E8EEF4] transition-colors">
+                        <div class="grid grid-cols-12 min-w-[620px] px-6 py-4 items-center text-sm hover:bg-[var(--surface)] transition-colors">
 
                             {{-- STAR TOGGLE --}}
                             <div class="col-span-1">
@@ -147,7 +147,7 @@
 
                             {{-- CODE --}}
                             <div class="col-span-2">
-                                <span class="text-xs font-medium text-[var(--brand)] bg-[#E8EEF4] border border-[#C8D3E0] rounded-full px-2.5 py-0.5"
+                                <span class="text-xs font-medium text-[var(--brand)] bg-[var(--surface)] border border-[var(--line)] rounded-full px-2.5 py-0.5"
                                       x-text="e.code"></span>
                             </div>
 

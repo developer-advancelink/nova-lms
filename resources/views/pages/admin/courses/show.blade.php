@@ -5,7 +5,7 @@
 
 @section('content')
 @php
-    $input = 'w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-900 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all';
+    $input = 'w-full rounded-lg bg-[var(--surface)] border border-[var(--line)] px-3 py-2.5 text-sm text-slate-900 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all';
     $dept = $course->departmentEnum();
 @endphp
 
@@ -25,7 +25,7 @@
     @include('pages.admin._flash')
 
     {{-- HEADER --}}
-    <div class="rounded-2xl bg-white border border-[#C8D3E0] overflow-hidden">
+    <div class="rounded-2xl bg-white border border-[var(--line)] overflow-hidden">
         <div class="h-2 {{ $dept?->stripeClasses() ?? 'bg-slate-200' }}"></div>
         <div class="p-6 flex items-start justify-between">
             <div>
@@ -51,7 +51,7 @@
                      reached from; the sidebar's Modules link was the only
                      way out. --}}
                 <a href="{{ route('admin.courses.index') }}"
-                   class="rounded-lg border border-[#C8D3E0] text-slate-600 text-sm font-medium px-4 py-2 hover:bg-[#E8EEF4] transition-colors">
+                   class="rounded-lg border border-[var(--line)] text-slate-600 text-sm font-medium px-4 py-2 hover:bg-[var(--surface)] transition-colors">
                     {{ __('All modules') }}
                 </a>
                 <a href="{{ route('admin.courses.edit', $course) }}"
@@ -60,7 +60,7 @@
                 </a>
             </div>
         </div>
-        <div class="flex items-center border-t border-[#E8EEF4] divide-x divide-[#E8EEF4]">
+        <div class="flex items-center border-t border-[var(--surface)] divide-x divide-[var(--surface)]">
             <div class="flex-1 px-6 py-3">
                 <p class="text-lg font-semibold text-slate-900">{{ $course->students->count() }}</p>
                 <p class="text-[10px] uppercase tracking-widest text-slate-400 mt-0.5">{{ __('Students') }}</p>
@@ -77,8 +77,8 @@
     </div>
 
     {{-- ENROL A STUDENT --}}
-    <div class="rounded-2xl bg-white border border-[#C8D3E0] overflow-hidden">
-        <div class="px-6 py-4 border-b border-[#E8EEF4]">
+    <div class="rounded-2xl bg-white border border-[var(--line)] overflow-hidden">
+        <div class="px-6 py-4 border-b border-[var(--surface)]">
             <h3 class="font-semibold text-slate-900">{{ __('Enrol a student') }}</h3>
             <p class="text-xs text-slate-500 mt-0.5">
                 Only {{ $dept?->value ?? 'this department' }} students are listed — a student cannot be
@@ -112,12 +112,12 @@
     </div>
 
     {{-- ROSTER --}}
-    <div class="rounded-2xl bg-white border border-[#C8D3E0] overflow-x-auto">
-        <div class="px-6 py-4 border-b border-[#E8EEF4]">
+    <div class="rounded-2xl bg-white border border-[var(--line)] overflow-x-auto">
+        <div class="px-6 py-4 border-b border-[var(--surface)]">
             <h3 class="font-semibold text-slate-900">{{ __('Enrolled students') }}</h3>
         </div>
 
-        <div class="grid grid-cols-12 min-w-[620px] px-6 py-3 text-[10px] font-semibold text-slate-400 uppercase tracking-widest bg-[#E8EEF4] border-b border-[#C8D3E0]">
+        <div class="grid grid-cols-12 min-w-[620px] px-6 py-3 text-[10px] font-semibold text-slate-400 uppercase tracking-widest bg-[var(--surface)] border-b border-[var(--line)]">
             <div class="col-span-4">{{ __('Name') }}</div>
             <div class="col-span-5">{{ __('Email') }}</div>
             {{-- No Department heading. The cell below is a check, not a
@@ -130,9 +130,9 @@
             <div class="col-span-2 text-right">{{ __('Actions') }}</div>
         </div>
 
-        <div class="divide-y divide-[#E8EEF4]">
+        <div class="divide-y divide-[var(--surface)]">
             @forelse($course->students as $student)
-                <div class="grid grid-cols-12 min-w-[620px] px-6 py-4 items-center text-sm hover:bg-[#E8EEF4] transition-colors">
+                <div class="grid grid-cols-12 min-w-[620px] px-6 py-4 items-center text-sm hover:bg-[var(--surface)] transition-colors">
                     <div class="col-span-4 font-medium text-slate-800">{{ $student->name }}</div>
                     <div class="col-span-5 text-slate-500 truncate">{{ $student->email }}</div>
                     <div class="col-span-1">
@@ -154,7 +154,7 @@
                                     @js('They lose access to this module immediately. Their existing submissions are kept, and you can enrol them again later.'),
                                     @js('Remove')
                                 )"
-                                class="text-xs font-medium text-slate-600 border border-[#C8D3E0] rounded-lg px-3 py-1.5 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 transition-colors">
+                                class="text-xs font-medium text-slate-600 border border-[var(--line)] rounded-lg px-3 py-1.5 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 transition-colors">
                             {{ __('Remove') }}
                         </button>
                     </div>

@@ -5,7 +5,7 @@
 <div class="rounded-2xl bg-white shadow-sm overflow-hidden">
 
     {{-- HEADER --}}
-    <div class="px-6 py-4 border-b border-[#C8D3E0] flex justify-between items-center">
+    <div class="px-6 py-4 border-b border-[var(--line)] flex justify-between items-center">
         <h2 class="text-base font-semibold text-slate-900">{{ __('Change Password') }}</h2>
         <button form="password-form" type="submit"
                 class="rounded-lg bg-[var(--brand)] text-white text-sm font-medium px-4 py-2 hover:bg-[var(--brand-hover)] transition-colors">
@@ -56,7 +56,7 @@
                 <input type="password"
                        name="current_password"
                        placeholder="{{ __('Enter current password') }}"
-                       class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-900
+                       class="w-full rounded-lg bg-[var(--surface)] border border-[var(--line)] px-3 py-2.5 text-sm text-slate-900
                               placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white focus:border-[var(--brand)] transition-all">
             </div>
 
@@ -67,13 +67,13 @@
                        name="password"
                        placeholder="{{ __('Enter new password') }}"
                        x-model="password"
-                       class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-900
+                       class="w-full rounded-lg bg-[var(--surface)] border border-[var(--line)] px-3 py-2.5 text-sm text-slate-900
                               placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white focus:border-[var(--brand)] transition-all">
 
                 {{-- STRENGTH BAR --}}
                 <div x-show="password.length > 0" class="mt-2 space-y-1.5">
                     <div class="flex items-center justify-between">
-                        <div class="h-1.5 flex-1 rounded-full bg-[#E8EEF4] overflow-hidden mr-3">
+                        <div class="h-1.5 flex-1 rounded-full bg-[var(--surface)] overflow-hidden mr-3">
                             <div class="h-full rounded-full transition-all duration-300"
                                  :class="[strengthColor, strengthWidth]"></div>
                         </div>
@@ -87,7 +87,7 @@
                 </div>
 
                 {{-- REQUIREMENTS CHECKLIST --}}
-                <div x-show="password.length > 0" class="mt-3 rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] p-3 space-y-1.5">
+                <div x-show="password.length > 0" class="mt-3 rounded-lg bg-[var(--surface)] border border-[var(--line)] p-3 space-y-1.5">
                     <template x-for="[check, label] in [
                         [hasLength,  'At least 12 characters'],
                         [hasUpper,   'One uppercase letter (A–Z)'],
@@ -115,7 +115,7 @@
                 <input type="password"
                        name="password_confirmation"
                        placeholder="{{ __('Confirm new password') }}"
-                       class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-900
+                       class="w-full rounded-lg bg-[var(--surface)] border border-[var(--line)] px-3 py-2.5 text-sm text-slate-900
                               placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white focus:border-[var(--brand)] transition-all">
             </div>
 

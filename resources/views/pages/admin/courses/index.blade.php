@@ -40,12 +40,12 @@
 
     {{-- FILTERS --}}
     <form method="GET" action="{{ route('admin.courses.index') }}"
-          class="rounded-2xl bg-white border border-[#C8D3E0] px-6 py-4 flex flex-wrap items-end gap-4">
+          class="rounded-2xl bg-white border border-[var(--line)] px-6 py-4 flex flex-wrap items-end gap-4">
 
         <div class="flex-1 min-w-full sm:min-w-48">
             <label for="q" class="block text-xs font-medium text-slate-600 mb-1.5">{{ __('Search') }}</label>
             <input type="text" id="q" name="q" value="{{ request('q') }}" placeholder="{{ __('Code or name') }}"
-                   class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all">
+                   class="w-full rounded-lg bg-[var(--surface)] border border-[var(--line)] px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all">
         </div>
 
 
@@ -57,7 +57,7 @@
             <div class="w-full sm:w-48">
                 <label for="department" class="block text-xs font-medium text-slate-600 mb-1.5">{{ __('Department') }}</label>
                 <select id="department" name="department"
-                        class="w-full rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] px-3 py-2.5 text-sm text-slate-900 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all">
+                        class="w-full rounded-lg bg-[var(--surface)] border border-[var(--line)] px-3 py-2.5 text-sm text-slate-900 outline-none focus:ring-2 focus:ring-[var(--brand)] focus:bg-white transition-all">
                     <option value="">{{ __('All departments') }}</option>
                     @foreach($departments as $department)
                         <option value="{{ $department->value }}" @selected(request('department') === $department->value)>
@@ -75,19 +75,19 @@
 
         @if(request()->hasAny(['q', 'department']))
             <a href="{{ route('admin.courses.index') }}"
-               class="rounded-lg border border-[#C8D3E0] text-slate-600 text-sm font-medium px-4 py-2.5 hover:bg-[#E8EEF4] transition-colors">
+               class="rounded-lg border border-[var(--line)] text-slate-600 text-sm font-medium px-4 py-2.5 hover:bg-[var(--surface)] transition-colors">
                 {{ __('Clear') }}
             </a>
         @endif
     </form>
 
     {{-- TABLE --}}
-    <div class="rounded-2xl bg-white border border-[#C8D3E0] overflow-x-auto">
+    <div class="rounded-2xl bg-white border border-[var(--line)] overflow-x-auto">
         {{-- Same rule as the account list, and the same answer from the same
              place: an admin who runs one department would read their own
              department's name on every row. The freed width goes to the
              module title, which is what people actually scan for. --}}
-        <div class="grid grid-cols-12 min-w-[620px] px-6 py-3 text-[10px] font-semibold text-slate-400 uppercase tracking-widest bg-[#E8EEF4] border-b border-[#C8D3E0]">
+        <div class="grid grid-cols-12 min-w-[620px] px-6 py-3 text-[10px] font-semibold text-slate-400 uppercase tracking-widest bg-[var(--surface)] border-b border-[var(--line)]">
             <div class="col-span-2">{{ __('Code') }}</div>
             <div class="{{ $spansDepartments ? 'col-span-3' : 'col-span-4' }}">{{ __('Module') }}</div>
             @if($spansDepartments)
@@ -98,10 +98,10 @@
             <div class="col-span-2 text-right">{{ __('Actions') }}</div>
         </div>
 
-        <div class="divide-y divide-[#E8EEF4]">
+        <div class="divide-y divide-[var(--surface)]">
             @forelse($courses as $course)
                 @php $dept = $course->departmentEnum(); @endphp
-                <div class="grid grid-cols-12 min-w-[620px] px-6 py-4 items-center text-sm hover:bg-[#E8EEF4] transition-colors">
+                <div class="grid grid-cols-12 min-w-[620px] px-6 py-4 items-center text-sm hover:bg-[var(--surface)] transition-colors">
 
                     <div class="col-span-2 font-medium text-slate-800">{{ $course->code }}</div>
 
@@ -132,7 +132,7 @@
                             {{ __('Manage') }}
                         </a>
                         <a href="{{ route('admin.courses.edit', $course) }}"
-                           class="text-xs font-medium text-slate-600 border border-[#C8D3E0] rounded-lg px-3 py-1.5 hover:bg-[#E8EEF4] transition-colors">
+                           class="text-xs font-medium text-slate-600 border border-[var(--line)] rounded-lg px-3 py-1.5 hover:bg-[var(--surface)] transition-colors">
                             {{ __('Edit') }}
                         </a>
                     </div>

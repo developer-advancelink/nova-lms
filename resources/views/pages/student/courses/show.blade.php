@@ -23,7 +23,7 @@
         </div>
 
         {{-- NAV LINKS --}}
-        <div class="rounded-2xl bg-white border border-[#C8D3E0] overflow-hidden">
+        <div class="rounded-2xl bg-white border border-[var(--line)] overflow-hidden">
             @php
                 $navLinks = [
                     'home'          => ['label' => 'Home',          'icon' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />'],
@@ -38,10 +38,10 @@
             @foreach($navLinks as $key => $nav)
                 <a href="?section={{ $key }}"
                    class="flex items-center gap-3 px-4 py-3 text-sm transition-colors
-                   {{ !$loop->last ? 'border-b border-[#E8EEF4]' : '' }}
+                   {{ !$loop->last ? 'border-b border-[var(--surface)]' : '' }}
                    {{ $section === $key
-                       ? 'bg-[#E8EEF4] text-[var(--brand)] font-semibold'
-                       : 'text-slate-600 hover:bg-[#E8EEF4] hover:text-slate-900' }}">
+                       ? 'bg-[var(--surface)] text-[var(--brand)] font-semibold'
+                       : 'text-slate-600 hover:bg-[var(--surface)] hover:text-slate-900' }}">
                     <svg class="w-4 h-4 flex-shrink-0 {{ $section === $key ? 'text-[var(--brand)]' : 'text-slate-400' }}"
                          fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         {!! $nav['icon'] !!}
@@ -60,12 +60,12 @@
         @if($section === 'home')
 
             {{-- RECENT ANNOUNCEMENTS --}}
-            <div class="rounded-2xl bg-white border border-[#C8D3E0] overflow-hidden">
-                <div class="px-6 py-4 border-b border-[#E8EEF4] flex items-center justify-between">
+            <div class="rounded-2xl bg-white border border-[var(--line)] overflow-hidden">
+                <div class="px-6 py-4 border-b border-[var(--surface)] flex items-center justify-between">
                     <h3 class="text-base font-semibold text-slate-900">{{ __('Announcements') }}</h3>
                     <a href="?section=announcements" class="text-xs font-medium text-[var(--brand)] hover:underline">{{ __('View all') }}</a>
                 </div>
-                <div class="divide-y divide-[#E8EEF4]">
+                <div class="divide-y divide-[var(--surface)]">
                     @forelse($course->announcements->take(2) as $announcement)
                         {{-- The audience badge is redundant inside a module. --}}
                         @include('partials.announcement-card', ['announcement' => $announcement, 'showAudience' => false])
@@ -76,21 +76,21 @@
             </div>
 
             {{-- UPCOMING ASSIGNMENTS --}}
-            <div class="rounded-2xl bg-white border border-[#C8D3E0] overflow-hidden">
-                <div class="px-6 py-4 border-b border-[#E8EEF4] flex items-center justify-between">
+            <div class="rounded-2xl bg-white border border-[var(--line)] overflow-hidden">
+                <div class="px-6 py-4 border-b border-[var(--surface)] flex items-center justify-between">
                     <h3 class="text-base font-semibold text-slate-900">{{ __('Assignments') }}</h3>
                     <a href="?section=assignments" class="text-xs font-medium text-[var(--brand)] hover:underline">{{ __('View all') }}</a>
                 </div>
                 {{-- Newest first, so what the lecturer just set is what a
                      student lands on. The assignments tab stays in the
                      module's own order, which is where the full picture is. --}}
-                <div class="divide-y divide-[#E8EEF4]">
+                <div class="divide-y divide-[var(--surface)]">
                     @forelse($course->assignments->sortByDesc('created_at')->take(3) as $assignment)
                         {{-- Same destination as the Assignments tab's rows,
                              so the two summaries of one thing do not lead
                              to different places. --}}
                         <a href="{{ route('student.assignments.show', [$course, $assignment]) }}"
-                           class="group px-6 py-3 flex flex-wrap gap-2 items-center justify-between text-sm hover:bg-[#E8EEF4] transition-colors">
+                           class="group px-6 py-3 flex flex-wrap gap-2 items-center justify-between text-sm hover:bg-[var(--surface)] transition-colors">
                             <div class="min-w-0">
                                 <p class="font-medium text-slate-800 group-hover:text-[var(--brand)] transition-colors">
                                     {{ $assignment->title }}
@@ -121,9 +121,9 @@
                 $totalItems = collect($outline)->flatten(2)->count();
             @endphp
 
-            <div class="rounded-2xl bg-white border border-[#C8D3E0] overflow-hidden">
+            <div class="rounded-2xl bg-white border border-[var(--line)] overflow-hidden">
 
-                <div class="px-6 py-4 border-b border-[#E8EEF4]">
+                <div class="px-6 py-4 border-b border-[var(--surface)]">
                     <h3 class="text-base font-semibold text-slate-900">{{ __('Module Outline') }}</h3>
                     <p class="text-xs text-slate-400 mt-0.5">
                         {{ count($outline) }} {{ Str::plural('week', count($outline)) }} ·
@@ -132,7 +132,7 @@
                 </div>
 
                 @forelse($outline as $week => $types)
-                    <div class="border-b border-[#C8D3E0] last:border-b-0">
+                    <div class="border-b border-[var(--line)] last:border-b-0">
 
                         <div class="px-6 py-3 bg-[var(--brand)] flex items-center justify-between gap-3">
                             <h4 class="text-xs font-semibold text-white uppercase tracking-widest">{{ \App\Support\ModuleOutline::weekLabel($week) }}</h4>
@@ -143,7 +143,7 @@
                         </div>
 
                         @foreach($types as $type => $items)
-                            <div class="px-6 py-2 bg-[#E8EEF4] border-y border-[#C8D3E0] flex items-center gap-2">
+                            <div class="px-6 py-2 bg-[var(--surface)] border-y border-[var(--line)] flex items-center gap-2">
                                 <span class="w-1.5 h-1.5 rounded-full
                                     {{ $type === 'assignment' ? 'bg-amber-500' : ($type === 'slides' ? 'bg-sky-500' : ($type === 'tutorial' ? 'bg-violet-500' : 'bg-slate-400')) }}"></span>
                                 <p class="text-[11px] font-semibold text-slate-600 uppercase tracking-widest">
@@ -152,7 +152,7 @@
                                 <span class="text-[11px] text-slate-400">{{ count($items) }}</span>
                             </div>
 
-                            <ul class="divide-y divide-[#E8EEF4]">
+                            <ul class="divide-y divide-[var(--surface)]">
                                 @foreach($items as $item)
                                     @php
                                         $m = $item->model;
@@ -160,10 +160,10 @@
                                             ? $mySubmissions->get($m->id)
                                             : null;
                                     @endphp
-                                    <li class="px-6 py-4 flex flex-wrap gap-3 justify-between items-center text-sm hover:bg-[#E8EEF4] transition-colors">
+                                    <li class="px-6 py-4 flex flex-wrap gap-3 justify-between items-center text-sm hover:bg-[var(--surface)] transition-colors">
 
                                         <div class="flex items-start gap-3 min-w-0">
-                                            <div class="w-8 h-8 rounded-lg bg-[#E8EEF4] border border-[#C8D3E0] flex items-center justify-center flex-shrink-0">
+                                            <div class="w-8 h-8 rounded-lg bg-[var(--surface)] border border-[var(--line)] flex items-center justify-center flex-shrink-0">
                                                 @if($item->kind === 'assignment')
                                                     <svg class="w-4 h-4 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -198,7 +198,7 @@
                                                 ])
 
                                                 <a href="?section=assignments"
-                                                   class="text-xs font-medium text-slate-600 border border-[#C8D3E0] rounded-lg px-3 py-1.5 hover:bg-white transition-colors">
+                                                   class="text-xs font-medium text-slate-600 border border-[var(--line)] rounded-lg px-3 py-1.5 hover:bg-white transition-colors">
                                                     {{ __('Details') }}
                                                 </a>
 
@@ -233,9 +233,9 @@
         {{-- ASSIGNMENTS --}}
         @elseif($section === 'assignments')
 
-            <div class="rounded-2xl bg-white border border-[#C8D3E0] overflow-hidden">
+            <div class="rounded-2xl bg-white border border-[var(--line)] overflow-hidden">
 
-                <div class="px-6 py-4 border-b border-[#E8EEF4] flex flex-wrap gap-3 justify-between items-center">
+                <div class="px-6 py-4 border-b border-[var(--surface)] flex flex-wrap gap-3 justify-between items-center">
                     <div>
                         <h3 class="text-base font-semibold text-slate-900">{{ __('Assignments') }}</h3>
                         <p class="text-xs text-slate-400 mt-0.5">{{ trans_choice(':count assignment|:count assignments', $course->assignments->count(), ['count' => $course->assignments->count()]) }}</p>
@@ -256,7 +256,7 @@
                 @forelse($assignmentGroups as $group)
 
                     @if($group['status'])
-                        <div class="flex items-center gap-2 px-6 py-2 bg-[#F2F5F9] border-b border-[#E8EEF4]">
+                        <div class="flex items-center gap-2 px-6 py-2 bg-[#F2F5F9] border-b border-[var(--surface)]">
                             <span class="w-1.5 h-4 rounded-full {{ $group['status']->accentClasses() }}"></span>
                             <p class="text-xs font-semibold text-slate-600">
                                 {{ $group['status']->groupLabel($group['assignments']->count()) }}
@@ -264,14 +264,14 @@
                         </div>
                     @endif
 
-                    <ul class="divide-y divide-[#E8EEF4]">
+                    <ul class="divide-y divide-[var(--surface)]">
                         @foreach($group['assignments'] as $assignment)
                             <li>
                                 {{-- The whole row, not just the title: a
                                      target the width of the list is far
                                      easier to hit than four words of it. --}}
                                 <a href="{{ route('student.assignments.show', [$course, $assignment]) }}"
-                                   class="group block px-6 py-4 text-sm hover:bg-[#E8EEF4] transition-colors">
+                                   class="group block px-6 py-4 text-sm hover:bg-[var(--surface)] transition-colors">
                                     <div class="flex flex-wrap gap-3 justify-between items-start">
                                         <div class="min-w-0">
                                             <p class="font-medium text-slate-900 group-hover:text-[var(--brand)] transition-colors">
@@ -313,13 +313,13 @@
         {{-- ANNOUNCEMENTS --}}
         @elseif($section === 'announcements')
 
-            <div class="rounded-2xl bg-white border border-[#C8D3E0] overflow-hidden">
+            <div class="rounded-2xl bg-white border border-[var(--line)] overflow-hidden">
 
-                <div class="px-6 py-4 border-b border-[#E8EEF4]">
+                <div class="px-6 py-4 border-b border-[var(--surface)]">
                     <h3 class="text-base font-semibold text-slate-900">{{ __('Announcements') }}</h3>
                 </div>
 
-                <div class="divide-y divide-[#E8EEF4]">
+                <div class="divide-y divide-[var(--surface)]">
                     @forelse($course->announcements as $announcement)
                         @include('partials.announcement-card', ['announcement' => $announcement, 'showAudience' => false])
                     @empty
@@ -332,9 +332,9 @@
         {{-- GRADES --}}
         @elseif($section === 'grades')
 
-            <div class="rounded-2xl bg-white border border-[#C8D3E0] overflow-x-auto">
+            <div class="rounded-2xl bg-white border border-[var(--line)] overflow-x-auto">
 
-                <div class="px-6 py-4 border-b border-[#E8EEF4] flex flex-wrap gap-3 justify-between items-center">
+                <div class="px-6 py-4 border-b border-[var(--surface)] flex flex-wrap gap-3 justify-between items-center">
                     <div>
                         <h3 class="text-base font-semibold text-slate-900">{{ __('Grades') }}</h3>
                         <p class="text-xs text-slate-400 mt-0.5">{{ $submissions->whereNotNull('grade')->count() }} of {{ $submissions->count() }} graded</p>
@@ -347,15 +347,15 @@
                     ])
                 </div>
 
-                <div class="grid grid-cols-12 min-w-[620px] px-6 py-3 text-[10px] font-semibold text-slate-400 uppercase tracking-widest bg-[#E8EEF4] border-b border-[#C8D3E0]">
+                <div class="grid grid-cols-12 min-w-[620px] px-6 py-3 text-[10px] font-semibold text-slate-400 uppercase tracking-widest bg-[var(--surface)] border-b border-[var(--line)]">
                     <div class="col-span-6">{{ __('Assignment') }}</div>
                     <div class="col-span-3">{{ __('Grade') }}</div>
                     <div class="col-span-3">{{ __('Feedback') }}</div>
                 </div>
 
-                <div class="divide-y divide-[#E8EEF4]">
+                <div class="divide-y divide-[var(--surface)]">
                     @forelse($submissions as $submission)
-                        <div class="grid grid-cols-12 min-w-[620px] px-6 py-4 items-center text-sm hover:bg-[#E8EEF4] transition-colors">
+                        <div class="grid grid-cols-12 min-w-[620px] px-6 py-4 items-center text-sm hover:bg-[var(--surface)] transition-colors">
                             <div class="col-span-6 font-medium text-slate-800">{{ $submission->assignment->title }}</div>
                             <div class="col-span-3">
                                 @if($submission->grade)
@@ -378,14 +378,14 @@
         {{-- PEOPLE --}}
         @elseif($section === 'people')
 
-            <div class="rounded-2xl bg-white border border-[#C8D3E0] overflow-hidden">
+            <div class="rounded-2xl bg-white border border-[var(--line)] overflow-hidden">
 
-                <div class="px-6 py-4 border-b border-[#E8EEF4]">
+                <div class="px-6 py-4 border-b border-[var(--surface)]">
                     <h3 class="text-base font-semibold text-slate-900">{{ __('People') }}</h3>
                 </div>
 
                 {{-- LECTURER --}}
-                <div class="px-6 py-4 border-b border-[#E8EEF4]">
+                <div class="px-6 py-4 border-b border-[var(--surface)]">
                     <p class="text-[10px] font-semibold uppercase tracking-widest text-slate-400 mb-3">{{ __('Lecturer') }}</p>
                     <div class="flex items-center gap-3">
                         <div class="w-10 h-10 rounded-lg bg-[var(--brand)] text-white flex items-center justify-center text-sm font-semibold flex-shrink-0">
@@ -403,11 +403,11 @@
                     <p class="text-[10px] font-semibold uppercase tracking-widest text-slate-400 mb-3">
                         Students ({{ $course->students->count() }})
                     </p>
-                    <ul class="divide-y divide-[#E8EEF4] rounded-xl border border-[#C8D3E0] overflow-hidden">
+                    <ul class="divide-y divide-[var(--surface)] rounded-xl border border-[var(--line)] overflow-hidden">
                         @foreach($course->students as $classmate)
-                            <li class="px-4 py-3 flex justify-between items-center text-sm hover:bg-[#E8EEF4] transition-colors">
+                            <li class="px-4 py-3 flex justify-between items-center text-sm hover:bg-[var(--surface)] transition-colors">
                                 <div class="flex items-center gap-3">
-                                    <div class="w-7 h-7 rounded-md bg-[#E8EEF4] border border-[#C8D3E0] text-[var(--brand)] flex items-center justify-center text-[10px] font-semibold flex-shrink-0">
+                                    <div class="w-7 h-7 rounded-md bg-[var(--surface)] border border-[var(--line)] text-[var(--brand)] flex items-center justify-center text-[10px] font-semibold flex-shrink-0">
                                         {{ strtoupper(substr($classmate->name, 0, 1)) }}
                                     </div>
                                     <span class="font-medium text-slate-800">{{ $classmate->name }}</span>

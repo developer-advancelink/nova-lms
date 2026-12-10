@@ -81,8 +81,8 @@
          @keydown.enter.prevent="$refs.input.click()"
          @keydown.space.prevent="$refs.input.click()"
          :class="dragging
-            ? 'border-[var(--brand)] bg-[#E8EEF4]'
-            : 'border-[#C8D3E0] bg-[#E8EEF4]/50 hover:border-[var(--brand)] hover:bg-[#E8EEF4]'"
+            ? 'border-[var(--brand)] bg-[var(--surface)]'
+            : 'border-[var(--line)] bg-[var(--surface)]/50 hover:border-[var(--brand)] hover:bg-[var(--surface)]'"
          class="rounded-lg border-2 border-dashed px-4 py-6 text-center cursor-pointer transition-colors
                 focus:outline-none focus:ring-2 focus:ring-[var(--brand)]">
 
@@ -120,7 +120,7 @@
         <template x-if="files.length && multiple">
             <div class="space-y-2 text-left">
                 <template x-for="(f, i) in files" :key="f.name + f.size + i">
-                    <div class="flex items-center gap-3 rounded-lg bg-white border border-[#C8D3E0] px-3 py-2">
+                    <div class="flex items-center gap-3 rounded-lg bg-white border border-[var(--line)] px-3 py-2">
                         <svg class="w-4 h-4 text-emerald-600 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>

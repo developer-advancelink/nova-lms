@@ -27,7 +27,7 @@
     {{-- Decorative: every place this appears, the person's name is written
          beside it, so a screen reader announcing the picture too would only
          say the same thing twice. --}}
-    <span class="{{ $class ?? 'w-16 h-16 rounded-xl' }} overflow-hidden flex-shrink-0 block bg-[#E8EEF4]">
+    <span class="{{ $class ?? 'w-16 h-16 rounded-xl' }} overflow-hidden flex-shrink-0 block bg-[var(--surface)]">
         <img src="{{ asset($portrait->avatar()) }}"
              alt=""
              width="256" height="256"
@@ -40,7 +40,7 @@
         $backgrounds = ['var(--brand)', 'var(--brand-hover)', '#44607C', '#2D6A5A', '#7C3A4A', '#5B4A7C'];
         $skins       = ['#F2C9A0', '#DFA877', '#C08552', '#9C6644'];
         $hairs       = ['#2B2118', '#4A3728', '#6B4423', '#141414', '#8B6F47'];
-        $tops        = ['#E8EEF4', '#C8D3E0', '#F5F3EE'];
+        $tops        = ['var(--surface)', 'var(--line)', '#F5F3EE'];
 
         // Divisors differ so the four traits vary independently; sharing one
         // would tie hair colour to skin tone.

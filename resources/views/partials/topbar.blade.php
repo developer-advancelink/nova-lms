@@ -31,18 +31,21 @@
 
     {{-- RIGHT SIDE
 
-         A notification bell and a search field used to sit in here, and
-         neither was connected to anything. The bell had no handler, and the
-         unread dot on it read a variable nothing in the application ever
-         set, so it could not light up. The search field had no name, no form
-         around it and no route behind it.
+         There was a bell here once that was a drawing: no handler, and an
+         unread dot reading a variable nothing in the application ever set.
+         It was taken out on the grounds that chrome which does nothing is
+         worse than chrome which is absent, and left a note saying what it
+         would take to bring it back — unread messages, announcements aimed
+         at this user, and deadlines a few days out, all of which the
+         database already held.
 
-         Chrome that does nothing is worse than chrome that is absent: the
-         first person to reach for it learns that part of the screen is a
-         drawing. They are gone until there is something for them to do — for
-         the bell that would be unread messages, announcements aimed at this
-         user and deadlines a few days out, all of which the database already
-         holds. The Calendar screen keeps its own search, which is real. --}}
+         That is what it reads now. AlertService derives the lot from the
+         same rows the dashboards use, so the bell cannot disagree with the
+         screen under it.
+
+         The search field is still gone. It had no name, no form around it
+         and no route behind it, and the Calendar screen keeps its own
+         search, which is real. --}}
     <div class="flex items-center gap-2 sm:gap-3">
 
         {{-- QUICK ACTIONS (lecturer only) --}}
@@ -63,13 +66,16 @@
                     class="absolute right-0 top-full mt-2 w-52 bg-white rounded-xl shadow-lg ring-1 ring-slate-200 z-50 overflow-hidden">
                     @foreach($quickActions as $i => $action)
                         <a href="{{ $action['href'] }}"
-                           class="block px-4 py-3 text-sm text-slate-700 hover:bg-[#E8EEF4] transition-colors {{ $i > 0 ? 'border-t border-slate-100' : '' }}">
+                           class="block px-4 py-3 text-sm text-slate-700 hover:bg-[var(--surface)] transition-colors {{ $i > 0 ? 'border-t border-slate-100' : '' }}">
                             {{ __($action['label']) }}
                         </a>
                     @endforeach
                 </div>
             </div>
         @endif
+
+        {{-- ALERTS --}}
+        @include('partials.notification-bell')
 
         {{-- LANGUAGE --}}
         {{-- Out in the bar rather than buried in the profile menu: on a

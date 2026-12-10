@@ -19,6 +19,11 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        $departments = config('tenant.departments');
+        $deptA = $departments[0]['code'];
+        $deptB = $departments[1]['code'];
+        $catalogue = config('tenant.modules');
+
         // A different institution entirely, with its own people, modules and
         // coursework. Returns early: none of the Ministry of Defence
         // fixtures below should exist in a database used for demonstrations.
@@ -70,7 +75,7 @@ class DatabaseSeeder extends Seeder
                 'password'    => Hash::make('password'),
                 'role'        => 'admin',
                 'admin_scope' => 'department',
-                'department'  => 'SPT',
+                'department'  => $deptA,
             ]
         );
 
@@ -81,7 +86,7 @@ class DatabaseSeeder extends Seeder
                 'password'    => Hash::make('password'),
                 'role'        => 'admin',
                 'admin_scope' => 'department',
-                'department'  => 'PE',
+                'department'  => $deptB,
             ]
         );
 
@@ -93,7 +98,7 @@ class DatabaseSeeder extends Seeder
                 'name'       => 'Dr. Rashid',
                 'password'   => Hash::make('password'),
                 'role'       => 'lecturer',
-                'department' => 'SPT',
+                'department' => $deptA,
             ]
         );
 
@@ -103,7 +108,7 @@ class DatabaseSeeder extends Seeder
                 'name'       => 'Ampuan Zuhairah',
                 'password'   => Hash::make('password'),
                 'role'       => 'student',
-                'department' => 'SPT',
+                'department' => $deptA,
             ]
         );
 
@@ -117,7 +122,7 @@ class DatabaseSeeder extends Seeder
                 'name'       => 'Amin Haziq',
                 'password'   => Hash::make('password'),
                 'role'       => 'student',
-                'department' => 'SPT',
+                'department' => $deptA,
             ]
         );
 
@@ -130,7 +135,7 @@ class DatabaseSeeder extends Seeder
                 'name'       => 'Siti Khadijah',
                 'password'   => Hash::make('password'),
                 'role'       => 'student',
-                'department' => 'SPT',
+                'department' => $deptA,
             ]
         );
 
@@ -142,7 +147,7 @@ class DatabaseSeeder extends Seeder
                 'name'       => 'Dr. Hanafi',
                 'password'   => Hash::make('password'),
                 'role'       => 'lecturer',
-                'department' => 'PE',
+                'department' => $deptB,
             ]
         );
 
@@ -152,18 +157,21 @@ class DatabaseSeeder extends Seeder
                 'name'       => 'Nadia Syafiqah',
                 'password'   => Hash::make('password'),
                 'role'       => 'student',
-                'department' => 'PE',
+                'department' => $deptB,
             ]
         );
 
         // -------------------------------------------------------
         // COURSES
         // -------------------------------------------------------
+        // Code and name come from the institution's own catalogue, so this
+        // seeder builds the Ministry's vehicle bays, the prison's workshops
+        // or the bureau's field-testing lab without knowing which.
         $agr101 = Course::firstOrCreate(
-            ['code' => 'AGR101'],
+            ['code' => $catalogue['A1']['code']],
             [
-                'name'        => 'Padi Cultivation',
-                'department'  => 'SPT',
+                'name'        => $catalogue['A1']['name'],
+                'department'  => $deptA,
                 'lecturer_id' => $lecturer->id,
                 'start_date'  => '2026-05-20',
                 'end_date'    => '2026-12-20',
@@ -171,10 +179,10 @@ class DatabaseSeeder extends Seeder
         );
 
         $wwk101 = Course::firstOrCreate(
-            ['code' => 'WWK101'],
+            ['code' => $catalogue['A2']['code']],
             [
-                'name'        => 'Woodwork Workshop',
-                'department'  => 'SPT',
+                'name'        => $catalogue['A2']['name'],
+                'department'  => $deptA,
                 'lecturer_id' => $lecturer->id,
                 'start_date'  => '2026-05-20',
                 'end_date'    => '2026-12-20',
@@ -185,11 +193,11 @@ class DatabaseSeeder extends Seeder
         // should ever be able to see or touch them. ---
 
         $pe101 = Course::firstOrCreate(
-            ['code' => 'PE101'],
+            ['code' => $catalogue['B1']['code']],
             [
-                'name'        => 'Doctrine & Evolution Studies',
-                'description' => 'Foundations of doctrinal development and institutional evolution.',
-                'department'  => 'PE',
+                'name'        => $catalogue['B1']['name'],
+                'description' => $catalogue['B1']['description'],
+                'department'  => $deptB,
                 'lecturer_id' => $peLecturer->id,
                 'start_date'  => '2026-05-20',
                 'end_date'    => '2026-12-20',
@@ -197,10 +205,10 @@ class DatabaseSeeder extends Seeder
         );
 
         $pe102 = Course::firstOrCreate(
-            ['code' => 'PE102'],
+            ['code' => $catalogue['B2']['code']],
             [
-                'name'        => 'Strategic Assessment',
-                'department'  => 'PE',
+                'name'        => $catalogue['B2']['name'],
+                'department'  => $deptB,
                 'lecturer_id' => $peLecturer->id,
                 'start_date'  => '2026-05-20',
                 'end_date'    => '2026-12-20',
@@ -361,7 +369,7 @@ class DatabaseSeeder extends Seeder
         }
 
         // -------------------------------------------------------
-        // AGR101 MATERIALS
+        // MATERIALS for the first module of the first department
         // -------------------------------------------------------
         // Spread across weeks and types so the module outline has something
         // to group: each week shows slides, tutorials and notes separately,
@@ -409,9 +417,9 @@ class DatabaseSeeder extends Seeder
         $this->chat(
             participants: [$lecturer, $student, $classmate],
             course: $agr101,
-            name: 'AGR101 Study Group',
+            name: $catalogue['A1']['code'].' Study Group',
             messages: [
-                [$lecturer, 'Welcome to the AGR101 study group. Post your questions here and I will answer them in one place.', now()->subDays(2)],
+                [$lecturer, 'Welcome to the '.$catalogue['A1']['code'].' study group. Post your questions here and I will answer them in one place.', now()->subDays(2)],
                 [$classmate, 'Thanks Dr. Rashid. Is the plot layout meant to be drawn to scale?', now()->subDays(2)->addMinutes(12)],
                 [$lecturer, 'To scale for Assignment 2. The irrigation detail comes in week 5.', now()->subDays(2)->addMinutes(20)],
                 [$student, 'Noted, thank you!', now()->subDay()],
